@@ -6,6 +6,7 @@ export default function SearchBar({
   onChange,
   placeholder = 'Search...',
   className = 'w-full max-w-sm',
+  inputRef,
 }) {
   return (
     <div className={`relative ${className}`}>
@@ -14,6 +15,7 @@ export default function SearchBar({
       </span>
 
       <input
+        ref={inputRef}
         type="text"
         value={value}
         onChange={onChange}

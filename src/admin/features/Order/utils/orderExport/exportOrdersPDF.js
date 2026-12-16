@@ -467,9 +467,12 @@ export async function exportOrdersToPDF(
     doc.text(summaryTitle, centerX, 25, { align: "center" });
   }
 
-  const summarySubtitle = [`${t.periodPrefix} ${reportPeriod || t.allDates}`]
+  const summarySubtitle = [
+    shopName,
+    `${t.periodPrefix} ${reportPeriod || t.allDates}`,
+  ]
     .filter(Boolean)
-    .join(" · ");
+    .join(" - ");
 
   if (isKhmer) {
     drawKhmerText(doc, summarySubtitle, centerX, 32, {
@@ -568,7 +571,9 @@ export async function exportOrdersToPDF(
   for (let i = 1; i <= totalPagesCount; i++) {
     doc.setPage(i);
 
-    const footerLeft = `${shopName} · ${t.monthlyReport}`;
+    const footerLeft = shopName
+      ? `${shopName} - ${t.monthlyReport}`
+      : t.monthlyReport;
     const footerRight = t.pageOf
       .replace("{current}", String(i))
       .replace("{total}", String(totalPagesCount));

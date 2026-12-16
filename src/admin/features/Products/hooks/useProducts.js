@@ -4,6 +4,7 @@ import { useProductsQuery, useCreateProductMutation, useUpdateProductMutation, u
 import Swal from '../../../../lib/alert'
 import { useTranslation } from 'react-i18next'
 import { getCategoryDisplayName } from '../../Categories/utils/categoryUtils'
+import { getProductBarcodeValue } from '../utils/productBarcode'
 
 const ITEMS_PER_PAGE = 5
 
@@ -42,7 +43,12 @@ export function useProducts({ shopCode } = {}) {
   const filteredProducts = useMemo(() => {
     return products
       .filter((product) => {
-        const matchSearch = product.name.toLowerCase().includes(search.toLowerCase())
+        const query = search.trim().toLowerCase()
+        const matchSearch =
+          !query ||
+          product.name.toLowerCase().includes(query) ||
+          String(product.sku || '').toLowerCase().includes(query) ||
+          getProductBarcodeValue(product).toLowerCase().includes(query)
 
         const matchCategory =
           !filters.category ||

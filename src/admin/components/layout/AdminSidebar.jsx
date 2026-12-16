@@ -16,6 +16,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   QrCode,
+  ScanBarcode,
   Truck,
   BadgeCheck,
   Store,
@@ -185,6 +186,12 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
             label: t("navigation.products"),
             path: "/admin/products",
             icon: ShoppingBag,
+            routeKey: "products",
+          },
+          {
+            label: t("navigation.productBarcodes"),
+            path: "/admin/products/barcodes",
+            icon: ScanBarcode,
             routeKey: "products",
           },
           {

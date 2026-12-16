@@ -84,6 +84,7 @@
     "home": "Home",
     "dashboard": "Dashboard",
     "products": "Products",
+    "productBarcodes": "Product Barcodes",
     "orders": "Orders",
     "productSales": "Product Sales",
     "saleForm": "Sale Form",
@@ -560,7 +561,11 @@
     "removeDiscount": "Remove",
     "newPrice": "New price",
     "discountTooLarge": "Discount cannot exceed the price.",
-    "orderSuccess": "Order Placed Successfully!🎉"
+    "orderSuccess": "Order Placed Successfully!🎉",
+    "scannerReady": "Scanner Ready",
+    "scannerReadyHint": "Barcode scanner auto-scan is active (no Enter needed)",
+    "barcodeAdded": "Added: {{name}}",
+    "barcodeNotFound": "No active product matches barcode \"{{code}}\""
   },
   "settings": {
     "updateSuccess": "Settings updated successfully.",
@@ -809,7 +814,19 @@
     "updatingProduct": "Updating...",
     "savingProduct": "Saving...",
     "selectCategory": "Select Category",
-    "searchCategoryPlaceholder": "Search category..."
+    "searchCategoryPlaceholder": "Search category...",
+    "printBarcode": "Print Barcode",
+    "backToProducts": "Back to Products",
+    "barcodeNotFound": "Product Barcode Not Found",
+    "barcodeDownloaded": "Barcode image downloaded successfully.",
+    "barcodeCopies": "Copies",
+    "barcodesPageTitle": "Product Barcodes",
+    "barcodesPageDescription": "View, search, and print barcodes for all products.",
+    "searchBarcodePlaceholder": "Search by product name or SKU...",
+    "selectAll": "Select All",
+    "clearSelection": "Clear Selection",
+    "printSelectedBarcodes": "Print Selected ({{count}})",
+    "printAllBarcodes": "Print All ({{count}})"
   },
   "orders": {
     "updateStatusError": "Error updating status",

@@ -84,6 +84,7 @@
     "home": "ទំព័រដើម",
     "dashboard": "ផ្ទាំងគ្រប់គ្រង",
     "products": "ផលិតផល",
+    "productBarcodes": "បាកូដផលិតផល",
     "orders": "ការបញ្ជាទិញ",
     "productSales": "របាយការណ៍លក់ផលិតផល",
     "saleForm": "ទម្រង់លក់",
@@ -553,7 +554,11 @@
     "removeDiscount": "លុបចេញ",
     "newPrice": "តម្លៃថ្មី",
     "discountTooLarge": "ការបញ្ចុះមិនអាចធំជាងតម្លៃបានទេ។",
-    "orderSuccess": "បង្កើតការបញ្ជាទិញជោគជ័យ!🎉"
+    "orderSuccess": "បង្កើតការបញ្ជាទិញជោគជ័យ!🎉",
+    "scannerReady": "ស្កេនបាកូដរួចរាល់",
+    "scannerReadyHint": "ស្កេនបាកូដដោយស្វ័យប្រវត្តិ (មិនចាំបាច់ចុច Enter)",
+    "barcodeAdded": "បានបន្ថែម៖ {{name}}",
+    "barcodeNotFound": "រកមិនឃើញផលិតផលសម្រាប់បាកូដ \"{{code}}\""
   },
   "settings": {
     "updateSuccess": "ការកំណត់ត្រូវបានធ្វើបច្ចុប្បន្នភាពដោយជោគជ័យ។",
@@ -802,7 +807,19 @@
     "updatingProduct": "កំពុងធ្វើបច្ចុប្បន្នភាព...",
     "savingProduct": "កំពុងរក្សាទុក...",
     "selectCategory": "ជ្រើសរើសប្រភេទ",
-    "searchCategoryPlaceholder": "ស្វែងរកប្រភេទ..."
+    "searchCategoryPlaceholder": "ស្វែងរកប្រភេទ...",
+    "printBarcode": "បោះពុម្ពបាកូដ",
+    "backToProducts": "ត្រឡប់ទៅផលិតផល",
+    "barcodeNotFound": "រកមិនឃើញបាកូដផលិតផល",
+    "barcodeDownloaded": "បានទាញយករូបភាពបាកូដដោយជោគជ័យ។",
+    "barcodeCopies": "ចំនួនច្បាប់",
+    "barcodesPageTitle": "បាកូដផលិតផល",
+    "barcodesPageDescription": "មើល ស្វែងរក និងបោះពុម្ពបាកូដសម្រាប់ផលិតផលទាំងអស់។",
+    "searchBarcodePlaceholder": "ស្វែងរកតាមឈ្មោះផលិតផល ឬ SKU...",
+    "selectAll": "ជ្រើសរើសទាំងអស់",
+    "clearSelection": "លុបការជ្រើសរើស",
+    "printSelectedBarcodes": "បោះពុម្ពដែលបានជ្រើស ({{count}})",
+    "printAllBarcodes": "បោះពុម្ពទាំងអស់ ({{count}})"
   },
   "orders": {
     "updateStatusError": "មានបញ្ហាក្នុងការធ្វើបច្ចុប្បន្នភាពស្ថានភាព",

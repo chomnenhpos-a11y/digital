@@ -3,6 +3,7 @@ import Barcode from "react-barcode";
 import { Tag, ShoppingBag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getCategoryDisplayName } from "../../Categories/utils/categoryUtils";
+import { getProductBarcodeValue } from "../../Products/utils/productBarcode";
 
 export default function ProductStickerCard({ product, settings, design }) {
   const { i18n } = useTranslation();
@@ -24,7 +25,7 @@ export default function ProductStickerCard({ product, settings, design }) {
   );
 
   const hasDiscount = salePrice < price;
-  const skuCode = String(product?.sku || `PROD-${product?.id ?? "000"}`);
+  const skuCode = getProductBarcodeValue(product);
   const accentColor = design?.accent || "#0f172a";
 
   return (
@@ -114,20 +115,20 @@ export default function ProductStickerCard({ product, settings, design }) {
         <div className="relative min-h-0 flex-1 border border-slate-200 bg-white">
           <div
             className="absolute inset-0 flex items-center justify-center p-3
-              [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
+              [&_svg]:block [&_svg]:max-h-full [&_svg]:max-w-full [&_svg]:h-auto [&_svg]:w-auto"
           >
             <Barcode
               value={skuCode}
               format="CODE128"
               renderer="svg"
-              width={2}
-              height={140}
+              width={2.2}
+              height={95}
               background="#ffffff"
               lineColor="#000000"
-              margin={12}
+              margin={10}
               displayValue={true}
               fontSize={16}
-              textMargin={8}
+              textMargin={6}
               font="monospace"
             />
           </div>

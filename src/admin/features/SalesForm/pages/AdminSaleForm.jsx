@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PackageOpen, X, ShoppingCart } from "lucide-react";
+import { PackageOpen, X, ShoppingCart, ScanBarcode } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { saleFormSchema } from "../schemas/saleFormSchema";
@@ -19,6 +19,7 @@ import FilterBar from "../../../components/common/FilterBar";
 import DataCardSkeletonGrid from "../../../components/common/DataCardSkeleton";
 
 import useSalesForm from "../hooks/useSalesForm";
+import { useBarcodeScanner } from "../../../../hooks/useBarcodeScanner";
 import Swal from "../../../../lib/alert";
 
 export default function AdminSaleForm() {
@@ -33,6 +34,7 @@ export default function AdminSaleForm() {
     filterProducts,
     cart,
     handleAddToCart,
+    handleBarcodeScan,
     handleUpdateQuantity,
     handleRemoveItem,
     handleSetSpecialDiscount,
@@ -50,6 +52,13 @@ export default function AdminSaleForm() {
 
   const loadMoreRef = useRef(null);
   const productContainerRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  useBarcodeScanner({
+    onScan: handleBarcodeScan,
+    enabled: !isLoading,
+    allowedInputRef: searchInputRef,
+  });
 
   const {
     register,
@@ -170,11 +179,20 @@ export default function AdminSaleForm() {
         <div className="w-full lg:w-[70%] flex flex-row items-center gap-2 lg:gap-3 lg:justify-end bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
           <div className="flex-1 min-w-0">
             <SearchBar
+              inputRef={searchInputRef}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("sales.searchProduct")}
               className="w-full"
             />
+          </div>
+
+          <div
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shrink-0"
+            title={t("sales.scannerReadyHint")}
+          >
+            <ScanBarcode size={16} className="shrink-0" />
+            <span className="hidden xl:inline">{t("sales.scannerReady")}</span>
           </div>
 
           <div className="flex-shrink-0">

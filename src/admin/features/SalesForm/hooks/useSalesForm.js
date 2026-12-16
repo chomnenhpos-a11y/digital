@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Swal from "../../../../lib/alert";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +8,10 @@ import { useCategoriesQuery } from "../../../../queries/categories/useCategoryQu
 
 import { useAuth } from "../../../../hooks/useAuth";
 import { getCategoryDisplayName } from "../../Categories/utils/categoryUtils";
+import {
+  findProductByBarcode,
+  getProductBarcodeValue,
+} from "../../Products/utils/productBarcode";
 
 const INITIAL_CUSTOMER = {
   name: "",
@@ -48,6 +52,7 @@ export default function useSalesForm() {
 
   const [cart, setCart] = useState([]);
   const [search, setSearch] = useState("");
+  const lastScanRef = useRef({ code: "", time: 0 });
 
   const [filters, setFilters] = useState({
     category: "",
@@ -107,7 +112,7 @@ export default function useSalesForm() {
         confirmButtonText: t("common.gotIt"),
       });
 
-      return;
+      return false;
     }
 
     const existingItem = cart.find(
@@ -127,7 +132,7 @@ export default function useSalesForm() {
           showConfirmButton: false,
         });
 
-        return;
+        return false;
       }
 
       setCart((previousCart) =>
@@ -141,7 +146,7 @@ export default function useSalesForm() {
         )
       );
 
-      return;
+      return true;
     }
 
     setCart((previousCart) => [
@@ -151,7 +156,77 @@ export default function useSalesForm() {
         quantity: 1,
       },
     ]);
+
+    return true;
   };
+
+  const handleBarcodeScan = (scannedCode) => {
+    const normalizedCode = String(scannedCode ?? "").trim();
+    if (!normalizedCode) return false;
+
+    const now = Date.now();
+    // Prevent duplicate triggers if both keydown burst and SearchBar fallback fire for the same scan
+    if (
+      lastScanRef.current.code === normalizedCode.toLowerCase() &&
+      now - lastScanRef.current.time < 300
+    ) {
+      return false;
+    }
+    lastScanRef.current = { code: normalizedCode.toLowerCase(), time: now };
+
+    const matchedProduct = findProductByBarcode(products, normalizedCode, {
+      activeOnly: true,
+    });
+
+    if (!matchedProduct) {
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "warning",
+        title: t("sales.barcodeNotFound", { code: normalizedCode }),
+        timer: 1800,
+        showConfirmButton: false,
+      });
+      return false;
+    }
+
+    const added = handleAddToCart(matchedProduct);
+    setSearch("");
+
+    if (added) {
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: t("sales.barcodeAdded", { name: matchedProduct.name }),
+        timer: 1200,
+        showConfirmButton: false,
+      });
+    }
+
+    return added;
+  };
+
+  // Fallback for mobile/Bluetooth scanners or IMEs that update SearchBar value
+  // without standard keydown events: auto-adds when search exact-matches a barcode
+  const handleBarcodeScanRef = useRef(handleBarcodeScan);
+  handleBarcodeScanRef.current = handleBarcodeScan;
+
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (trimmed.length < 3 || isProductsLoading) return undefined;
+
+    const exactMatch = findProductByBarcode(products, trimmed, {
+      activeOnly: true,
+    });
+    if (!exactMatch) return undefined;
+
+    const timer = setTimeout(() => {
+      handleBarcodeScanRef.current(trimmed);
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [search, products, isProductsLoading]);
 
   const handleUpdateQuantity = (id, quantity) => {
     const newQuantity = Number(quantity);
@@ -270,13 +345,22 @@ export default function useSalesForm() {
         product?.name || ""
       ).toLowerCase();
 
+      const productSku = String(
+        product?.sku || ""
+      ).toLowerCase();
+
+      const productBarcode = getProductBarcodeValue(product).toLowerCase();
+
       const productCategory =
         product?.categoryName ||
         product?.category?.name ||
         "";
 
       const matchesSearch =
-        productName.includes(searchValue);
+        !searchValue ||
+        productName.includes(searchValue) ||
+        productSku.includes(searchValue) ||
+        productBarcode.includes(searchValue);
 
       const matchesCategory =
         !filters.category ||
@@ -459,6 +543,7 @@ export default function useSalesForm() {
 
     cart,
     handleAddToCart,
+    handleBarcodeScan,
     handleUpdateQuantity,
     handleRemoveItem,
     handleSetSpecialDiscount,

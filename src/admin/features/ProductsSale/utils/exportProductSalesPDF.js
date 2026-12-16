@@ -508,7 +508,9 @@ export async function exportProductSalesToPDF(
   for (let i = 1; i <= totalPagesCount; i++) {
     doc.setPage(i);
 
-    const footerLeft = `${shopName} · ${t.monthlyReport}`;
+    const footerLeft = shopName
+      ? `${shopName} - ${t.monthlyReport}`
+      : t.monthlyReport;
     const footerRight = t.pageOf
       .replace("{current}", String(i))
       .replace("{total}", String(totalPagesCount));

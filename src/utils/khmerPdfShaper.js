@@ -229,18 +229,20 @@ export function drawKhmerText(doc, text, x, y, options = {}) {
   const halign = options.align || options.halign || "left";
 
   if (!isKhmerText(text)) {
+    const safeText = typeof text === "string" ? text.replace(/·/g, "-") : text;
     doc.setFont("Battambang", fontWeight);
     doc.setFontSize(fontSizePt);
     doc.setTextColor(textColor);
-    doc.text(text, x, y, { align: halign });
+    doc.text(safeText, x, y, { align: halign });
     return;
   }
 
   if (typeof document === "undefined") {
+    const safeText = typeof text === "string" ? text.replace(/·/g, "-") : text;
     doc.setFont("Battambang", fontWeight);
     doc.setFontSize(fontSizePt);
     doc.setTextColor(textColor);
-    doc.text(text, x, y, { align: halign });
+    doc.text(safeText, x, y, { align: halign });
     return;
   }
 
@@ -291,9 +293,10 @@ export function drawKhmerText(doc, text, x, y, options = {}) {
     doc.addImage(dataUrl, "PNG", drawX, drawY, widthMm, heightMm);
   } catch (error) {
     console.warn("[khmerPdfShaper] Error in drawKhmerText:", error);
+    const safeText = typeof text === "string" ? text.replace(/·/g, "-") : text;
     doc.setFont("Battambang", fontWeight);
     doc.setFontSize(fontSizePt);
     doc.setTextColor(textColor);
-    doc.text(text, x, y, { align: halign });
+    doc.text(safeText, x, y, { align: halign });
   }
 }

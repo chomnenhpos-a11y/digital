@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Edit, SlidersHorizontal, ImageOff, Trash, Loader2, Printer } from "lucide-react";
+import { Plus, Edit, SlidersHorizontal, ImageOff, Trash, Loader2, Printer, ScanBarcode } from "lucide-react";
 import { useProducts, getStockStatus } from "../hooks/useProducts";
 import ProductsForm from "../components/ProductForm";
 import ProductMediaIcons from "../components/ProductMediaIcons.jsx";
@@ -193,6 +193,16 @@ export default function AdminProducts() {
       align: "right",
       render: (row) => (
         <div className="flex items-center justify-end gap-3">
+          <Link
+            to={`/print/barcode/${row.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-violet-600 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 transition-all"
+            title={t('products.printBarcode')}
+            aria-label={t('products.printBarcode')}
+          >
+            <Printer size={18} />
+          </Link>
           <button
             onClick={() => handleEdit(row)}
             className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
@@ -314,6 +324,15 @@ export default function AdminProducts() {
               placeholder={t('products.searchPlaceholder')}
               className="w-full max-w-sm"
             />
+
+            <Link
+              to="/admin/products/barcodes"
+              className="shrink-0 whitespace-nowrap h-[42px] px-3.5 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-[#fcfafb] text-slate-700 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 text-sm font-medium transition-colors"
+              title={t('products.barcodesPageTitle')}
+            >
+              <ScanBarcode size={16} />
+              <span className="hidden lg:inline">{t('products.barcodesPageTitle')}</span>
+            </Link>
 
             <Button
               variant="primary"

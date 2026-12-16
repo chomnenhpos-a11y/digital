@@ -22,6 +22,8 @@ import AdminSaleForm from '../admin/features/SalesForm/pages/AdminSaleForm'
 import AdminProductsSale from '../admin/features/ProductsSale/pages/AdminProductsSale.jsx'
 import AdminOrders from '../admin/features/Order/pages/AdminOrders'
 import AdminProducts from '../admin/features/Products/pages/AdminProducts'
+import AdminProductBarcodes from '../admin/features/Products/pages/AdminProductBarcodes'
+import AdminProductBarcodePage from '../admin/features/Products/pages/AdminProductBarcodePage'
 import AdminSlides from '../admin/features/Slides/pages/AdminSlides'
 import AdminDashboard from '../admin/features/Dashboard/pages/AdminDashboard'
 import AdminUsers from '../admin/features/Users/pages/AdminUsers'
@@ -64,6 +66,9 @@ export const appRoutes = (
         <Route path="sticker/:id" element={<AdminStickerPage />} />
         <Route path="sticker" element={<AdminStickerPage />} />
       </Route>
+      <Route element={<RoleRoute allowedRoles={ADMIN_ROUTE_ACCESS.products} fallback="/login" />}>
+        <Route path="barcode/:id" element={<AdminProductBarcodePage />} />
+      </Route>
     </Route>
 
     {/* Compatible Aliases with Auth & Role Protection */}
@@ -87,6 +92,16 @@ export const appRoutes = (
         </ProtectedRoute>
       }
     />
+    <Route
+      path="/admin/print-barcode/:id"
+      element={
+        <ProtectedRoute>
+          <RoleRoute allowedRoles={ADMIN_ROUTE_ACCESS.products} fallback="/login">
+            <AdminProductBarcodePage />
+          </RoleRoute>
+        </ProtectedRoute>
+      }
+    />
     <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
 
     <Route path="/admin" element={<ProtectedRoute />}>
@@ -102,6 +117,7 @@ export const appRoutes = (
         </Route>
         <Route element={<RoleRoute allowedRoles={ADMIN_ROUTE_ACCESS.products} fallback="/admin" />}>
           <Route path="products" element={<Safe name="products"><AdminProducts /></Safe>} />
+          <Route path="products/barcodes" element={<Safe name="product-barcodes"><AdminProductBarcodes /></Safe>} />
         </Route>
         <Route element={<RoleRoute allowedRoles={ADMIN_ROUTE_ACCESS.users} fallback="/admin" />}>
           <Route path="users" element={<Safe name="users"><AdminUsers /></Safe>} />
