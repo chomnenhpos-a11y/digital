@@ -1,0 +1,51 @@
+
+name: ChomnenhDigital (CI/CD)
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - BusinessApp
+      - SuperAdminApp
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  frontend-build:
+    name: Build and Validate Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Get source code
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # 2. Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      # 3. Install dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. Check code quality
+      - name: Run ESLint
+        run: npm run lint --if-present
+
+      # 4.1 Type check
+      - name: Type check
+        run: npx tsc --noEmit
+
+      # 4.2 Run tests
+      - name: Run tests
+        run: npm test
+
+      # 5. Build frontend
+      - name: Build frontend
+        run: npm run build
