@@ -512,21 +512,20 @@ export default function useSalesForm() {
       category: "",
     });
 
-    await Swal.fire({
-      icon: statusUpdateFailed ? "warning" : "success",
-      title: t(statusUpdateFailed ? "sales.orderCreatedStatusFailed" : "sales.orderSuccess"),
-      ...(statusUpdateFailed && {
+    if (statusUpdateFailed) {
+      await Swal.fire({
+        icon: "warning",
+        title: t("sales.orderCreatedStatusFailed"),
         text: t("sales.orderCreatedStatusFailedMessage", {
           orderNo: newOrder.orderNo || newOrder.orderNumber || newOrder.id,
         }),
-      }),
-      confirmButtonColor: "#3b82f6",
-      confirmButtonText: t("common.great"),
-      showClass: {
-        popup:
-          "animate__animated animate__fadeInDown",
-      },
-    });
+        confirmButtonColor: "#3b82f6",
+        confirmButtonText: t("common.gotIt"),
+        showClass: {
+          popup: "animate__animated animate__fadeInDown",
+        },
+      });
+    }
 
     return newOrder;
   };

@@ -1,8 +1,7 @@
-import React, { useMemo, useRef, useState } from "react";
-import { useLocation, useParams, Link, useSearchParams } from "react-router-dom";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import Swal from "../../../../lib/alert";
 import { createCardPng } from "../../../../utils/createCardPng";
-import { useReactToPrint } from "react-to-print";
 import {
   Printer,
   FileDown,
@@ -10,13 +9,14 @@ import {
   ArrowLeft,
   Loader2,
   Package,
-  ReceiptText,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { usePublicSettingsQuery } from "../../../../queries/settings/useSettingQueries";
 import { useOrderQuery, useOrdersQuery } from "../../../../queries/orders/useOrderQueries";
 import { useDynamicShopBranding } from "../../../../hooks/useDynamicShopBranding";
+import { usePrintReadyAssets } from "../../../../hooks/usePrintReadyAssets";
+import { getThermalReceiptPrintStyles } from "../../../../utils/thermalPrint";
 
 import ReceiptCard from "../components/ReceiptCard";
 
@@ -26,8 +26,12 @@ export default function Receipt() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const urlShopCode = searchParams.get("shop_code");
+  const shouldAutoPrint =
+    searchParams.get("autoPrint") === "true" ||
+    searchParams.get("autoPrint") === "1";
 
   const receiptRef = useRef(null);
+  const hasAutoPrintedRef = useRef(false);
   const [loading, setLoading] = useState(null);
 
   const cachedOrder = useMemo(() => {
@@ -89,34 +93,23 @@ export default function Receipt() {
 
   useDynamicShopBranding(orderShopCode, settings);
 
-  const handlePrint = useReactToPrint({
-    contentRef: receiptRef,
-    documentTitle: `Receipt-${order?.orderNo || orderNo || "Order"}`,
-    pageStyle: `
-      @page { 
-        size: auto; 
-        margin: 10mm; 
-      }
-      @media print { 
-        html, body { 
-          width: 100%;
-          height: 100%;
-          margin: 0 !important; 
-          padding: 0 !important;
-          display: flex !important;
-          justify-content: center !important;
-          align-items: center !important;
-          -webkit-print-color-adjust: exact; 
-          print-color-adjust: exact;
-        }
-        #client-receipt-card {
-          margin: auto !important;
-          border: none !important;
-          box-shadow: none !important;
-        }
-      }
-    `,
-  });
+  const isDataReady = Boolean(order && !isLoading && !settingsLoading);
+  const { isReady: isPrintReady } = usePrintReadyAssets(receiptRef, isDataReady);
+
+  useEffect(() => {
+    if (!shouldAutoPrint || !isPrintReady || hasAutoPrintedRef.current) {
+      return undefined;
+    }
+    hasAutoPrintedRef.current = true;
+    const frameId = requestAnimationFrame(() => {
+      window.print();
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [shouldAutoPrint, isPrintReady]);
+
+  const handlePrint = () => {
+    window.print();
+  };
 
   const handleSaveImage = async () => {
     if (!receiptRef.current) return;
@@ -239,66 +232,12 @@ export default function Receipt() {
   return (
     <div
       id="print-page-root"
-      className="min-h-screen bg-slate-100 flex flex-col items-center py-8 px-4 font-sans text-slate-800"
+      className="h-screen overflow-hidden bg-slate-100 flex flex-col items-center py-6 px-4 font-sans text-slate-800"
     >
-      <style>{`
-        @page {
-          size: auto;
-          margin: 5mm;
-        }
-        @media print {
-          html, body {
-            width: 100% !important;
-            height: auto !important;
-            min-height: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            background: #ffffff !important;
-            color: #000000 !important;
-            visibility: visible !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-          #print-page-root {
-            min-height: 0 !important;
-            height: auto !important;
-            padding: 0 !important;
-            margin: 0 !important;
-            background: transparent !important;
-            display: block !important;
-          }
-          .no-print,
-          .print-controls,
-          header,
-          nav,
-          button {
-            display: none !important;
-            visibility: hidden !important;
-          }
-          #client-receipt-card,
-          #client-receipt-card * {
-            visibility: visible !important;
-          }
-          #client-receipt-card {
-            margin: 0 auto !important;
-            border: none !important;
-            box-shadow: none !important;
-          }
-        }
-      `}</style>
+      <style>{getThermalReceiptPrintStyles()}</style>
 
-      <div className="bg-white mb-6 border border-slate-200 flex items-center justify-center">
-        <div ref={receiptRef} className="bg-white inline-block">
-          <ReceiptCard
-            order={order}
-            settings={settings}
-            settingsLoading={settingsLoading}
-          />
-        </div>
-      </div>
-
-      {/* Action Buttons */}
-      <div className="no-print print-controls flex items-center justify-center gap-3 max-w-lg w-full pb-6">
+      {/* Action Buttons at Top */}
+      <div className="no-print print-controls flex items-center justify-center gap-3 max-w-lg w-full mb-4 shrink-0">
         <button
           onClick={handlePrint}
           title={t("order.printReceipt") || "Print"}
@@ -344,6 +283,19 @@ export default function Receipt() {
             />
           )}
         </button>
+      </div>
+
+      <div
+        id="receipt-print-wrapper"
+        className="bg-white border border-slate-200 flex items-center justify-center"
+      >
+        <div ref={receiptRef} className="bg-white inline-block">
+          <ReceiptCard
+            order={order}
+            settings={settings}
+            settingsLoading={settingsLoading}
+          />
+        </div>
       </div>
     </div>
   );

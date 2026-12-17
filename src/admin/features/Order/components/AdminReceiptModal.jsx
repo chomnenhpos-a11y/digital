@@ -1,8 +1,13 @@
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import { X, Printer, Package } from "lucide-react";
 import { useReactToPrint } from "react-to-print";
 import { useTranslation } from "react-i18next";
 import { useSettingByIdQuery } from "../../../../queries/settings/useSettingQueries";
+import { useThermalLogo } from "../../../../hooks/useThermalLogo";
+import {
+  THERMAL_RECEIPT_FONT_STACK,
+  getThermalReceiptPrintStyles,
+} from "../../../../utils/thermalPrint";
 
 export default function AdminReceiptModal({ isOpen, onClose, order }) {
   const { t } = useTranslation();
@@ -11,33 +16,22 @@ export default function AdminReceiptModal({ isOpen, onClose, order }) {
 
   const printRef = useRef(null);
 
+  const rawLogo = settings?.logo;
+  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
+  const logoUrl = rawLogo
+    ? rawLogo.startsWith("http")
+      ? rawLogo
+      : `${baseUrl}${rawLogo.startsWith("/") ? "" : "/"}${rawLogo}`
+    : "";
+  const thermalLogoUrl = useThermalLogo(logoUrl);
+
   const handlePrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: `Receipt-${order?.orderNo || order?.orderNumber || order?.id || "order"}`,
-    pageStyle: `
-      @page { 
-        size: auto; 
-        margin: 10mm; 
-      }
-      @media print { 
-        html, body { 
-          width: 100%;
-          height: 100%;
-          margin: 0 !important; 
-          padding: 0 !important;
-          display: flex !important;
-          justify-content: center !important;
-          align-items: center !important;
-          -webkit-print-color-adjust: exact; 
-          print-color-adjust: exact;
-        }
-        #admin-receipt-card {
-          margin: auto !important;
-          border: none !important;
-          box-shadow: none !important;
-        }
-      }
-    `,
+    pageStyle: getThermalReceiptPrintStyles({
+      cardSelector: "#admin-receipt-card",
+      wrapperSelector: "#admin-receipt-modal-wrapper",
+    }),
   });
 
   if (!isOpen || !order) return null;
@@ -48,13 +42,6 @@ export default function AdminReceiptModal({ isOpen, onClose, order }) {
   const orderItems = order?.orderDetails || order?.items || [];
 
   const shopName = settings?.shop_name || settings?.shopName || "Shop Name";
-  const rawLogo = settings?.logo;
-  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
-  const logoUrl = rawLogo
-    ? rawLogo.startsWith("http")
-      ? rawLogo
-      : `${baseUrl}${rawLogo.startsWith("/") ? "" : "/"}${rawLogo}`
-    : "";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -76,26 +63,38 @@ export default function AdminReceiptModal({ isOpen, onClose, order }) {
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 flex justify-center bg-slate-50">
-          <div ref={printRef} className="bg-white">
+          <div id="admin-receipt-modal-wrapper" ref={printRef} className="bg-white">
             <div
               id="admin-receipt-card"
               style={{
-                width: "340px",
-                fontFamily: "'Geist Variable', 'Kantumruy Pro Variable', 'Kantumruy Pro', 'Battambang', 'Siemreap', 'Noto Sans Khmer', sans-serif",
+                fontFamily: THERMAL_RECEIPT_FONT_STACK,
                 boxSizing: "border-box",
                 WebkitFontSmoothing: "antialiased",
                 MozOsxFontSmoothing: "grayscale",
                 textRendering: "optimizeLegibility",
               }}
-              className="bg-white text-slate-900 mx-auto text-xs px-5 py-6 shadow-sm overflow-hidden flex flex-col"
+              className="w-[340px] max-w-full bg-white text-slate-900 mx-auto text-xs px-5 py-6 shadow-sm overflow-hidden flex flex-col"
             >
               <div className="text-center border-b border-dashed border-slate-800 pb-3 mb-3 w-full">
                 {logoUrl && !settingsLoading ? (
-                  <img
-                    src={logoUrl}
-                    alt={shopName}
-                    className="h-10 mx-auto mb-2 object-contain rounded-md"
-                  />
+                  <>
+                    <img
+                      src={logoUrl}
+                      alt={shopName}
+                      crossOrigin="anonymous"
+                      className="thermal-screen-logo max-h-12 max-w-[140px] w-auto h-auto mx-auto mb-2 object-contain rounded-md"
+                    />
+                    <img
+                      src={thermalLogoUrl || logoUrl}
+                      alt={shopName}
+                      crossOrigin="anonymous"
+                      className={`hidden ${
+                        thermalLogoUrl
+                          ? "thermal-print-logo"
+                          : "thermal-print-logo-fallback"
+                      } max-h-12 max-w-[44mm] w-auto h-auto mx-auto mb-2 object-contain bg-white`}
+                    />
+                  </>
                 ) : null}
                 <h2 className="font-black text-base tracking-wider uppercase text-slate-900 leading-tight">
                   {shopName}
@@ -221,8 +220,23 @@ export default function AdminReceiptModal({ isOpen, onClose, order }) {
               </div>
 
               <div className="text-center space-y-0.5 pt-0.5 w-full">
-                <p className="text-[11px] font-bold text-slate-900">
-                  {t("order.thankYouReceipt")}
+                <p className="text-[11px] font-bold text-slate-900 inline-flex items-center justify-center gap-1">
+                  <span>{String(t("order.thankYouReceipt") || "").replace(/🙏/g, "").trim()}</span>
+                  <span className="thermal-screen-emoji" aria-hidden="true">🙏</span>
+                  <svg
+                    className="hidden thermal-print-emoji w-3.5 h-3.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#000000"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v11" />
+                    <path d="M12 4.5c-1.8 1.6-3.2 4.4-4 7.5l-2.8 4.2a1.6 1.6 0 0 0 .4 2.2l1.6 1.1a1.6 1.6 0 0 0 2.2-.4L12 15.5" />
+                    <path d="M12 4.5c1.8 1.6 3.2 4.4 4 7.5l2.8 4.2a1.6 1.6 0 0 1-.4 2.2l-1.6 1.1a1.6 1.6 0 0 1-2.2-.4L12 15.5" />
+                  </svg>
                 </p>
                 <p className="text-[10px] text-slate-900 font-medium tracking-wide uppercase">
                   {t("order.comeAgain")}

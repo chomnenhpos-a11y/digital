@@ -1,7 +1,17 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useThermalLogo } from "../../../../hooks/useThermalLogo";
+import {
+  DEFAULT_LOGO_THRESHOLD,
+  THERMAL_RECEIPT_FONT_STACK,
+} from "../../../../utils/thermalPrint";
 
-export default function ReceiptCard({ order, settings, settingsLoading }) {
+export default function ReceiptCard({
+  order,
+  settings,
+  settingsLoading,
+  logoThreshold = DEFAULT_LOGO_THRESHOLD,
+}) {
   const { t } = useTranslation();
   const [imgError, setImgError] = useState(false);
 
@@ -15,6 +25,7 @@ export default function ReceiptCard({ order, settings, settingsLoading }) {
       ? rawLogo
       : `${baseUrl}${rawLogo.startsWith("/") ? "" : "/"}${rawLogo}`
     : "";
+  const thermalLogoUrl = useThermalLogo(logoUrl, { threshold: logoThreshold });
 
   const delivery = Number(order?.deliveryFee) || 0;
   const total = Number(order?.totalAmount) || 0;
@@ -47,29 +58,37 @@ export default function ReceiptCard({ order, settings, settingsLoading }) {
     <div
       id="client-receipt-card"
       style={{
-        width: "360px",
-        minWidth: "360px",
-        maxWidth: "360px",
-        fontFamily:
-          "'Geist Variable', 'Kantumruy Pro Variable', 'Kantumruy Pro', 'Battambang', 'Siemreap', 'Noto Sans Khmer', sans-serif",
+        fontFamily: THERMAL_RECEIPT_FONT_STACK,
         boxSizing: "border-box",
         WebkitFontSmoothing: "antialiased",
         MozOsxFontSmoothing: "grayscale",
         textRendering: "optimizeLegibility",
         lineHeight: "1.4",
       }}
-      className="bg-white text-slate-900 mx-auto text-xs px-5 py-6 shadow-sm overflow-hidden flex flex-col print:shadow-none print:border-none print:w-full"
+      className="w-[360px] max-w-full bg-white text-slate-900 mx-auto text-xs px-5 py-6 shadow-sm overflow-hidden flex flex-col print:w-[72mm] print:max-w-[72mm] print:px-1.5 print:py-2 print:text-[11px] print:shadow-none print:border-none"
     >
       {/* Header section with Logo & Store Info */}
       <div className="text-center border-b border-dashed border-slate-700 pb-3 mb-3 w-full">
         {logoUrl && !imgError && !logoLoading ? (
-          <img
-            src={logoUrl}
-            alt={shopName}
-            crossOrigin="anonymous"
-            className="w-14 h-14 mx-auto mb-2 object-cover rounded-xl"
-            onError={() => setImgError(true)}
-          />
+          <>
+            <img
+              src={logoUrl}
+              alt={shopName}
+              crossOrigin="anonymous"
+              className="thermal-screen-logo max-h-14 max-w-[140px] w-auto h-auto mx-auto mb-2 object-contain rounded-xl"
+              onError={() => setImgError(true)}
+            />
+            <img
+              src={thermalLogoUrl || logoUrl}
+              alt={shopName}
+              crossOrigin="anonymous"
+              className={`hidden ${
+                thermalLogoUrl
+                  ? "thermal-print-logo"
+                  : "thermal-print-logo-fallback"
+              } max-h-14 max-w-[44mm] w-auto h-auto mx-auto mb-2 object-contain bg-white`}
+            />
+          </>
         ) : null}
         <h2 className="font-black text-lg tracking-wider uppercase text-slate-900 leading-tight">
           {shopName}
@@ -89,10 +108,10 @@ export default function ReceiptCard({ order, settings, settingsLoading }) {
         <table className="w-full text-xs border-collapse">
           <tbody>
             <tr>
-              <td className="py-1 text-slate-900 font-medium whitespace-nowrap text-left align-middle">
+              <td className="py-1 pr-2 text-slate-900 font-medium whitespace-nowrap text-left align-middle">
                 {t("order.receiptNo")}
               </td>
-              <td className="py-1 font-mono font-bold text-slate-900 text-right align-middle">
+              <td className="py-1 font-mono font-bold text-slate-900 text-right align-middle break-all">
                 {order?.orderNo || order?.orderNumber || `ORD-${order?.id}`}
               </td>
             </tr>
@@ -157,10 +176,10 @@ export default function ReceiptCard({ order, settings, settingsLoading }) {
         <table className="w-full text-xs table-fixed border-collapse">
           <thead>
             <tr className="border-b border-slate-900 text-slate-900 font-bold">
-              <th className="text-left pb-1.5 font-bold w-[45%]">{t("order.itemCol")}</th>
-              <th className="text-center pb-1.5 font-bold w-[15%]">{t("order.qtyCol")}</th>
-              <th className="text-right pb-1.5 font-bold w-[20%]">{t("order.priceCol")}</th>
-              <th className="text-right pb-1.5 font-bold w-[20%]">{t("order.totalCol")}</th>
+              <th className="text-left pb-1.5 font-bold w-[42%]">{t("order.itemCol")}</th>
+              <th className="text-center pb-1.5 font-bold w-[12%]">{t("order.qtyCol")}</th>
+              <th className="text-right pb-1.5 font-bold w-[23%]">{t("order.priceCol")}</th>
+              <th className="text-right pb-1.5 font-bold w-[23%]">{t("order.totalCol")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -250,8 +269,23 @@ export default function ReceiptCard({ order, settings, settingsLoading }) {
 
       {/* Footer Message */}
       <div className="text-center pt-1 pb-1 w-full">
-        <p className="text-xs font-bold text-slate-900 leading-normal">
-          {t("order.thankYouReceipt")}
+        <p className="text-xs font-bold text-slate-900 leading-normal inline-flex items-center justify-center gap-1">
+          <span>{String(t("order.thankYouReceipt") || "").replace(/🙏/g, "").trim()}</span>
+          <span className="thermal-screen-emoji" aria-hidden="true">🙏</span>
+          <svg
+            className="hidden thermal-print-emoji w-3.5 h-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#000000"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v11" />
+            <path d="M12 4.5c-1.8 1.6-3.2 4.4-4 7.5l-2.8 4.2a1.6 1.6 0 0 0 .4 2.2l1.6 1.1a1.6 1.6 0 0 0 2.2-.4L12 15.5" />
+            <path d="M12 4.5c1.8 1.6 3.2 4.4 4 7.5l2.8 4.2a1.6 1.6 0 0 1-.4 2.2l-1.6 1.1a1.6 1.6 0 0 1-2.2-.4L12 15.5" />
+          </svg>
         </p>
         <p className="text-[11px] text-slate-800 font-medium leading-normal mt-0.5">
           {t("order.comeAgain")}

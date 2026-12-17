@@ -160,7 +160,7 @@ export default function AdminSaleForm() {
       setIsCartOpen(false);
       
       const receiptNo = orderData.orderNo || orderData.orderNumber || orderData.id;
-      window.open(`/print/receipt/${receiptNo}`, '_blank', 'noopener,noreferrer');
+      window.open(`/print/receipt/${receiptNo}?autoPrint=true`, '_blank', 'noopener,noreferrer');
       return;
     }
 

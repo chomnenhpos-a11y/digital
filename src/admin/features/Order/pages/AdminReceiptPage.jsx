@@ -1,6 +1,6 @@
-import React, { useRef, useState, useMemo } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import Swal from "../../../../lib/alert";
-import { useParams, Link, useLocation } from "react-router-dom";
+import { useParams, Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   Printer,
   FileDown,
@@ -19,6 +19,7 @@ import ReceiptCard from "../../../../client/features/receipt/components/ReceiptC
 import { useAuth } from "../../../../hooks/useAuth";
 import { usePrintReadyAssets } from "../../../../hooks/usePrintReadyAssets";
 import { useDynamicShopBranding } from "../../../../hooks/useDynamicShopBranding";
+import { getThermalReceiptPrintStyles } from "../../../../utils/thermalPrint";
 
 export default function AdminReceiptPage() {
   const { t } = useTranslation();
@@ -26,6 +27,10 @@ export default function AdminReceiptPage() {
   const { id, No } = useParams();
   const paramId = id || No;
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const shouldAutoPrint =
+    searchParams.get("autoPrint") === "true" ||
+    searchParams.get("autoPrint") === "1";
   const stateOrder = location.state?.orderData;
 
   const isNumeric = /^\d+$/.test(String(paramId || ""));
@@ -86,6 +91,7 @@ export default function AdminReceiptPage() {
   useDynamicShopBranding(shopCode, settings);
 
   const printRef = useRef(null);
+  const hasAutoPrintedRef = useRef(false);
   const [loading, setLoading] = useState(null);
 
   // Asset readiness verification
@@ -98,6 +104,18 @@ export default function AdminReceiptPage() {
     printRef,
     isDataReady
   );
+
+  // Auto-open browser print preview once receipt preview & assets are ready
+  useEffect(() => {
+    if (!shouldAutoPrint || !isPrintReady || hasAutoPrintedRef.current) {
+      return undefined;
+    }
+    hasAutoPrintedRef.current = true;
+    const frameId = requestAnimationFrame(() => {
+      window.print();
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [shouldAutoPrint, isPrintReady]);
 
   // Direct window.print handler
   const handlePrint = () => {
@@ -290,82 +308,13 @@ export default function AdminReceiptPage() {
   return (
     <div
       id="print-page-root"
-      className="min-h-screen bg-[#fcfafb] flex flex-col items-center py-8 px-4 font-sans text-slate-800"
+      className="h-screen overflow-hidden bg-[#fcfafb] flex flex-col items-center py-6 px-4 font-sans text-slate-800"
     >
-      {/* Clean @page and @media print CSS */}
-      <style>{`
-        @page {
-          size: auto;
-          margin: 5mm;
-        }
-        @media print {
-          html, body {
-            width: 100% !important;
-            height: auto !important;
-            min-height: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            background: #ffffff !important;
-            color: #000000 !important;
-            visibility: visible !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-          #print-page-root {
-            min-height: 0 !important;
-            height: auto !important;
-            padding: 0 !important;
-            margin: 0 !important;
-            background: transparent !important;
-            display: block !important;
-          }
-          .no-print,
-          .print-controls,
-          header,
-          nav,
-          button {
-            display: none !important;
-            visibility: hidden !important;
-          }
-          #receipt-print-wrapper,
-          #receipt-print-wrapper *,
-          #client-receipt-card,
-          #client-receipt-card * {
-            visibility: visible !important;
-          }
-          #receipt-print-wrapper {
-            margin: 0 auto !important;
-            padding: 0 !important;
-            border: none !important;
-            background: transparent !important;
-            box-shadow: none !important;
-            display: flex !important;
-            justify-content: center !important;
-          }
-          #client-receipt-card {
-            margin: 0 auto !important;
-            border: none !important;
-            box-shadow: none !important;
-          }
-        }
-      `}</style>
+      {/* Native 80mm thermal print CSS (72mm printable width, pure black text & sharp borders) */}
+      <style>{getThermalReceiptPrintStyles()}</style>
 
-      {/* Receipt Card */}
-      <div
-        id="receipt-print-wrapper"
-        className="bg-white mb-6 border border-slate-200 flex items-center justify-center shadow-xs"
-      >
-        <div ref={printRef} className="bg-white inline-block">
-          <ReceiptCard
-            order={order}
-            settings={settings}
-            settingsLoading={settingsLoading}
-          />
-        </div>
-      </div>
-
-      {/* Action Buttons: Simple 3-button layout like before */}
-      <div className="no-print print-controls flex items-center justify-center gap-3 max-w-lg w-full pb-6">
+      {/* Action Buttons at Top */}
+      <div className="no-print print-controls flex items-center justify-center gap-3 max-w-lg w-full mb-4 shrink-0">
         <button
           onClick={handlePrint}
           disabled={!isPrintReady}
@@ -420,6 +369,20 @@ export default function AdminReceiptPage() {
             />
           )}
         </button>
+      </div>
+
+      {/* Receipt Card */}
+      <div
+        id="receipt-print-wrapper"
+        className="bg-white border border-slate-200 flex items-center justify-center shadow-xs"
+      >
+        <div ref={printRef} className="bg-white inline-block">
+          <ReceiptCard
+            order={order}
+            settings={settings}
+            settingsLoading={settingsLoading}
+          />
+        </div>
       </div>
     </div>
   );

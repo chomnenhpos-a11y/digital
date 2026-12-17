@@ -20,7 +20,7 @@ export function usePrintReadyAssets(containerRef, isDataReady = false) {
     setIsReady(false);
     setStatusMessage("Preparing print assets...");
 
-    let timeoutId;
+    let frameId;
 
     const prepareAssets = async () => {
       try {
@@ -103,14 +103,14 @@ export function usePrintReadyAssets(containerRef, isDataReady = false) {
       }
     };
 
-    // Small delay to ensure React has rendered the DOM elements into containerRef
-    timeoutId = setTimeout(() => {
+    // Run on next paint frame instead of waiting on an artificial timer
+    frameId = requestAnimationFrame(() => {
       prepareAssets();
-    }, 120);
+    });
 
     return () => {
       isMounted = false;
-      clearTimeout(timeoutId);
+      cancelAnimationFrame(frameId);
     };
   }, [containerRef, isDataReady]);
 
