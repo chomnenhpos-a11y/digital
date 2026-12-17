@@ -29,6 +29,8 @@
           const pathSegments = window.location.pathname.split('/').filter(Boolean);
           const firstSegment = (pathSegments[0] || '').toLowerCase();
           const head = document.head;
+          const DEFAULT_TITLE = 'Chomnenh Digital';
+          const DEFAULT_ICON = '/images/chomnenh.png';
           let queryShopCode = null;
           let activeStaffReff = null;
 
@@ -38,29 +40,31 @@
             activeStaffReff = searchParams.get('staff_reff') || null;
           } catch (e) {}
 
+          const adminRoutes = ['admin', 'print', 'dashboard'];
+          const globalRoutes = [
+            '',
+            'login',
+            'signin',
+            'register',
+            'signup',
+            'forgot-password',
+            'reset-password',
+            'print-receipt'
+          ];
+
+          const currentSite = adminRoutes.includes(firstSegment)
+            ? 'admin'
+            : globalRoutes.includes(firstSegment)
+              ? 'global'
+              : 'home';
+
           let activeShopCode = overrideShopCode || null;
 
           if (!activeShopCode) {
-            const nonShopRoutes = [
-              'admin',
-              'print',
-              'print-receipt',
-              'login',
-              'signin',
-              'register',
-              'signup',
-              'forgot-password',
-              'reset-password',
-              'dashboard'
-            ];
-
-            if (firstSegment && !nonShopRoutes.includes(firstSegment)) {
+            if (currentSite === 'home') {
               activeShopCode = pathSegments[0];
-            } else {
-              // Try query params (?shop_code=... or legacy ?shop=...)
+            } else if (currentSite === 'admin') {
               activeShopCode = queryShopCode;
-
-              // Try localStorage user
               if (!activeShopCode) {
                 try {
                   const userStr = localStorage.getItem('user');
@@ -80,47 +84,69 @@
             head.appendChild(appleTitle);
           }
 
-          if (activeShopCode) {
-            const cacheKey = 'shop_branding_' + activeShopCode;
-            const manifestUrl = `/api/manifest?shop_code=${encodeURIComponent(activeShopCode)}`;
-
+          const setManifestHref = (href) => {
             let manifestLink = document.querySelector('link[rel="manifest"]');
             if (!manifestLink) {
               manifestLink = document.createElement('link');
               manifestLink.rel = 'manifest';
               head.appendChild(manifestLink);
             }
-            manifestLink.href = manifestUrl;
+            if (manifestLink.getAttribute('href') !== href) {
+              manifestLink.href = href;
+            }
+          };
+
+          const applyIcon = (url) => {
+            if (!url) return;
+            let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+            if (!appleIcon) {
+              appleIcon = document.createElement('link');
+              appleIcon.rel = 'apple-touch-icon';
+              head.appendChild(appleIcon);
+            }
+            appleIcon.href = url;
+
+            const oldFavicon = document.querySelector('link[rel="icon"]');
+            if (oldFavicon) {
+              const newFavicon = oldFavicon.cloneNode();
+              newFavicon.href = url;
+              oldFavicon.parentNode.replaceChild(newFavicon, oldFavicon);
+            } else {
+              const favicon = document.createElement('link');
+              favicon.rel = 'icon';
+              favicon.type = 'image/png';
+              favicon.href = url;
+              head.appendChild(favicon);
+            }
+          };
+
+          // Global site (/ , /login , /register , etc.): always use Global manifest & branding
+          if (currentSite === 'global') {
+            setManifestHref('/api/manifest?site=global');
+            document.title = DEFAULT_TITLE;
+            appleTitle.content = DEFAULT_TITLE;
+            applyIcon(DEFAULT_ICON);
+            return;
+          }
+
+          // Build site-specific manifest URL for Admin or Storefront Home
+          const manifestParams = new URLSearchParams({ site: currentSite });
+          if (activeShopCode) {
+            manifestParams.set('shop_code', activeShopCode);
+          }
+          if (currentSite === 'home' && activeStaffReff) {
+            manifestParams.set('staff_reff', activeStaffReff);
+          }
+          setManifestHref(`/api/manifest?${manifestParams.toString()}`);
+
+          if (activeShopCode) {
+            const cacheKey = 'shop_branding_' + activeShopCode;
 
             let baseUrl = '%VITE_API_URL%';
             if (!baseUrl || baseUrl.startsWith('%')) {
               baseUrl = 'https://onlineapi.chomnenhapp.com';
             }
             baseUrl = baseUrl.replace(/\/$/, '');
-
-            const applyIcon = (url) => {
-              if (!url) return;
-              let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
-              if (!appleIcon) {
-                appleIcon = document.createElement('link');
-                appleIcon.rel = 'apple-touch-icon';
-                head.appendChild(appleIcon);
-              }
-              appleIcon.href = url;
-
-              const oldFavicon = document.querySelector('link[rel="icon"]');
-              if (oldFavicon) {
-                const newFavicon = oldFavicon.cloneNode();
-                newFavicon.href = url;
-                oldFavicon.parentNode.replaceChild(newFavicon, oldFavicon);
-              } else {
-                const favicon = document.createElement('link');
-                favicon.rel = 'icon';
-                favicon.type = 'image/png';
-                favicon.href = url;
-                head.appendChild(favicon);
-              }
-            };
 
             const setRoundedIcon = (src) => {
               if (!src) return;
@@ -170,12 +196,13 @@
               if (!data) return;
               const shop = (data.shop && typeof data.shop === 'object') ? data.shop : data;
               const shopName = shop.shop_name || shop.shopName || shop.name || activeShopCode;
-              
+              const displayTitle = currentSite === 'admin'
+                ? `${shopName} Admin`
+                : String(shopName);
+
               if (shopName) {
-                document.title = String(shopName);
-                if (appleTitle) {
-                  appleTitle.content = String(shopName);
-                }
+                document.title = displayTitle;
+                appleTitle.content = displayTitle;
               }
 
               const logoPath = shop.logo;
@@ -206,7 +233,7 @@
 
             // Set temporary title if neither cache nor title is ready yet
             if (!appleTitle.content) {
-              appleTitle.content = activeShopCode;
+              appleTitle.content = currentSite === 'admin' ? `${activeShopCode} Admin` : activeShopCode;
             }
 
             const settingsObj = overrideSettings && typeof overrideSettings === 'object'
@@ -240,13 +267,9 @@
             }
 
           } else {
-            let fallbackManifest = document.querySelector('link[rel="manifest"]');
-            if (!fallbackManifest) {
-              fallbackManifest = document.createElement('link');
-              fallbackManifest.rel = 'manifest';
-              head.appendChild(fallbackManifest);
-            }
-            fallbackManifest.href = '/manifest.json';
+            document.title = currentSite === 'admin' ? 'Chomnenh Admin' : DEFAULT_TITLE;
+            appleTitle.content = currentSite === 'admin' ? 'Chomnenh Admin' : DEFAULT_TITLE;
+            applyIcon(DEFAULT_ICON);
           }
         };
 

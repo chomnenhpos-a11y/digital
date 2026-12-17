@@ -1,5 +1,5 @@
-import React from "react";
-import { createBrowserRouter, RouterProvider, Outlet, Route, createRoutesFromElements } from "react-router-dom";
+import React, { useEffect } from "react";
+import { createBrowserRouter, RouterProvider, Outlet, Route, createRoutesFromElements, useLocation } from "react-router-dom";
 
 import { SearchProvider } from "./context/SearchContext";
 import { CartProvider } from "./context/CartContext";
@@ -12,7 +12,15 @@ import ProductShareBar from "./client/components/common/ProductShareBar";
 import useStaffReferral from "./client/features/cart/hooks/useStaffReferral";
 
 const RootLayout = () => {
+  const location = useLocation();
   useStaffReferral();
+
+  // Keep PWA manifest, title, and icons synced with the active site (Global / Admin / Home)
+  useEffect(() => {
+    if (typeof window !== "undefined" && typeof window.updateShopBranding === "function") {
+      window.updateShopBranding();
+    }
+  }, [location.pathname, location.search]);
 
   return (
     <div className="w-full">
