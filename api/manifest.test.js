@@ -23,7 +23,7 @@ test("buildSiteManifest builds Admin manifest referencing /admin with shop brand
 
   assert.equal(withShop.id, "/admin/");
   assert.equal(withShop.start_url, "/admin");
-  assert.equal(withShop.scope, "/admin");
+  assert.equal(withShop.scope, "/");
   assert.equal(withShop.display, "standalone");
   assert.equal(withShop.name, "Ratha Shop Admin");
   assert.equal(withShop.icons[0].src, "https://cdn.example.com/ratha.png");
@@ -44,7 +44,7 @@ test("buildSiteManifest builds Storefront Home manifest referencing /:shop_code/
 
   assert.equal(home.id, "/MKS/");
   assert.equal(home.start_url, "/MKS/");
-  assert.equal(home.scope, "/MKS/");
+  assert.equal(home.scope, "/");
   assert.equal(home.name, "Ratha Shop");
   assert.equal(home.icons[0].type, "image/webp");
 
