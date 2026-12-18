@@ -45,4 +45,9 @@ jobs:
 
       # 5. Build frontend
       - name: Build frontend
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_APP_NAME: ${{ vars.VITE_APP_NAME || 'Chomnenh' }}
+          VITE_APP_VERSION: ${{ vars.VITE_APP_VERSION || '1.0.0' }}
+          VITE_TIMEOUT: ${{ vars.VITE_TIMEOUT || '10000' }}
         run: npm run build

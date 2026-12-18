@@ -22,23 +22,23 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-# ENV SECURE    
+
+# Environment & Secret Files
 .env
 .env.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.crt
 
-.observatory/manifest.json
-.observatory/ai-sessions.json
-.observatory/sessions/
-.observatory/progress.json
-.observatory/report.json
-.observatory/test-results.json
-.observatory/test-history.jsonl
-.observatory/pytest-report.json
-.observatory/*.corrupted
+# Local / Generated Reports
+/Order_Report_*.pdf
 
-
-# --- snapshot-collector: user-local (project init) ---
-.observatory/snapshots/data/
+# Tooling & Observatory Metadata
+.observatory/
 /tmp/snapshot-*.json
 **/snapshot-collected-*.json
-# --- end snapshot-collector ---

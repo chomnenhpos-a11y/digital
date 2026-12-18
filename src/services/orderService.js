@@ -146,34 +146,32 @@ export const orderService = {
       throw error;
     }
   },
-  sendTelegramNotification: async (message) => {
+  sendTelegramNotification: async (message, chatId) => {
     try {
-      const botToken = import.meta.env.VITE_TELEGRAM_BOT_TOKEN || process.env.REACT_APP_TELEGRAM_BOT_TOKEN;
-      const chatId = import.meta.env.VITE_TELEGRAM_CHAT_ID || process.env.REACT_APP_TELEGRAM_CHAT_ID;
+      const targetChatId = chatId || import.meta.env.VITE_TELEGRAM_CHAT_ID;
 
-      if (!botToken || !chatId) {
-        console.warn('Telegram Bot Token or Chat ID is not configured');
+      if (!targetChatId) {
+        console.warn('Telegram Chat ID is not configured');
         return;
       }
 
-      const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
-      const response = await fetch(url, {
+      const response = await fetch('/api/telegram/send', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          chat_id: chatId,
+          chatId: String(targetChatId),
           text: message,
-          parse_mode: 'HTML',
         }),
       });
 
-      if (!response.ok) {
-        throw new Error(`Telegram API Error: ${response.statusText}`);
+      const data = await response.json();
+      if (!response.ok || !data?.success) {
+        throw new Error(data?.message || `Telegram API Error: ${response.statusText}`);
       }
 
-      return await response.json();
+      return data;
     } catch (error) {
       console.error('Order API Error [sendTelegramNotification]:', error);
       throw error;

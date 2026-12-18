@@ -1,7 +1,16 @@
 import { settingService } from './settingService'
 
-const getBotToken = () => {
-  return import.meta.env.VITE_TELEGRAM_BOT_TOKEN || process.env.REACT_APP_TELEGRAM_BOT_TOKEN || '';
+const getAuthHeaders = () => {
+  const headers = { 'Content-Type': 'application/json' }
+  try {
+    const token = localStorage.getItem('token')
+    if (token) {
+      headers.Authorization = `Bearer ${token}`
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return headers
 }
 const getSettingFromResponse = (response) => {
   const rawData = response?.data ?? response ?? []
@@ -50,42 +59,22 @@ const verifyGroup = async (group) => {
     throw new Error('Telegram group is required.')
   }
 
-  let formattedGroup = group.trim();
-  
-  // Extract username from t.me links
-  const tmeMatch = formattedGroup.match(/(?:https?:\/\/)?(?:www\.)?t\.me\/([a-zA-Z0-9_]+)/);
-  if (tmeMatch && tmeMatch[1]) {
-    formattedGroup = `@${tmeMatch[1]}`;
-  } else if (!formattedGroup.startsWith('@') && !formattedGroup.startsWith('-') && isNaN(Number(formattedGroup))) {
-    // If it's a plain string like "my_group_name", prepend @
-    formattedGroup = `@${formattedGroup}`;
-  }
-
-  const token = getBotToken();
-  if (!token) throw new Error('Telegram Bot Token is not configured.');
-
-  const response = await fetch(
-    `https://api.telegram.org/bot${token}/getChat?chat_id=${encodeURIComponent(formattedGroup)}`
-  )
+  const response = await fetch('/api/telegram/verify', {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ group: group.trim() }),
+  })
 
   const data = await response.json()
 
-  if (!data?.ok) {
+  if (!response.ok || !data?.success) {
     throw new Error(
-      data?.description ||
+      data?.message ||
       'Failed to verify Telegram group.'
     )
   }
 
-  return {
-    success: true,
-    data: {
-      chat_id: String(data.result.id),
-      title: data.result.title,
-      username: data.result.username,
-      type: data.result.type
-    }
-  }
+  return data
 }
 
 const sendMessage = async (text, chatId) => {
@@ -97,34 +86,25 @@ const sendMessage = async (text, chatId) => {
     throw new Error('Telegram message is empty.')
   }
 
-  const token = getBotToken();
-  if (!token) throw new Error('Telegram Bot Token is not configured.');
-
-  const response = await fetch(
-    `https://api.telegram.org/bot${token}/sendMessage`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        chat_id: String(chatId),
-        text,
-        parse_mode: 'HTML',
-      }),
-    }
-  )
+  const response = await fetch('/api/telegram/send', {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({
+      chatId: String(chatId),
+      text,
+    }),
+  })
 
   const data = await response.json()
 
-  if (!data?.ok) {
+  if (!response.ok || !data?.success) {
     throw new Error(
-      data?.description ||
+      data?.message ||
       'Failed to send Telegram message.'
     )
   }
 
-  return { success: true, data }
+  return { success: true, data: data.data }
 }
 
 const getCourierName = (courier) => {

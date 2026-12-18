@@ -144,7 +144,7 @@
 
             let baseUrl = '%VITE_API_URL%';
             if (!baseUrl || baseUrl.startsWith('%')) {
-              baseUrl = 'https://onlineapi.chomnenhapp.com';
+              baseUrl = '';
             }
             baseUrl = baseUrl.replace(/\/$/, '');
 
@@ -246,7 +246,7 @@
 
             if (targetSettings && (targetSettings.shop_name || targetSettings.shopName || targetSettings.logo)) {
               applyBranding(targetSettings);
-            } else {
+            } else if (baseUrl) {
               const settingsParams = new URLSearchParams({ shop_code: activeShopCode });
               if (activeStaffReff) {
                 settingsParams.set('staff_reff', activeStaffReff);

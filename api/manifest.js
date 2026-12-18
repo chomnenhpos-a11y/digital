@@ -124,11 +124,15 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Missing shop_code" });
   }
 
-  const apiDomain = "https://onlineapi.chomnenhapp.com";
+  const apiDomain = (
+    process.env.API_URL ||
+    process.env.VITE_API_URL ||
+    ""
+  ).replace(/\/$/, "");
   let shopName = rawShopCode;
   let logoUrl = DEFAULT_ICON;
 
-  if (rawShopCode && resolvedSite !== "global") {
+  if (rawShopCode && resolvedSite !== "global" && apiDomain) {
     try {
       const apiUrl = `${apiDomain}/api/settings?shop_code=${encodeURIComponent(rawShopCode)}`;
       const apiResponse = await fetch(apiUrl);
