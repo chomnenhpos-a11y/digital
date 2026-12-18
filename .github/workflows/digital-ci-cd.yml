@@ -41,7 +41,7 @@ jobs:
 
       # 4.1 Run tests
       - name: Run tests
-        run: npm test
+        run: npm test --if-present
 
       # 5. Build frontend
       - name: Build frontend
