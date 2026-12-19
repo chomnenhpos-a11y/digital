@@ -64,9 +64,9 @@ export default function Header() {
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isMobileSearchExpanded, setIsMobileSearchExpanded] = useState(false);
   const [isMobileOptionsOpen, setIsMobileOptionsOpen] = useState(false);
-  const [isMobileRowOverflowVisible, setIsMobileRowOverflowVisible] = useState(false);
   const desktopSearchRef = useRef(null);
   const mobileSearchRef = useRef(null);
+  const mobileSearchToggleRef = useRef(null);
   const mobileSearchInputRef = useRef(null);
   const mobileOptionsRef = useRef(null);
   const tabletOptionsRef = useRef(null);
@@ -122,8 +122,12 @@ export default function Header() {
         setIsMobileOptionsOpen(false);
       }
 
+      const clickedMobileSearchToggle =
+        mobileSearchToggleRef.current && mobileSearchToggleRef.current.contains(target);
+
       if (
         isMobileSearchOpen &&
+        !clickedMobileSearchToggle &&
         mobileSearchRef.current &&
         !mobileSearchRef.current.contains(target)
       ) {
@@ -209,35 +213,23 @@ export default function Header() {
     }
   };
 
-  /* Mobile search reveal/hide: the first-row burgundy button toggles the
-     second row (search input + price filter) together. Search input gets
-     autofocus on open. */
+  /* Mobile search reveal/hide: GPU-composited overlay below header (zero page reflow). */
   const openMobileSearch = () => {
     setIsMobileOptionsOpen(false);
     setIsMobileSearchOpen(true);
     setIsMobileSearchExpanded(false);
     setIsDropdownOpen(false);
-    // keep overflow hidden while the reveal animation runs, so the row clips
-    setIsMobileRowOverflowVisible(false);
-    requestAnimationFrame(() => mobileSearchInputRef.current?.focus());
   };
 
   const resetMobileSearch = () => {
+    mobileSearchInputRef.current?.blur();
     setIsMobileSearchOpen(false);
     setIsMobileSearchExpanded(false);
     setIsDropdownOpen(false);
     setSearchItem("");
-    setIsMobileRowOverflowVisible(false);
   };
 
   const closeMobileSearch = resetMobileSearch;
-
-  // After the reveal animation finishes, free the dropdown from overflow clipping
-  const handleMobileRowTransitionEnd = (e) => {
-    if (e.propertyName === "max-height" && isMobileSearchOpen) {
-      setIsMobileRowOverflowVisible(true);
-    }
-  };
 
   const viewportSwitch = showViewportSwitch ? <ViewModeSelector variant="toggle" /> : null;
   const hideMobilePriceFilter = isMobileSearchExpanded || searchItem.trim().length > 0;
@@ -420,7 +412,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 md:shadow-md shadow-lg bg-white md:border-b md:border-slate-100 md:dark:border-[#5092D5] border-b-2 border-red-800">
       <Container className="w-full py-3 md:py-4">
-        <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
+        <div className="flex flex-col md:flex-row md:items-center gap-0 md:gap-4">
 
           {/* ============ ROW 1: logo + shop name (left) / mobile controls (right) ============ */}
           <div className="flex items-center justify-between gap-2 md:gap-4 md:flex-none">
@@ -453,101 +445,26 @@ export default function Header() {
 
             <div className="flex items-center gap-2 shrink-0 md:hidden">
               <button
+                ref={mobileSearchToggleRef}
                 type="button"
                 onClick={() => (isMobileSearchOpen ? closeMobileSearch() : openMobileSearch())}
                 aria-label={t('common.search')}
                 aria-expanded={isMobileSearchOpen}
-                className="w-9 h-9 shrink-0 rounded bg-red-800 text-white flex items-center justify-center shadow-sm shadow-red-900/20 hover:bg-red-900 active:scale-95 transition-all duration-200"
+                className="relative w-9 h-9 shrink-0 rounded bg-red-800 text-white flex items-center justify-center shadow-sm shadow-red-900/20 hover:bg-red-900 active:scale-95 transition-all duration-200 cursor-pointer"
               >
-                {isMobileSearchOpen ? (
-                  <X className="w-5 h-5" />
-                ) : (
-                  <Search className="w-5 h-5" />
-                )}
+                <Search
+                  className={`w-5 h-5 absolute transition-all duration-200 ease-out ${
+                    isMobileSearchOpen ? "opacity-0 scale-75 rotate-90" : "opacity-100 scale-100 rotate-0"
+                  }`}
+                />
+                <X
+                  className={`w-5 h-5 absolute transition-all duration-200 ease-out ${
+                    isMobileSearchOpen ? "opacity-100 scale-100 rotate-0" : "opacity-0 scale-75 -rotate-90"
+                  }`}
+                />
               </button>
 
               {renderCompactOptionsMenu(mobileOptionsRef)}
-            </div>
-          </div>
-
-          {/* ============ ROW 2 (MOBILE ONLY): hidden by default, reveals search + price filter ============ */}
-          <div
-            onTransitionEnd={handleMobileRowTransitionEnd}
-            className={`md:hidden transition-all duration-300 ease-out ${
-              isMobileSearchOpen
-                ? "max-h-24 opacity-100"
-                : "max-h-0 opacity-0 pointer-events-none"
-            } ${
-              isMobileRowOverflowVisible ? "overflow-visible" : "overflow-hidden"
-            } ${isMobileSearchOpen ? "" : "invisible"}`}
-          >
-            <div
-              className={`flex items-stretch pb-1 transition-all duration-200 ${
-                hideMobilePriceFilter ? "gap-0" : "gap-2"
-              }`}
-              ref={mobileSearchRef}
-            >
-              {/* Search input: expands to full width when user actively searches */}
-              <div className="flex-1 min-w-0 relative transition-all duration-200">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none z-10" />
-                <input
-                  ref={mobileSearchInputRef}
-                  type="text"
-                  value={searchItem}
-                  onPointerDown={() => setIsMobileSearchExpanded(true)}
-                  onChange={(e) => {
-                    const nextVal = e.target.value;
-                    setSearchItem(nextVal);
-                    setIsMobileSearchExpanded(nextVal.trim().length > 0);
-                    setIsDropdownOpen(true);
-                  }}
-                  onFocus={() => {
-                    if (searchItem.trim()) setIsDropdownOpen(true);
-                  }}
-                  onBlur={() => {
-                    if (!searchItem.trim()) {
-                      setIsMobileSearchExpanded(false);
-                    }
-                  }}
-                  placeholder={t('common.search')}
-                  autoComplete="off"
-                  enterKeyHint="search"
-                  className="w-full h-10 rounded border border-slate-300 dark:border-[#3A6899] dark:hover:border-[#5092D5] bg-white pl-9 pr-9 text-sm leading-khmer text-slate-700 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-red-800/30 focus:border-red-800/40 dark:focus:border-[#5092D5] transition-all"
-                />
-                {searchItem && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchItem("");
-                      setIsDropdownOpen(false);
-                      setIsMobileSearchExpanded(false);
-                    }}
-                    aria-label={t('home.clearSearch')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors z-10"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-
-                {searchDropdown}
-              </div>
-
-              {/* Price range filter: smoothly hides when user is searching */}
-              <div
-                aria-hidden={hideMobilePriceFilter}
-                className={`transition-all duration-200 ease-out shrink-0 ${
-                  hideMobilePriceFilter
-                    ? "w-0 opacity-0 pointer-events-none overflow-hidden"
-                    : "w-[38%] min-w-[120px] md:w-[220px] opacity-100 overflow-visible"
-                }`}
-              >
-                <PriceRangeFilter
-                  value={priceRange}
-                  onChange={setPriceRange}
-                  maxLimit={maxProductPrice}
-                  align="right"
-                />
-              </div>
             </div>
           </div>
 
@@ -629,6 +546,88 @@ export default function Header() {
 
         </div>
       </Container>
+
+      {/* ============ MOBILE SEARCH & PRICE FILTER OVERLAY (GPU transform/opacity, zero page reflow) ============ */}
+      <div
+        aria-hidden={!isMobileSearchOpen}
+        className={`md:hidden absolute top-full left-0 right-0 z-40 bg-white border-b-2 border-red-800 dark:border-[#5092D5] shadow-xl will-change-[transform,opacity] transition-[transform,opacity] duration-200 ease-out ${
+          isMobileSearchOpen
+            ? "translate-y-0 opacity-100 pointer-events-auto"
+            : "-translate-y-3 opacity-0 pointer-events-none"
+        }`}
+      >
+        <Container className="w-full py-2.5">
+          <div
+            className={`flex items-stretch transition-[gap] duration-200 ease-out ${
+              hideMobilePriceFilter ? "gap-0" : "gap-2"
+            }`}
+            ref={mobileSearchRef}
+          >
+            {/* Search input: expands to full width when user actively searches */}
+            <div className="flex-1 min-w-0 relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none z-10" />
+              <input
+                ref={mobileSearchInputRef}
+                type="text"
+                value={searchItem}
+                tabIndex={isMobileSearchOpen ? 0 : -1}
+                onPointerDown={() => setIsMobileSearchExpanded(true)}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setSearchItem(nextVal);
+                  setIsMobileSearchExpanded(nextVal.trim().length > 0);
+                  setIsDropdownOpen(true);
+                }}
+                onFocus={() => {
+                  if (searchItem.trim()) setIsDropdownOpen(true);
+                }}
+                onBlur={() => {
+                  if (!searchItem.trim()) {
+                    setIsMobileSearchExpanded(false);
+                  }
+                }}
+                placeholder={t('common.search')}
+                autoComplete="off"
+                enterKeyHint="search"
+                className="w-full h-10 rounded border border-slate-300 dark:border-[#3A6899] dark:hover:border-[#5092D5] bg-white pl-9 pr-9 text-sm leading-khmer text-slate-700 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-red-800/30 focus:border-red-800/40 dark:focus:border-[#5092D5] transition-colors"
+              />
+              {searchItem && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchItem("");
+                    setIsDropdownOpen(false);
+                    setIsMobileSearchExpanded(false);
+                  }}
+                  aria-label={t('home.clearSearch')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors z-10"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+
+              {searchDropdown}
+            </div>
+
+            {/* Price range filter: smoothly hides when user is searching */}
+            <div
+              aria-hidden={hideMobilePriceFilter}
+              className={`transition-[width,opacity] duration-200 ease-out shrink-0 ${
+                hideMobilePriceFilter
+                  ? "w-0 min-w-0 opacity-0 pointer-events-none overflow-hidden"
+                  : "w-[38%] min-w-[120px] opacity-100 overflow-visible"
+              }`}
+            >
+              <PriceRangeFilter
+                value={priceRange}
+                onChange={setPriceRange}
+                maxLimit={maxProductPrice}
+                align="right"
+              />
+            </div>
+          </div>
+        </Container>
+      </div>
     </header>
   );
 }
