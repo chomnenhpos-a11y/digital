@@ -70,7 +70,7 @@ export default function Modal({ isOpen, onClose, title, children, size = "md" })
         onClick={(e) => e.stopPropagation()}
         className={`
           bg-white
-          rounded-2xl
+          rounded
           shadow-2xl
           w-full
           ${maxWidths[size]}
@@ -104,7 +104,7 @@ export default function Modal({ isOpen, onClose, title, children, size = "md" })
               transition-all
               duration-200
               p-2
-              rounded-xl
+              rounded
             "
           >
             <X size={20} />

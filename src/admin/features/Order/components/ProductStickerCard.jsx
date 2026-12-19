@@ -48,7 +48,7 @@ export default function ProductStickerCard({ product, settings, design }) {
         textRendering: "optimizeLegibility",
         lineHeight: 1.25,
       }}
-      className="mx-auto flex flex-col overflow-hidden border rounded-none bg-white text-slate-900 select-none"
+      className="mx-auto flex flex-col overflow-hidden border rounded bg-white text-slate-900 select-none"
     >
       {/* Header */}
       <div

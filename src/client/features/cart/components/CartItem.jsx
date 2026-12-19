@@ -13,11 +13,11 @@ export default function CartItem({ item }) {
   const itemTotal = unitPrice * item.quantity
 
   return (
-    <div className="flex gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100 items-center">
+    <div className="flex gap-3 p-3 bg-slate-50 rounded border border-slate-100 items-center">
       <img
         src={item.image || (item.images && item.images[0]) || ""}
         alt={item.name}
-        className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-lg shrink-0 bg-slate-200"
+        className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded shrink-0 bg-slate-200"
       />
 
       <div className="flex-1 min-w-0">
@@ -40,7 +40,7 @@ export default function CartItem({ item }) {
         </p>
 
         <div className="flex items-center justify-between mt-2.5">
-          <div className="flex items-center border border-slate-200 bg-white rounded-lg overflow-hidden shadow-2xs">
+          <div className="flex items-center border border-slate-200 bg-white rounded overflow-hidden shadow-2xs">
             <button
               onClick={() =>
                 updateQuantity(

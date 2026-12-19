@@ -89,11 +89,11 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
           </p>
 
           {/* Type toggle */}
-          <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 rounded-lg w-fit">
+          <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 rounded w-fit">
             <button
               type="button"
               onClick={() => setType("percent")}
-              className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
+              className={`px-3 py-1 text-xs font-semibold rounded transition-colors ${
                 type === "percent"
                   ? "bg-white text-[#870d4c] shadow-sm"
                   : "text-slate-500 hover:text-[#870d4c]"
@@ -104,7 +104,7 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
             <button
               type="button"
               onClick={() => setType("amount")}
-              className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
+              className={`px-3 py-1 text-xs font-semibold rounded transition-colors ${
                 type === "amount"
                   ? "bg-white text-[#870d4c] shadow-sm"
                   : "text-slate-500 hover:text-[#870d4c]"
@@ -136,7 +136,7 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
                   ? t("sales.discountPlaceholder", "0")
                   : "0.00"
               }
-              className={`w-full h-10 text-sm rounded-lg bg-[#fcfafb] border outline-none focus:ring-2 focus:ring-[#870d4c]/20 transition-shadow ${
+              className={`w-full h-10 text-sm rounded bg-[#fcfafb] border outline-none focus:ring-2 focus:ring-[#870d4c]/20 transition-shadow ${
                 type === "amount" ? "pl-7 pr-3" : "px-3 pr-8"
               } ${
                 hasValue && !isValid
@@ -160,7 +160,7 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
                   key={preset}
                   type="button"
                   onClick={() => setValue(String(preset))}
-                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-full border transition-colors ${
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded border transition-colors ${
                     Number(value) === preset
                       ? "bg-[#870d4c] text-white border-[#870d4c]"
                       : "bg-white text-slate-600 border-slate-200 hover:border-[#870d4c]/50 hover:text-[#870d4c]"
@@ -193,7 +193,7 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
             <button
               type="submit"
               disabled={!isValid}
-              className="flex-1 h-9 rounded-lg bg-[#870d4c] text-white text-xs font-bold hover:bg-[#9d1159] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 h-9 rounded bg-[#870d4c] text-white text-xs font-bold hover:bg-[#9d1159] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {t("sales.apply")}
             </button>
@@ -202,7 +202,7 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
               <button
                 type="button"
                 onClick={handleRemove}
-                className="h-9 px-3 rounded-lg border border-slate-200 text-slate-600 text-xs font-semibold hover:border-red-300 hover:text-red-500 transition-colors"
+                className="h-9 px-3 rounded border border-slate-200 text-slate-600 text-xs font-semibold hover:border-red-300 hover:text-red-500 transition-colors"
               >
                 {t("sales.removeDiscount")}
               </button>
@@ -230,7 +230,7 @@ const CartItem = memo(({ item, onUpdateQuantity, onRemoveItem, onSetSpecialDisco
   return (
     <div className="p-3 flex items-center gap-3 hover:bg-slate-50 transition-colors group">
       {/* Compact Image */}
-      <div className="h-12 w-12 bg-[#fcfafb] rounded-md overflow-hidden flex items-center justify-center text-slate-400 flex-shrink-0 border border-slate-200">
+      <div className="h-12 w-12 bg-[#fcfafb] rounded overflow-hidden flex items-center justify-center text-slate-400 flex-shrink-0 border border-slate-200">
         {item.image ? (
           <img src={item.image} alt={item.name} loading="lazy" className="w-full h-full object-cover" />
         ) : (
@@ -266,17 +266,17 @@ const CartItem = memo(({ item, onUpdateQuantity, onRemoveItem, onSetSpecialDisco
       </div>
 
       {/* Grouped Controls */}
-      <div className="flex items-center gap-1 bg-[#fcfafb] rounded-lg border border-slate-200 p-0.5 flex-shrink-0">
+      <div className="flex items-center gap-1 bg-[#fcfafb] rounded border border-slate-200 p-0.5 flex-shrink-0">
         <button 
           onClick={handleDecrement} 
-          className="w-7 h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-white hover:shadow-xs transition-all"
+          className="w-7 h-7 flex items-center justify-center rounded text-slate-600 hover:bg-white hover:shadow-xs transition-all"
         >
           <Minus size={14} />
         </button>
         <span className="text-sm font-bold w-6 text-center text-slate-700">{item.quantity}</span>
         <button 
           onClick={handleIncrement} 
-          className="w-7 h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-white hover:shadow-xs transition-all"
+          className="w-7 h-7 flex items-center justify-center rounded text-slate-600 hover:bg-white hover:shadow-xs transition-all"
         >
           <Plus size={14} />
         </button>
@@ -304,13 +304,13 @@ export default function OrderCartTable({ cart, onUpdateQuantity, onRemoveItem, o
   const { t } = useTranslation()
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0)
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full">
+    <div className="bg-white border border-slate-200 rounded shadow-sm overflow-hidden flex flex-col h-full">
       {/* Upgraded Header with dynamic totals */}
       <div className="p-4 border-b border-slate-200 bg-white flex justify-between items-center z-10 shadow-xs">
         <h3 className="font-bold text-slate-800 flex items-center gap-2">
           {t('order.currentOrder')}
           {totalItems > 0 && (
-            <span className="bg-[#870d4c]/10 text-[#9d1159] text-xs px-2 py-0.5 rounded-full font-bold">
+            <span className="bg-[#870d4c]/10 text-[#9d1159] text-xs px-2 py-0.5 rounded font-bold">
               {totalItems}
             </span>
           )}
@@ -332,7 +332,7 @@ export default function OrderCartTable({ cart, onUpdateQuantity, onRemoveItem, o
         ) : (
           /* Improved Empty State */
           <div className="flex flex-col items-center justify-center h-full text-slate-400 p-8">
-            <div className="w-16 h-16 bg-[#fcfafb] rounded-full flex items-center justify-center mb-3">
+            <div className="w-16 h-16 bg-[#fcfafb] rounded flex items-center justify-center mb-3">
               <ShoppingCart size={24} className="text-slate-300" />
             </div>
             <p className="text-sm font-medium text-slate-500">{t('order.emptyCart')}</p>

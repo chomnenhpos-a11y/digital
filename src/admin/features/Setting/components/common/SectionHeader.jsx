@@ -3,7 +3,7 @@ import React from 'react';
 const SectionHeader = ({ icon: Icon, title, description }) => {
   return (
     <div className="flex items-start gap-3 mb-5">
-      <div className="w-10 h-10 rounded-xl bg-[#fcfafb] flex items-center justify-center shrink-0">
+      <div className="w-10 h-10 rounded bg-[#fcfafb] flex items-center justify-center shrink-0">
         <Icon size={19} className="text-slate-700" />
       </div>
 

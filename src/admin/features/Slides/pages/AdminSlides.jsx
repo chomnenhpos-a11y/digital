@@ -20,6 +20,7 @@ export default function AdminSlides() {
     paginatedSlides,
     totalPages,
     isLoading,
+    isSubmitting,
     setCurrentPage,
     handleSubmit,
     handleEdit,
@@ -53,7 +54,7 @@ export default function AdminSlides() {
 
         return (
           <div
-            className="h-10 w-20 min-w-[2.5rem] rounded-lg border border-slate-200 shadow-sm"
+            className="h-10 w-20 min-w-[2.5rem] rounded border border-slate-200 shadow-sm"
             style={
               background?.includes("gradient")
                 ? {
@@ -71,7 +72,7 @@ export default function AdminSlides() {
     {
       header: t("promotions.badge"),
       render: (row) => (
-        <span className="inline-block whitespace-nowrap font-bold bg-[#fcfafb] text-black/70 py-1 px-2 rounded border-2 border-slate-400">
+        <span className="inline-block whitespace-nowrap font-bold bg-[#fcfafb] dark:bg-[#1A3556] text-slate-800 dark:text-slate-100 py-1 px-2.5 rounded border border-slate-300 dark:border-[#5092D5]/50">
           {row.tag}
         </span>
       ),
@@ -135,7 +136,7 @@ export default function AdminSlides() {
         <div className="flex items-center justify-end gap-3">
           <button
             onClick={() => handleEdit(row)}
-            className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
+            className="p-2 bg-[#fcfafb] border border-slate-200 rounded text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
             title={t("promotions.editPromotion")}
           >
             <Edit size={18} />
@@ -156,7 +157,11 @@ export default function AdminSlides() {
             : t("promotions.addPromotionTitle")
         }
       >
-        <SlideForm initialData={editingSlide} onSubmit={handleSubmit} />
+        <SlideForm
+          initialData={editingSlide}
+          onSubmit={handleSubmit}
+          isSubmitting={isSubmitting}
+        />
       </Modal>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -168,7 +173,7 @@ export default function AdminSlides() {
         {/* 2. Removed `disabled={isLimitReached}` so onClick can fire and show SweetAlert */}
         <button
           onClick={handleAddClick}
-          className={`flex w-fit items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors shadow-sm ${
+          className={`flex w-fit items-center gap-2 px-4 py-2 text-sm font-medium rounded transition-colors shadow-sm ${
             isLimitReached
               ? "bg-slate-200 text-slate-500 hover:bg-slate-300 cursor-pointer"
               : "bg-[#9d1159] text-white hover:bg-[#9d1159]"
@@ -179,7 +184,7 @@ export default function AdminSlides() {
         </button>
       </div>
 
-      <div className="overflow-x-auto bg-white border border-slate-200 rounded-2xl">
+      <div className="overflow-x-auto scrollbar-none bg-white border border-slate-200 rounded">
         {isLoading ? (
           <DataTableSkeleton columns={columns.length} rows={5} />
         ) : (

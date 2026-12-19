@@ -9,6 +9,7 @@ import {
   Tag,
   SlidersHorizontal,
   ChevronDown,
+  MoreVertical,
 } from "lucide-react";
 import Container from "./Container";
 import { useSearch } from "../../../context/SearchContext";
@@ -18,6 +19,9 @@ import { usePublicSettingsQuery } from "../../../queries/settings/useSettingQuer
 import { useProductsQuery } from "../../../queries/products/useProductQueries";
 import { buildPreservedShopPath } from "../../features/cart/utils/staffReferral";
 import LanguageSwitcher from "../../../components/LanguageSwitcher";
+import ThemeToggle from "../../../components/ThemeToggle";
+import { useTheme } from "../../../context/ThemeContext";
+import PriceRangeFilter from "../common/PriceRangeFilter";
 import { useTranslation } from "react-i18next";
 import { getCategoryDisplayName } from "../../../admin/features/Categories/utils/categoryUtils";
 import ViewModeSelector from "../common/ViewModeSelector";
@@ -44,6 +48,7 @@ export default function Header() {
   const location = useLocation();
   const { searchItem, setSearchItem, priceRange, setPriceRange } = useSearch();
   const { cartCount, setIsCartOpen } = useCart();
+  const { isDark } = useTheme();
   const { shop_code } = useParams();
 
   const { data: settingData, isLoading } = usePublicSettingsQuery(shop_code);
@@ -57,10 +62,14 @@ export default function Header() {
   const [requestedViewMode, setRequestedViewMode] = useState(getSavedViewMode);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [isMobileSearchExpanded, setIsMobileSearchExpanded] = useState(false);
+  const [isMobileOptionsOpen, setIsMobileOptionsOpen] = useState(false);
   const [isMobileRowOverflowVisible, setIsMobileRowOverflowVisible] = useState(false);
   const desktopSearchRef = useRef(null);
   const mobileSearchRef = useRef(null);
   const mobileSearchInputRef = useRef(null);
+  const mobileOptionsRef = useRef(null);
+  const tabletOptionsRef = useRef(null);
 
   const shopName = settingData?.shop_name || "Shop";
   const rawLogo = settingData?.logo;
@@ -70,6 +79,14 @@ export default function Header() {
   const logoUrl = rawLogo
     ? (rawLogo.startsWith('http') ? rawLogo : `${baseUrl}${rawLogo.startsWith('/') ? '' : '/'}${rawLogo}`)
     : "";
+
+  const maxProductPrice = useMemo(() => {
+    const highest = products.reduce((max, p) => {
+      const val = Number(p?.salePrice ?? p?.price ?? 0);
+      return Number.isFinite(val) && val > max ? val : max;
+    }, 0);
+    return Math.max(200, Math.ceil(highest / 50) * 50);
+  }, [products]);
 
   const suggestions = useMemo(() => {
     const query = searchItem.trim().toLowerCase();
@@ -97,6 +114,14 @@ export default function Header() {
         setIsDropdownOpen(false);
       }
 
+      const clickedInsideCompactOptions =
+        (mobileOptionsRef.current && mobileOptionsRef.current.contains(target)) ||
+        (tabletOptionsRef.current && tabletOptionsRef.current.contains(target));
+
+      if (isMobileOptionsOpen && !clickedInsideCompactOptions) {
+        setIsMobileOptionsOpen(false);
+      }
+
       if (
         isMobileSearchOpen &&
         mobileSearchRef.current &&
@@ -110,12 +135,13 @@ export default function Header() {
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isMobileSearchOpen, searchItem]);
+  }, [isMobileSearchOpen, isMobileOptionsOpen, searchItem]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         setIsDropdownOpen(false);
+        setIsMobileOptionsOpen(false);
         if (isMobileSearchOpen && !searchItem.trim()) {
           closeMobileSearch();
         }
@@ -187,7 +213,9 @@ export default function Header() {
      second row (search input + price filter) together. Search input gets
      autofocus on open. */
   const openMobileSearch = () => {
+    setIsMobileOptionsOpen(false);
     setIsMobileSearchOpen(true);
+    setIsMobileSearchExpanded(false);
     setIsDropdownOpen(false);
     // keep overflow hidden while the reveal animation runs, so the row clips
     setIsMobileRowOverflowVisible(false);
@@ -196,6 +224,7 @@ export default function Header() {
 
   const resetMobileSearch = () => {
     setIsMobileSearchOpen(false);
+    setIsMobileSearchExpanded(false);
     setIsDropdownOpen(false);
     setSearchItem("");
     setIsMobileRowOverflowVisible(false);
@@ -211,11 +240,75 @@ export default function Header() {
   };
 
   const viewportSwitch = showViewportSwitch ? <ViewModeSelector variant="toggle" /> : null;
+  const hideMobilePriceFilter = isMobileSearchExpanded || searchItem.trim().length > 0;
+
+  const renderCompactOptionsMenu = (ref) => (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setIsMobileOptionsOpen((prev) => !prev)}
+        aria-label={t('navigation.settings')}
+        aria-expanded={isMobileOptionsOpen}
+        aria-haspopup="menu"
+        className={`w-9 h-9 shrink-0 rounded border flex items-center justify-center transition-all duration-200 cursor-pointer ${
+          isMobileOptionsOpen
+            ? "border-red-800 bg-red-50 text-red-800 dark:border-[#5092D5] dark:bg-[#193554] dark:text-[#7db9f5]"
+            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#3A6899] dark:text-slate-200"
+        }`}
+      >
+        {isMobileOptionsOpen ? (
+          <X className="w-5 h-5" />
+        ) : (
+          <MoreVertical className="w-5 h-5" />
+        )}
+      </button>
+
+      <div
+        role="menu"
+        aria-hidden={!isMobileOptionsOpen}
+        className={`absolute right-0 top-full mt-2 w-64 rounded border border-slate-200 dark:border-[#3A6899] bg-white shadow-2xl z-50 p-3 space-y-2.5 origin-top-right transition-all duration-200 ease-out ${
+          isMobileOptionsOpen
+            ? "opacity-100 scale-100 translate-y-0 visible pointer-events-auto"
+            : "opacity-0 scale-95 -translate-y-1.5 invisible pointer-events-none"
+        }`}
+      >
+        <div className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 pb-1.5 border-b border-slate-100">
+          {t('navigation.settings')}
+        </div>
+
+        {/* Language */}
+        <div className="flex items-center justify-between gap-3 px-1 py-1">
+          <span className="text-sm font-medium text-slate-700 leading-khmer">
+            {t('language.label')}
+          </span>
+          <LanguageSwitcher className="scale-90 origin-right" />
+        </div>
+
+        {/* Dark / Light Mode */}
+        <div className="flex items-center justify-between gap-3 px-1 py-1 border-t border-slate-100 pt-2.5">
+          <span className="text-sm font-medium text-slate-700 leading-khmer">
+            {isDark ? t('common.darkMode') : t('common.lightMode')}
+          </span>
+          <ThemeToggle className="w-8 h-8" />
+        </div>
+
+        {/* Mobile / Desktop View Switch */}
+        {showViewportSwitch && (
+          <div className="flex items-center justify-between gap-3 px-1 py-1 border-t border-slate-100 pt-2.5">
+            <span className="text-sm font-medium text-slate-700 leading-khmer">
+              {t('viewMode.displayMode')}
+            </span>
+            {viewportSwitch}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
   const searchDropdown =
     isDropdownOpen &&
     searchItem.trim().length > 0 && (
-      <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 overflow-hidden">
+      <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded shadow-2xl border border-slate-100 z-50 overflow-hidden">
         <div className="p-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
             <Tag className="w-3.5 h-3.5 text-red-600" />
@@ -230,7 +323,7 @@ export default function Header() {
           <div className="p-4 space-y-3">
             {[1, 2, 3].map((i) => (
               <div key={i} className="flex items-center gap-3 animate-pulse">
-                <div className="w-10 h-10 bg-slate-200 rounded-lg shrink-0" />
+                <div className="w-10 h-10 bg-slate-200 rounded shrink-0" />
                 <div className="flex-1 space-y-1.5">
                   <div className="h-3.5 bg-slate-200 rounded w-3/4" />
                   <div className="h-3 bg-slate-200 rounded w-1/2" />
@@ -262,7 +355,7 @@ export default function Header() {
                     onClick={() => handleSelectProduct(product.id)}
                     className="group flex items-center gap-3 p-2.5 sm:p-3 hover:bg-red-50/50 transition-colors cursor-pointer"
                   >
-                    <div className="relative w-11 h-11 rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-200/60">
+                    <div className="relative w-11 h-11 rounded overflow-hidden bg-slate-100 shrink-0 border border-slate-200/60">
                       {product.image ? (
                         <img
                           src={product.image}
@@ -314,7 +407,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={handleViewAllResults}
-                className="w-full py-2.5 px-4 bg-slate-50 hover:bg-red-600 text-slate-600 hover:text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 border-t border-slate-100"
+                className="w-full py-2.5 px-4 bg-slate-50 hover:bg-red-600 dark:hover:bg-[#5092D5] text-slate-600 hover:text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 border-t border-slate-100"
               >
                 {t('home.viewAllResults', { count: suggestions.length })}
               </button>
@@ -325,16 +418,16 @@ export default function Header() {
     );
 
   return (
-    <header className="sticky top-0 z-50 md:shadow-md shadow-lg bg-white md:border-b md:border-slate-100 border-b-2 border-red-800">
+    <header className="sticky top-0 z-50 md:shadow-md shadow-lg bg-white md:border-b md:border-slate-100 md:dark:border-[#5092D5] border-b-2 border-red-800">
       <Container className="w-full py-3 md:py-4">
         <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
 
-          {/* ============ ROW 1: logo + shop name (left) / controls (right) ============ */}
+          {/* ============ ROW 1: logo + shop name (left) / mobile controls (right) ============ */}
           <div className="flex items-center justify-between gap-2 md:gap-4 md:flex-none">
             <Link to={shopPath} className="flex items-center gap-2 min-w-0 md:overflow-visible">
               {isLoading ? (
                 <div className="flex items-center gap-2 animate-pulse">
-                  <div className="w-9 h-9 md:w-10 md:h-10 bg-slate-200 rounded-xl shrink-0" />
+                  <div className="w-9 h-9 md:w-10 md:h-10 bg-slate-200 rounded shrink-0" />
                   <div className="h-6 w-28 md:w-32 bg-slate-200 rounded " />
                 </div>
               ) : (
@@ -343,30 +436,28 @@ export default function Header() {
                     <img
                       src={logoUrl}
                       alt={shopName}
-                      className="w-9 h-9 md:w-14 md:h-14 object-cover rounded-xl border-[1px] border-red-800 shrink-0"
+                      className="w-9 h-9 md:w-11 md:h-11 lg:w-14 lg:h-14 object-cover rounded border-[1px] border-red-800 shrink-0"
                       onError={() => setImgError(true)}
                     />
                   ) : (
-                    <div className="w-9 h-9 md:w-14 md:h-14 bg-red-100 text-red-800 rounded-xl flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 md:w-11 md:h-11 lg:w-14 lg:h-14 bg-red-100 text-red-800 rounded flex items-center justify-center shrink-0">
                       <Store size={18} />
                     </div>
                   )}
-                  <span className="font-bold text-lg text-red-900 truncate md:whitespace-nowrap">
+                  <span className="font-bold text-lg text-red-900 dark:!text-white truncate md:whitespace-nowrap">
                     {shopName}
                   </span>
                 </>
               )}
             </Link>
 
-            <div className="flex items-center gap-2 md:hidden">
-              {viewportSwitch}
-              <LanguageSwitcher className="md:hidden w-16 h-8" />
+            <div className="flex items-center gap-2 shrink-0 md:hidden">
               <button
                 type="button"
                 onClick={() => (isMobileSearchOpen ? closeMobileSearch() : openMobileSearch())}
                 aria-label={t('common.search')}
                 aria-expanded={isMobileSearchOpen}
-                className="w-8 h-8 shrink-0 rounded-xl bg-red-800 text-white flex items-center justify-center shadow-sm shadow-red-900/20 hover:bg-red-900 active:scale-90 transition-all duration-200"
+                className="w-9 h-9 shrink-0 rounded bg-red-800 text-white flex items-center justify-center shadow-sm shadow-red-900/20 hover:bg-red-900 active:scale-95 transition-all duration-200"
               >
                 {isMobileSearchOpen ? (
                   <X className="w-5 h-5" />
@@ -374,6 +465,8 @@ export default function Header() {
                   <Search className="w-5 h-5" />
                 )}
               </button>
+
+              {renderCompactOptionsMenu(mobileOptionsRef)}
             </div>
           </div>
 
@@ -388,32 +481,49 @@ export default function Header() {
               isMobileRowOverflowVisible ? "overflow-visible" : "overflow-hidden"
             } ${isMobileSearchOpen ? "" : "invisible"}`}
           >
-            <div className="flex items-stretch gap-2 pb-1" ref={mobileSearchRef}>
-              {/* Search input ~70% of the row */}
-              <div className="flex-[7] min-w-0 relative">
+            <div
+              className={`flex items-stretch pb-1 transition-all duration-200 ${
+                hideMobilePriceFilter ? "gap-0" : "gap-2"
+              }`}
+              ref={mobileSearchRef}
+            >
+              {/* Search input: expands to full width when user actively searches */}
+              <div className="flex-1 min-w-0 relative transition-all duration-200">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none z-10" />
                 <input
                   ref={mobileSearchInputRef}
                   type="text"
                   value={searchItem}
+                  onPointerDown={() => setIsMobileSearchExpanded(true)}
                   onChange={(e) => {
-                    setSearchItem(e.target.value);
+                    const nextVal = e.target.value;
+                    setSearchItem(nextVal);
+                    setIsMobileSearchExpanded(nextVal.trim().length > 0);
                     setIsDropdownOpen(true);
                   }}
                   onFocus={() => {
                     if (searchItem.trim()) setIsDropdownOpen(true);
                   }}
+                  onBlur={() => {
+                    if (!searchItem.trim()) {
+                      setIsMobileSearchExpanded(false);
+                    }
+                  }}
                   placeholder={t('common.search')}
                   autoComplete="off"
                   enterKeyHint="search"
-                  className="w-full h-10 rounded-xl border border-slate-200 bg-white pl-9 pr-9 text-sm leading-khmer text-slate-700 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-red-800/30 focus:border-red-800/40 transition-all"
+                  className="w-full h-10 rounded border border-slate-300 dark:border-[#3A6899] dark:hover:border-[#5092D5] bg-white pl-9 pr-9 text-sm leading-khmer text-slate-700 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-red-800/30 focus:border-red-800/40 dark:focus:border-[#5092D5] transition-all"
                 />
                 {searchItem && (
                   <button
                     type="button"
-                    onClick={() => setSearchItem("")}
+                    onClick={() => {
+                      setSearchItem("");
+                      setIsDropdownOpen(false);
+                      setIsMobileSearchExpanded(false);
+                    }}
                     aria-label={t('home.clearSearch')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors z-10"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors z-10"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -422,28 +532,27 @@ export default function Header() {
                 {searchDropdown}
               </div>
 
-              {/* Price filter (remaining ~30%) */}
-              <div className="flex-[3] min-w-0 relative">
-                <SlidersHorizontal className="absolute left-2.5 top-1/2 -translate-y-1/2 text-red-700 w-4 h-4 pointer-events-none z-10" />
-                <select
+              {/* Price range filter: smoothly hides when user is searching */}
+              <div
+                aria-hidden={hideMobilePriceFilter}
+                className={`transition-all duration-200 ease-out shrink-0 ${
+                  hideMobilePriceFilter
+                    ? "w-0 opacity-0 pointer-events-none overflow-hidden"
+                    : "w-[38%] min-w-[120px] md:w-[220px] opacity-100 overflow-visible"
+                }`}
+              >
+                <PriceRangeFilter
                   value={priceRange}
-                  onChange={(e) => setPriceRange(e.target.value)}
-                  aria-label="Filter by price"
-                  className="w-full h-10 appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-6 text-sm text-slate-700 leading-khmer outline-none focus:ring-2 focus:ring-red-800/30 focus:border-red-800/40 truncate transition-all"
-                >
-                  <option value="all">{t('common.allPrices')}</option>
-                  <option value="under-20">{t('common.under20')}</option>
-                  <option value="20-50">{t('common.20to50')}</option>
-                  <option value="50-100">{t('common.50to100')}</option>
-                  <option value="over-100">{t('common.over100')}</option>
-                </select>
-                <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none z-10" />
+                  onChange={setPriceRange}
+                  maxLimit={maxProductPrice}
+                  align="right"
+                />
               </div>
             </div>
           </div>
 
-          {/* ============ DESKTOP SEARCH + FILTERS ============ */}
-          <div className="hidden md:flex flex-1 items-center gap-4">
+          {/* ============ TABLET & DESKTOP SEARCH + FILTERS ============ */}
+          <div className="hidden md:flex flex-1 items-center gap-3 lg:gap-4 min-w-0">
             <div ref={desktopSearchRef} className="flex-1 relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none z-10" />
               <input
@@ -457,7 +566,7 @@ export default function Header() {
                   if (searchItem.trim()) setIsDropdownOpen(true);
                 }}
                 placeholder={t('common.search')}
-                className="w-full bg-slate-100 hover:bg-slate-200/70 focus:bg-white rounded-full pl-11 pr-10 py-2 text-base leading-khmer outline-none focus:ring-2 focus:ring-red-400 focus:shadow-lg focus:shadow-red-900/10 placeholder:text-slate-400 transition-all duration-300"
+                className="w-full h-10 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-slate-200 dark:border-[#3A6899] dark:hover:border-[#5092D5] dark:focus:border-[#5092D5] rounded pl-11 pr-10 text-sm leading-khmer outline-none focus:ring-2 focus:ring-red-400 focus:shadow-lg focus:shadow-red-900/10 placeholder:text-slate-400 transition-all duration-300"
               />
 
               {searchItem && (
@@ -467,7 +576,7 @@ export default function Header() {
                     setSearchItem("");
                     setIsDropdownOpen(false);
                   }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 rounded-full transition-colors z-10"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 rounded transition-colors z-10"
                   aria-label={t('home.clearSearch')}
                 >
                   <X className="w-4 h-4" />
@@ -477,31 +586,41 @@ export default function Header() {
               {searchDropdown}
             </div>
 
-            <LanguageSwitcher className="hidden md:block" />
-            <select
+            <PriceRangeFilter
               value={priceRange}
-              onChange={(e) => setPriceRange(e.target.value)}
-              className="text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-red-400 bg-white transition-all"
-              aria-label="Filter by price"
-            >
-              <option value="all">{t('common.allPrices')}</option>
-              <option value="under-20">{t('common.under20')}</option>
-              <option value="20-50">{t('common.20to50')}</option>
-              <option value="50-100">{t('common.50to100')}</option>
-              <option value="over-100">{t('common.over100')}</option>
-            </select>
+              onChange={setPriceRange}
+              maxLimit={maxProductPrice}
+              className="min-w-[148px] shrink-0"
+              align="right"
+            />
           </div>
 
-          <div className="hidden md:flex items-center gap-4">
+          {/* ============ TABLET OPTIONS MENU (same compact menu as mobile) ============ */}
+          <div className="hidden md:flex lg:hidden items-center gap-2 shrink-0">
+            {renderCompactOptionsMenu(tabletOptionsRef)}
+          </div>
+
+          {/* ============ DESKTOP CONTROLS ============ */}
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+            <div className="h-10 px-2.5 rounded border border-slate-200 dark:border-[#3A6899] bg-slate-50/70 flex items-center">
+              <LanguageSwitcher className="scale-90" />
+            </div>
+
             {viewportSwitch}
+
+            <ThemeToggle className="w-10 h-10 border-slate-200 dark:border-[#3A6899]" />
+
+            <span className="h-6 w-px bg-slate-200 dark:bg-[#23456b] mx-0.5" aria-hidden="true" />
+
             <button
-              className="relative"
+              type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label="Open cart"
+              className="relative h-10 w-10 rounded border border-slate-200 dark:border-[#3A6899] bg-white text-slate-700 hover:border-red-700 hover:bg-red-50 hover:text-red-700 dark:hover:border-[#5092D5] dark:hover:bg-[#193554] dark:hover:text-[#7db9f5] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
-              <ShoppingBag size={24} className="text-slate-800 hover:text-red-600 transition-colors" />
+              <ShoppingBag size={19} />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-600 text-white text-[10px] font-bold flex items-center justify-center rounded shadow-sm ring-2 ring-white dark:ring-[#0C1D31]">
                   {cartCount}
                 </span>
               )}

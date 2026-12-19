@@ -25,7 +25,7 @@ export default function AdminSettings() {
 
       <div className="flex flex-col md:flex-row gap-4 items-start">
         {/* Sidebar Navigation */}
-        <div className="w-full md:w-52 shrink-0 space-y-1 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="w-full md:w-52 shrink-0 space-y-1 bg-white p-2 rounded border border-slate-200 shadow-xs">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -33,7 +33,7 @@ export default function AdminSettings() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded text-sm font-medium transition-all duration-200 ${
                   isActive 
                     ? 'bg-[#870d4c]/5 text-[#9d1159] shadow-sm' 
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'

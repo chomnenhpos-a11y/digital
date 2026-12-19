@@ -6,9 +6,13 @@ import { useQRCode } from "../hookd/useQRCode";
 import { Copy, Download, Link as LinkIcon, Loader2, QrCode as QrCodeIcon, RotateCcw } from "lucide-react";
 import Swal from "../../../../lib/alert";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@/context/ThemeContext";
+
+const LIGHT_QR_FOREGROUND = "#7A1F1F";
+const DARK_QR_FOREGROUND = "#0C1D31";
 
 const DEFAULT_DESIGN = {
-  foreground: "#7A1F1F",
+  foreground: LIGHT_QR_FOREGROUND,
   background: "#ffffff",
   moduleStyle: "square",
   finderStyle: "square",
@@ -36,6 +40,7 @@ function contrastRatio(first, second) {
 
 export default function AdminQRCode() {
   const { t, i18n } = useTranslation();
+  const { isDark } = useTheme();
   const isKhmer = i18n.language?.startsWith("km");
   const label = (english, khmer) => (isKhmer ? khmer : english);
   const { user } = useAuth();
@@ -51,8 +56,24 @@ export default function AdminQRCode() {
 
   const [copied, setCopied] = useState(false);
   const [roundLogoUrl, setRoundLogoUrl] = useState("");
-  const [design, setDesign] = useState(DEFAULT_DESIGN);
+  const [design, setDesign] = useState(() => ({
+    ...DEFAULT_DESIGN,
+    foreground: isDark ? DARK_QR_FOREGROUND : LIGHT_QR_FOREGROUND,
+  }));
   const qrRef = useRef(null);
+
+  useEffect(() => {
+    setDesign((current) => {
+      const isDefaultColor =
+        current.foreground === LIGHT_QR_FOREGROUND ||
+        current.foreground === DARK_QR_FOREGROUND;
+      if (!isDefaultColor) return current;
+      return {
+        ...current,
+        foreground: isDark ? DARK_QR_FOREGROUND : LIGHT_QR_FOREGROUND,
+      };
+    });
+  }, [isDark]);
 
   // QR code and link are generated from shop_code + staff_reff only
   // (Base64 `staff_{id}` token, see setting.md).
@@ -180,7 +201,7 @@ export default function AdminQRCode() {
   if (!shopCode) {
     return (
       <div className="mx-auto max-w-4xl">
-        <div className="flex flex-col items-center rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-amber-800">
+        <div className="flex flex-col items-center rounded border border-amber-200 bg-amber-50 p-6 text-center text-amber-800">
           <QrCodeIcon size={48} className="mb-4 text-amber-400" />
           <h2 className="mb-2 text-xl font-bold">{t("qrcode.noStoreCode")}</h2>
           <p className="max-w-sm text-slate-500">
@@ -193,8 +214,8 @@ export default function AdminQRCode() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-4 md:space-y-8">
-      <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#870d4c]/5 text-[#870d4c] md:h-20 md:w-20">
+      <div className="flex items-center gap-4 rounded border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded bg-[#870d4c]/5 text-[#870d4c] md:h-20 md:w-20">
           <QrCodeIcon className="h-10 w-10 md:h-16 md:w-16" />
         </div>
         <div>
@@ -204,8 +225,8 @@ export default function AdminQRCode() {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:gap-8">
-        <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <div ref={qrRef} className="max-w-full overflow-hidden rounded-xl border border-slate-100 shadow-sm">
+        <div className="flex flex-col items-center rounded border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <div ref={qrRef} className="max-w-full overflow-hidden rounded border border-slate-100 shadow-sm">
             <QRCode
               value={shopUrl}
               size={256}
@@ -232,20 +253,25 @@ export default function AdminQRCode() {
             type="button"
             onClick={downloadQRCode}
             disabled={!hasEnoughContrast}
-            className="mt-6 flex items-center gap-2 rounded-xl bg-[#870d4c] px-5 py-3 font-semibold text-white shadow-md transition hover:bg-[#700a3e] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-6 flex items-center gap-2 rounded bg-[#870d4c] px-5 py-3 font-semibold text-white shadow-md transition hover:bg-[#700a3e] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download size={18} /> {t("qrcode.downloadAsImage")}
           </button>
         </div>
 
         <div className="space-y-4">
-          <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <section className="space-y-5 rounded border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-lg font-bold text-slate-800">{label("Customize QR code", "កែរចនា QR Code")}</h3>
               <button
                 type="button"
-                onClick={() => setDesign({ ...DEFAULT_DESIGN })}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-[#870d4c] hover:bg-[#870d4c]/5"
+                onClick={() =>
+                  setDesign({
+                    ...DEFAULT_DESIGN,
+                    foreground: isDark ? DARK_QR_FOREGROUND : LIGHT_QR_FOREGROUND,
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-sm font-medium text-[#870d4c] hover:bg-[#870d4c]/5"
               >
                 <RotateCcw size={15} /> {label("Reset", "កំណត់ឡើងវិញ")}
               </button>
@@ -256,7 +282,7 @@ export default function AdminQRCode() {
                 { key: "foreground", title: label("QR color", "ពណ៌ QR") },
                 { key: "background", title: label("Background", "ផ្ទៃក្រោយ") },
               ].map(({ key, title }) => (
-                <label key={key} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700">
+                <label key={key} className="flex items-center justify-between gap-3 rounded border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700">
                   <span>{title}</span>
                   <span className="flex items-center gap-2">
                     <span className="font-mono text-xs text-slate-500">{design[key].toUpperCase()}</span>
@@ -272,13 +298,13 @@ export default function AdminQRCode() {
               ))}
               <label className="space-y-1.5 text-sm font-medium text-slate-700">
                 <span>{label("Module shape", "រូបរាងចំណុច QR")}</span>
-                <select value={design.moduleStyle} onChange={(event) => updateDesign("moduleStyle", event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-[#870d4c]">
+                <select value={design.moduleStyle} onChange={(event) => updateDesign("moduleStyle", event.target.value)} className="w-full rounded border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-[#870d4c]">
                   {MODULE_STYLES.map((style) => <option key={style} value={style}>{style}</option>)}
                 </select>
               </label>
               <label className="space-y-1.5 text-sm font-medium text-slate-700">
                 <span>{label("Corner shape", "រូបរាងជ្រុង QR")}</span>
-                <select value={design.finderStyle} onChange={(event) => updateDesign("finderStyle", event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-[#870d4c]">
+                <select value={design.finderStyle} onChange={(event) => updateDesign("finderStyle", event.target.value)} className="w-full rounded border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-[#870d4c]">
                   {FINDER_STYLES.map((style) => <option key={style} value={style}>{style}</option>)}
                 </select>
               </label>
@@ -295,13 +321,13 @@ export default function AdminQRCode() {
             </label>
           </section>
 
-          <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <section className="space-y-4 rounded border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
             <div>
               <h3 className="text-lg font-bold text-slate-800">{t("qrcode.storeLink")}</h3>
               <p className="text-sm text-slate-500">{t("qrcode.copyLinkToSend")}</p>
             </div>
             <label className="block text-xs font-bold uppercase tracking-wide text-slate-700" htmlFor="store-qr-url">URL</label>
-            <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-[#fcfafb] focus-within:border-[#870d4c]">
+            <div className="flex items-center overflow-hidden rounded border border-slate-200 bg-[#fcfafb] focus-within:border-[#870d4c]">
               <span className="border-r border-slate-200 px-4 py-3 text-slate-400">
                 {isShareLinkLoading ? (
                   <Loader2 size={18} className="animate-spin text-[#870d4c]" />
@@ -311,7 +337,7 @@ export default function AdminQRCode() {
               </span>
               <input id="store-qr-url" readOnly value={shopUrl} onFocus={(event) => event.target.select()} className="w-full min-w-0 bg-transparent px-4 py-3 text-sm text-slate-700 outline-none" />
             </div>
-            <button type="button" onClick={copyToClipboard} className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <button type="button" onClick={copyToClipboard} className="flex w-full items-center justify-center gap-2 rounded border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
               {copied ? t("qrcode.copied") : <><Copy size={16} /> {t("qrcode.copyLink")}</>}
             </button>
           </section>

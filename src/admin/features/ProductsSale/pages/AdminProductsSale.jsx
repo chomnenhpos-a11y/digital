@@ -116,7 +116,7 @@ export default function AdminProductsSale() {
           <button
             type="button"
             onClick={handleExcelExport}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 rounded-lg text-sm font-medium transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 rounded text-sm font-medium transition-colors cursor-pointer"
           >
             <FileSpreadsheet size={14} />
             {t("productsSale.excel") || "Excel"}
@@ -125,7 +125,7 @@ export default function AdminProductsSale() {
             type="button"
             disabled={isExportingPDF}
             onClick={handlePDFExport}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50 border border-red-200 rounded-lg text-sm font-medium transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50 border border-red-200 rounded text-sm font-medium transition-colors cursor-pointer"
           >
             <FileText size={14} className={isExportingPDF ? "animate-pulse" : ""} />
             {isExportingPDF ? "..." : (t("productsSale.pdf") || "PDF")}
@@ -133,7 +133,7 @@ export default function AdminProductsSale() {
           <button
             type="button"
             onClick={() => setViewMode((prev) => (prev === "table" ? "card" : "table"))}
-            className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-100 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded text-sm font-medium text-slate-700 bg-white hover:bg-slate-100 transition-colors cursor-pointer"
             title={
               viewMode === "table"
                 ? t("productsSale.switchToCard") || "Switch to card view"
@@ -164,7 +164,7 @@ export default function AdminProductsSale() {
       />
 
       {isError ? (
-        <div className="bg-white border border-slate-200 rounded-2xl py-16 text-center text-sm text-slate-500">
+        <div className="bg-white border border-slate-200 rounded py-16 text-center text-sm text-slate-500">
           {t("productsSale.errorLoading") ||
             "Could not load the product sales report. Please try resetting the date range."}
         </div>

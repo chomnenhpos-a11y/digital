@@ -140,7 +140,7 @@ const CustomersSection = ({ t }) => {
           {/* Prev/Next Controls */}
           <button
             onClick={handlePrev}
-            className="absolute top-1/2 left-0 -translate-y-1/2 -translate-x-2 sm:-translate-x-6 md:w-10 md:h-10 w-8 h-8 flex items-center justify-center bg-[#8B4773] hover:bg-[#6A3557] text-white rounded-full shadow-lg z-10 transition-all duration-200 focus:outline-none"
+            className="absolute top-1/2 left-0 -translate-y-1/2 -translate-x-2 sm:-translate-x-6 md:w-10 md:h-10 w-8 h-8 flex items-center justify-center bg-[#8B4773] hover:bg-[#6A3557] text-white rounded shadow-lg z-10 transition-all duration-200 focus:outline-none"
             aria-label="Previous customer"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -148,7 +148,7 @@ const CustomersSection = ({ t }) => {
 
           <button
             onClick={handleNext}
-            className="absolute top-1/2 right-0 -translate-y-1/2 translate-x-2 sm:translate-x-6 md:w-10 md:h-10 w-8 h-8 flex items-center justify-center bg-[#8B4773] hover:bg-[#6A3557] text-white rounded-full shadow-lg z-10 transition-all duration-200 focus:outline-none"
+            className="absolute top-1/2 right-0 -translate-y-1/2 translate-x-2 sm:translate-x-6 md:w-10 md:h-10 w-8 h-8 flex items-center justify-center bg-[#8B4773] hover:bg-[#6A3557] text-white rounded shadow-lg z-10 transition-all duration-200 focus:outline-none"
             aria-label="Next customer"
           >
             <ChevronRight className="w-6 h-6" />
@@ -169,7 +169,7 @@ const CustomersSection = ({ t }) => {
 
         {/* And many more badge */}
         <div className="text-center mt-6">
-          <span className="inline-block bg-gray-100 text-gray-600 rounded-full px-4 py-1.5 text-xs sm:text-sm font-normal">
+          <span className="inline-block bg-gray-100 text-gray-600 rounded px-4 py-1.5 text-xs sm:text-sm font-normal">
             {t.customers_more}
           </span>
         </div>

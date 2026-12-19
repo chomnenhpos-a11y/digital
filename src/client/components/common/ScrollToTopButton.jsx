@@ -39,7 +39,7 @@ export default function ScrollToTopButton() {
   return (
     <button
       onClick={scrollToTop}
-      className={`fixed right-4 p-2.5 md:p-3 bg-red-900 text-white rounded-full shadow-lg hover:bg-red-700 transition-all duration-300 z-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 ${bottomPosition}`}
+      className={`fixed right-4 p-2.5 md:p-3 bg-red-900 text-white rounded shadow-lg hover:bg-red-700 transition-all duration-300 z-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 ${bottomPosition}`}
       aria-label={t('common.scrollToTop')}
     >
       <ChevronUp className="w-5 h-5 md:w-6 md:h-6" />

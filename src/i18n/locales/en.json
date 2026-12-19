@@ -3,7 +3,7 @@
     "retry": "Retry",
     "save": "Save",
     "cancel": "Cancel",
-    "delete": "Delete",
+    "delete": "Remove Logo",
     "edit": "Edit",
     "add": "Add",
     "search": "Search...",
@@ -18,11 +18,20 @@
     "logoutConfirmationTitle": "You want log out?",
     "logoutConfirmationText": "You will be signed out of your account.",
     "allPrices": "All Prices",
+    "priceRange": "Price Range",
+    "minPrice": "Min Price",
+    "maxPrice": "Max Price",
+    "apply": "Apply",
+    "reset": "Reset",
     "under20": "Under $20",
     "20to50": "$20 - $50",
     "50to100": "$50 - $100",
     "over100": "Over $100",
-    "success": "Success! ✅",
+    "success": "Success!",
+    "darkMode": "Dark Mode",
+    "lightMode": "Light Mode",
+    "switchToDark": "Switch to Dark Mode",
+    "switchToLight": "Switch to Light Mode",
     "error": "Error",
     "orderNo": "Order No",
     "total": "Total",
@@ -78,7 +87,9 @@
     "noData": "No data",
     "scrollToTop": "Scroll to top",
     "noProductsFound": "Product not found",
-    "orders": "Orders"
+    "orders": "Orders",
+    "other": "Other",
+    "viewReceipt": "View Receipt"
   },
   "navigation": {
     "home": "Home",
@@ -220,6 +231,7 @@
     "noAccount": "Don't have an account?",
     "accountSetup": "Account Setup",
     "shopIdentity": "Shop Identity",
+    "preview": "Preview",
     "contactSupport": "Contact & Support",
     "passwordRecovery": "Password Recovery",
     "emailAddress": "Email Address",
@@ -240,7 +252,10 @@
     "forgot_password": {
       "check_email": "Please check your email for the password reset link.",
       "error": "An error occurred. Please try again."
-    }
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "logoSelected": "Logo selected"
   },
   "overview": {
     "step1Num": "01",
@@ -348,7 +363,9 @@
     "moderateChange": "Moderate change",
     "largeChange": "Large change",
     "veryLargeChange": "Very large change",
-    "noChange": "No change"
+    "noChange": "No change",
+    "totalMoney": "Total Money",
+    "totalPaidOrders": "Total Paid Orders"
   },
   "order": {
     "courier1": "Virak Buntham",
@@ -489,7 +506,12 @@
     "selectSeller": "Select Seller",
     "selectAllSellers": "All Sellers",
     "selectGroup": "Select Group",
-    "selectAllGroups": "All Groups"
+    "selectAllGroups": "All Groups",
+    "discountLabel": "Discount",
+    "taxLabel": "Tax",
+    "filter": "Filter",
+    "share": "Share",
+    "shareReceipt": "Share Receipt"
   },
   "category": {
     "status": "Status",
@@ -518,7 +540,8 @@
     "nameRequired": "Category name is required.",
     "nameLocalRequired": "Local category name is required.",
     "slugRequired": "Slug is required.",
-    "descRequired": "Description is required."
+    "descRequired": "Description is required.",
+    "deleteTitle": "Delete Category"
   },
   "delivery": {
     "nameRequired": "Provider name is required.",
@@ -536,7 +559,8 @@
     "title": "Delivery Providers",
     "description": "Manage delivery providers and shipping fees.",
     "searchPlaceholder": "Search providers...",
-    "addProvider": "Add Provider"
+    "addProvider": "Add Provider",
+    "status": "Status"
   },
   "sales": {
     "title": "Sales Form",
@@ -561,11 +585,14 @@
     "removeDiscount": "Remove",
     "newPrice": "New price",
     "discountTooLarge": "Discount cannot exceed the price.",
-    "orderSuccess": "Order Placed Successfully!🎉",
+    "orderSuccess": "Order Placed Successfully!",
     "scannerReady": "Scanner Ready",
     "scannerReadyHint": "Barcode scanner auto-scan is active (no Enter needed)",
     "barcodeAdded": "Added: {{name}}",
-    "barcodeNotFound": "No active product matches barcode \"{{code}}\""
+    "barcodeNotFound": "No active product matches barcode \"{{code}}\"",
+    "discountPlaceholder": "Discount",
+    "productOutOfStock": "This product is out of stock.",
+    "stockChanged": "Product stock has changed. Please review your cart."
   },
   "settings": {
     "updateSuccess": "Settings updated successfully.",
@@ -573,6 +600,7 @@
     "generalDesc": "Manage your shop information and branding.",
     "saveChanges": "Save Changes",
     "shopIdentity": "Shop Identity",
+    "preview": "Preview",
     "shopIdentityDesc": "Configure the basic information displayed across your shop.",
     "shopName": "Shop Name",
     "shopNamePlaceholder": "Enter shop name",
@@ -653,6 +681,7 @@
     "type": "Type:",
     "chatId": "Chat ID:",
     "verificationFailed": "Verification failed",
+    "telegramVerifyFailed": "Unable to verify Telegram group. Please check your connection or group username and try again.",
     "telegramVerifySuccess": "Telegram group or channel verified successfully!",
     "tabShopIdentity": "Shop Identity",
     "tabTelegram": "Telegram Bot",
@@ -675,7 +704,21 @@
     "unsavedChangesText": "Are you sure you want to leave?",
     "leaveWithoutSaving": "Leave without saving",
     "continueEditing": "Continue editing",
-    "verifySuccessMsg": "Verified successfully. Please click 'Save All Changes' to finish."
+    "verifySuccessMsg": "Verified successfully. Please click 'Save All Changes' to finish.",
+    "invalidFile": "Invalid file format.",
+    "maintenanceMode": "Maintenance Mode",
+    "maintenanceDesc": "Temporarily disable storefront access for maintenance.",
+    "roleAccessConfig": "Role Access Configuration",
+    "permissionsDesc": "Manage what each role can view and edit.",
+    "managerSettingAccess": "Manager Settings Access",
+    "managerSettingDesc": "Allow managers to update shop settings.",
+    "staffDashboardAccess": "Staff Dashboard Access",
+    "staffDashboardDesc": "Allow staff to view dashboard analytics.",
+    "staffProductManage": "Staff Product Management",
+    "staffProductDesc": "Allow staff to add and edit products.",
+    "profileUpdateSuccess": "Profile updated successfully.",
+    "profileUpdateFailed": "Failed to update profile.",
+    "tabHasErrors": "This section has validation errors."
   },
   "promotions": {
     "bgColor": "Background Color",
@@ -739,7 +782,10 @@
     "confirmPassword": "Confirm Password",
     "confirmPasswordPlaceholder": "Confirm password",
     "updateUserBtn": "Update User",
-    "saveUserBtn": "Save User"
+    "saveUserBtn": "Save User",
+    "createdSuccess": "User created successfully.",
+    "updatedSuccess": "User updated successfully.",
+    "processingError": "Failed to process user request."
   },
   "qrcode": {
     "copiedLink": "Link copied",
@@ -877,12 +923,12 @@
     "pleaseSelectDeliveryProvider": "Please select a Delivery Provider",
     "orderNumberNotFound": "Order Number not found",
     "orderCreatedCannotOpenReceipt": "Order created but receipt cannot be opened",
-    "orderSuccessful": "Order successful 🎉",
+    "orderSuccessful": "Order successful",
     "totalAmount": "Total amount ${{amount}}",
     "ok": "OK",
     "printReceiptQ": "Print receipt?",
     "doYouWantToPrintReceipt": "Do you want to print the receipt?",
-    "printReceiptBtn": "🖨️ Print Receipt",
+    "printReceiptBtn": "Print Receipt",
     "failed": "Failed",
     "problemCreatingOrder": "Problem creating order",
     "proceedToCheckout": "Proceed to Order",

@@ -134,7 +134,7 @@ export default function ProductDetail() {
 
         <Container className="pt-32 pb-16 text-center">
           <div className="animate-pulse space-y-4 max-w-xl mx-auto">
-            <div className="h-64 bg-slate-200 rounded-2xl w-full" />
+            <div className="h-64 bg-slate-200 rounded w-full" />
 
             <div className="h-8 bg-slate-200 rounded w-3/4 mx-auto" />
 
@@ -153,7 +153,7 @@ export default function ProductDetail() {
         <Header />
 
         <Container className="pt-32 pb-16 text-center">
-          <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+          <div className="w-16 h-16 bg-slate-100 rounded flex items-center justify-center mx-auto mb-4 text-slate-400">
             <Package size={32} />
           </div>
 
@@ -167,7 +167,7 @@ export default function ProductDetail() {
 
           <Link
             to={buildPreservedShopPath(`/${shop_code}`, location.search)}
-            className="mt-6 inline-flex items-center gap-2 bg-red-800 text-white font-medium px-5 py-2.5 rounded-xl hover:bg-red-900 transition-all shadow-sm"
+            className="mt-6 inline-flex items-center gap-2 bg-red-800 text-white font-medium px-5 py-2.5 rounded hover:bg-red-900 transition-all shadow-sm"
           >
             <ArrowLeft size={16} />
             {t('product.backToHome')}
@@ -285,20 +285,20 @@ export default function ProductDetail() {
         <div className="mb-4 flex items-center justify-between">
           <Link
             to={buildPreservedShopPath(`/${shop_code}`, location.search)}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white bg-red-600 border border-slate-200 px-3.5 py-2 rounded-bl-xl rounded-tr-xl hover:text-red-700 hover:border-red-200 hover:bg-red-200/50 transition-all shadow-xs"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white bg-red-600 dark:bg-[#5092D5] border border-slate-200 dark:border-[#5092D5] px-3.5 py-2 rounded hover:text-red-700 hover:border-red-200 hover:bg-red-200/50 dark:hover:bg-[#3d7fc2] dark:hover:text-white transition-all shadow-xs"
           >
             <ArrowLeft size={16} />
             {t('product.goBack')}
           </Link>
 
           {getCategoryDisplayName(product, i18n.language) && (
-            <span className="text-xs font-semibold text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-md">
+            <span className="text-xs font-semibold text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded">
               {t('product.category')} <strong className="text-slate-800">{getCategoryDisplayName(product, i18n.language)}</strong>
             </span>
           )}
         </div>
 
-        <div className="bg-white/80 backdrop-blur-xl rounded-lg border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-4 sm:p-5 lg:p-6">
+        <div className="bg-white/80 backdrop-blur-xl rounded border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-4 sm:p-5 lg:p-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-stretch">
             <div className="min-w-0">
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
@@ -325,9 +325,9 @@ export default function ProductDetail() {
                             }
                           }}
                           aria-label={t('product.showImage', { index: i + 1 })}
-                          className={`w-[68px] h-[68px] sm:w-[72px] sm:h-[72px] lg:w-[78px] lg:h-[78px] rounded-xl overflow-hidden transition-all duration-200 flex-shrink-0 cursor-pointer relative ${
+                          className={`w-[68px] h-[68px] sm:w-[72px] sm:h-[72px] lg:w-[78px] lg:h-[78px] rounded overflow-hidden transition-all duration-200 flex-shrink-0 cursor-pointer relative ${
                             activeImage === i && (!isLastVisible || !hasMore)
-                              ? "border border-transparent ring-2 ring-red-600 ring-offset-2 ring-offset-white shadow-md"
+                              ? "border border-transparent ring-2 ring-red-600 dark:ring-[#5092D5] ring-offset-2 ring-offset-white dark:ring-offset-[#122842] shadow-md"
                               : "border border-slate-200 hover:border-slate-300"
                           }`}
                         >
@@ -348,7 +348,7 @@ export default function ProductDetail() {
                   </div>
                 )}
 
-                <div className="order-1 sm:order-2 group relative bg-white rounded-2xl overflow-hidden aspect-square border border-slate-100 shadow-sm flex-1 min-w-0 max-h-[400px]">
+                <div className="order-1 sm:order-2 group relative bg-white rounded overflow-hidden aspect-square border border-slate-100 shadow-sm flex-1 min-w-0 max-h-[400px]">
                   {gallery.length > 0 ? (
                     <img
                       src={gallery[activeImage]}
@@ -364,7 +364,7 @@ export default function ProductDetail() {
                   )}
 
                   {discountPercent > 0 && (
-                    <span className="absolute top-4 left-4 bg-red-600 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-lg shadow-md z-10">
+                    <span className="absolute top-4 left-4 bg-red-600 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded shadow-md z-10">
                       -{discountPercent}%
                     </span>
                   )}
@@ -375,7 +375,7 @@ export default function ProductDetail() {
                         type="button"
                         onClick={goPrev}
                         aria-label={t('product.prevImage')}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 backdrop-blur-md rounded-full shadow-lg flex items-center justify-center text-slate-700 opacity-0 group-hover:opacity-100 hover:bg-white hover:scale-110 hover:text-red-700 transition-all cursor-pointer z-10"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 dark:!bg-[#5092D5]/80 backdrop-blur-md rounded shadow-lg flex items-center justify-center text-slate-700 dark:!text-white opacity-0 group-hover:opacity-100 hover:bg-white dark:hover:!bg-[#5092D5] hover:scale-110 hover:text-red-700 dark:hover:!text-white transition-all cursor-pointer z-10"
                       >
                         <ChevronLeft size={24} />
                       </button>
@@ -384,12 +384,12 @@ export default function ProductDetail() {
                         type="button"
                         onClick={goNext}
                         aria-label={t('product.nextImage')}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 backdrop-blur-md rounded-full shadow-lg flex items-center justify-center text-slate-700 opacity-0 group-hover:opacity-100 hover:bg-white hover:scale-110 hover:text-red-700 transition-all cursor-pointer z-10"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 dark:!bg-[#5092D5]/80 backdrop-blur-md rounded shadow-lg flex items-center justify-center text-slate-700 dark:!text-white opacity-0 group-hover:opacity-100 hover:bg-white dark:hover:!bg-[#5092D5] hover:scale-110 hover:text-red-700 dark:hover:!text-white transition-all cursor-pointer z-10"
                       >
                         <ChevronRight size={24} />
                       </button>
 
-                      <span className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-xs text-white text-xs font-medium px-2.5 py-1 rounded-full z-10">
+                      <span className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-xs text-white text-xs font-medium px-2.5 py-1 rounded z-10">
                         {activeImage + 1} / {gallery.length}
                       </span>
                     </>
@@ -402,7 +402,7 @@ export default function ProductDetail() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2 flex-wrap text-xs">
                   {sku && (
-                    <span className="text-red-800 font-bold uppercase tracking-wider bg-red-50 px-2 py-0.5 rounded-md">
+                    <span className="text-red-800 font-bold uppercase tracking-wider bg-red-50 px-2 py-0.5 rounded">
                       {t('product.sku')} {sku}
                     </span>
                   )}
@@ -425,8 +425,8 @@ export default function ProductDetail() {
                 </div>
 
                 {savingsAmount > 0 && (
-                  <div className="inline-flex items-center gap-1 bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-800 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-lg border border-emerald-100">
-                    <Gift size={14} className="text-emerald-600" />
+                  <div className="inline-flex items-center gap-1 bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-800 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded border border-emerald-100">
+                    <Gift size={14} className="text-emerald-600 dark:!text-white" />
 
                     <span>
                       {t('product.youSaved', { amount: Number(savingsAmount).toFixed(2) })}
@@ -464,17 +464,17 @@ export default function ProductDetail() {
                 <ProductMediaGuides media={product.media} />
 
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-700 font-medium">
-                  <div className="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-100 shadow-xs">
-                    <div className="w-6 h-6 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+                  <div className="flex items-center gap-2 p-2 rounded bg-white border border-slate-100 shadow-xs">
+                    <div className="w-6 h-6 rounded bg-red-50 flex items-center justify-center flex-shrink-0">
                       <Truck size={14} className="text-red-600" />
                     </div>
 
                     <span>{t('product.fastDelivery')}</span>
                   </div>
 
-                  <div className="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-100 shadow-xs">
-                    <div className="w-6 h-6 rounded-full bg-emerald-50 flex items-center justify-center flex-shrink-0">
-                      <ShieldCheck size={14} className="text-emerald-600" />
+                  <div className="flex items-center gap-2 p-2 rounded bg-white border border-slate-100 shadow-xs">
+                    <div className="w-6 h-6 rounded bg-emerald-50 flex items-center justify-center flex-shrink-0">
+                      <ShieldCheck size={14} className="text-emerald-600 dark:!text-white" />
                     </div>
 
                     <span>{t('product.authenticGuarantee')}</span>
@@ -489,12 +489,12 @@ export default function ProductDetail() {
                       {t('product.quantity')}
                     </span>
 
-                    <div className="flex items-center border border-slate-200 rounded-xl bg-white p-0.5">
+                    <div className="flex items-center border border-slate-200 rounded bg-white p-0.5">
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                         disabled={quantity <= 1 || availableStock === 0}
-                        className="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-lg disabled:opacity-30"
+                        className="w-6 h-6 flex items-center justify-center text-slate-600 dark:!text-white hover:bg-slate-100 rounded disabled:opacity-30"
                       >
                         <Minus size={12} />
                       </button>
@@ -511,7 +511,7 @@ export default function ProductDetail() {
                         disabled={
                           quantity >= availableStock || availableStock === 0
                         }
-                        className="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-lg disabled:opacity-30"
+                        className="w-6 h-6 flex items-center justify-center text-slate-600  hover:bg-slate-100 rounded disabled:opacity-30"
                       >
                         <Plus size={12} />
                       </button>
@@ -522,7 +522,7 @@ export default function ProductDetail() {
                     type="button"
                     onClick={handleAddToCart}
                     disabled={availableStock === 0}
-                    className="flex-1 h-9 flex items-center justify-center gap-1 bg-red-800 text-white font-bold text-xs px-2 py-1.5 rounded-lg hover:bg-red-900 transition-all disabled:opacity-40"
+                    className="flex-1 h-9 flex items-center justify-center gap-1 bg-red-800  text-white font-bold text-xs px-2 py-1.5 rounded hover:bg-red-900 transition-all disabled:opacity-40"
                   >
                     <ShoppingCart size={14} />
                     <span>{t('product.addToCart')}</span>
@@ -532,7 +532,7 @@ export default function ProductDetail() {
                     type="button"
                     onClick={handleBuyNow}
                     disabled={availableStock === 0}
-                    className="flex-1 h-9 flex items-center justify-center gap-1 bg-emerald-600 text-white font-bold text-xs px-2 py-1.5 rounded-lg hover:bg-emerald-700 transition-all disabled:opacity-40"
+                    className="flex-1 h-9 flex items-center justify-center gap-1 bg-emerald-600  text-white font-bold text-xs px-2 py-1.5 rounded hover:bg-emerald-700 transition-all disabled:opacity-40"
                   >
                     <SquareChevronDown size={14} />
                     <span>{t('product.buyNow')}</span>

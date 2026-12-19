@@ -209,7 +209,7 @@ export default function Receipt() {
   if (!order) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400">
+        <div className="w-14 h-14 bg-slate-100 rounded flex items-center justify-center mx-auto mb-3 text-slate-400">
           <Package size={28} />
         </div>
         <p className="text-base font-semibold text-slate-700 mb-1">
@@ -220,7 +220,7 @@ export default function Receipt() {
         </p>
         <button
           onClick={() => window.history.back()}
-          className="flex items-center gap-2 text-slate-700 hover:text-slate-900 bg-white px-3 py-1 rounded-xl shadow-xs border border-slate-200 text-sm font-medium transition-colors"
+          className="flex items-center gap-2 text-slate-700 hover:text-slate-900 bg-white px-3 py-1 rounded shadow-xs border border-slate-200 text-sm font-medium transition-colors"
         >
           <ArrowLeft size={16} />
           <span>{t("order.goBack") || "Go Back"}</span>
@@ -241,7 +241,7 @@ export default function Receipt() {
         <button
           onClick={handlePrint}
           title={t("order.printReceipt") || "Print"}
-          className="w-[104px] px-3 py-2 flex items-center justify-center bg-[#0f1525] text-white rounded-lg hover:bg-slate-800 active:scale-95 transition-all cursor-pointer group shadow-sm"
+          className="w-[104px] px-3 py-2 flex items-center justify-center bg-[#0f1525] text-white rounded hover:bg-slate-800 active:scale-95 transition-all cursor-pointer group shadow-sm"
         >
           <Printer
             size={18}
@@ -254,7 +254,7 @@ export default function Receipt() {
           onClick={handleSaveImage}
           disabled={loading === "img"}
           title={t("order.downloadReceipt") || "Download"}
-          className="w-[104px] px-3 py-2 flex items-center justify-center bg-white text-slate-500 border border-slate-180/80 rounded-lg hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
+          className="w-[104px] px-3 py-2 flex items-center justify-center bg-white text-slate-500 border border-slate-180/80 rounded hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
         >
           {loading === "img" ? (
             <Loader2 size={18} className="animate-spin" />
@@ -271,7 +271,7 @@ export default function Receipt() {
           onClick={handleShare}
           disabled={loading === "share"}
           title={t("order.shareReceipt") || "Share"}
-          className="w-[104px] px-3 py-2 flex items-center justify-center bg-[#831843] text-white rounded-lg hover:bg-[#6c1236] active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
+          className="w-[104px] px-3 py-2 flex items-center justify-center bg-[#831843] text-white rounded hover:bg-[#6c1236] active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
         >
           {loading === "share" ? (
             <Loader2 size={18} className="animate-spin" />

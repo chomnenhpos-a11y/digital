@@ -26,7 +26,7 @@ export default function CartHeader() {
           <img 
             src="/images/aba icon.jpeg" 
             alt="ABA Logo" 
-            className="h-6 w-6 sm:h-7 sm:w-7 object-contain rounded-md"
+            className="h-6 w-6 sm:h-7 sm:w-7 object-contain rounded"
           />
 
           <div className="w-[1px] h-4 sm:h-5 bg-slate-200"></div>

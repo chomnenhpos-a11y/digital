@@ -134,7 +134,7 @@ export default function OrderList({ orders, onEdit, onDelete, isDeleting = false
             value={order.status || "Pending"}
             disabled={isDeleting}
             onChange={(e) => updateOrderStatus(order.id, e.target.value)}
-            className={`text-xs px-2.5 py-1.5 rounded-md font-bold outline-none cursor-pointer border-none ${config.styles}`}
+            className={`text-xs px-2.5 py-1.5 rounded font-bold outline-none cursor-pointer border-none ${config.styles}`}
           >
             {Object.entries(statusConfig).map(([key, config]) => (
               <option key={key} value={key}>
@@ -150,7 +150,7 @@ export default function OrderList({ orders, onEdit, onDelete, isDeleting = false
       accessor: "paymentStatus",
       render: (order) => (
         <select
-          className={`text-xs px-2 py-1 rounded-md font-bold outline-none cursor-pointer
+          className={`text-xs px-2 py-1 rounded font-bold outline-none cursor-pointer
           ${order.paymentStatus === "Paid" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}
           value={order.paymentStatus}
           disabled={isDeleting}

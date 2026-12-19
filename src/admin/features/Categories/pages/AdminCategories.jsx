@@ -27,6 +27,7 @@ export default function AdminCategories() {
     editingCategory,
     paginatedCategories,
     totalPages,
+    isSubmitting,
     isCategoriesLoading,
     setCurrentPage,
     handleFilterChange,
@@ -70,7 +71,7 @@ export default function AdminCategories() {
     {
       header: 'image',
       render: (row) => (
-        <div className="w-10 h-10 rounded-lg overflow-hidden">
+        <div className="w-10 h-10 rounded overflow-hidden">
           {row.image ? (
             <img
               src={row.image}
@@ -142,14 +143,14 @@ export default function AdminCategories() {
         <div className="flex items-center justify-end gap-3">
           <button
             onClick={() => handleEdit(row)}
-            className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
+            className="p-2 bg-[#fcfafb] border border-slate-200 rounded text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
             title={t('category.editTitle')}
           >
             <Edit size={18} />
           </button>
           <button
             onClick={() => handleDelete(row.id)}
-            className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-red-500 hover:bg-red-100 hover:border-amber-200 hover:text-amber-600 transition-all"
+            className="p-2 bg-[#fcfafb] border border-slate-200 rounded text-red-500 hover:bg-red-100 hover:border-amber-200 hover:text-amber-600 transition-all"
             title={t('category.deleteTitle')}
           >
             <Trash size={18} />
@@ -169,6 +170,7 @@ export default function AdminCategories() {
         <CategoryForm
           initialData={editingCategory}
           onSubmit={handleSubmit}
+          isSubmitting={isSubmitting}
         />
       </Modal>
 
@@ -179,7 +181,7 @@ export default function AdminCategories() {
         />
       </div>
 
-      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm space-y-4 relative z-5">
+      <div className="bg-white p-2 rounded border border-slate-200 shadow-sm space-y-4 relative z-5">
         <div className="flex items-center justify-between gap-4">
           {/* Desktop Filters Layout: Status -- Sort */}
           <div className="hidden md:flex flex-wrap items-center gap-4">
@@ -204,7 +206,7 @@ export default function AdminCategories() {
                 placeholder={t('category.searchPlaceholder')}
                 value={search}
                 onChange={(e) => updateFilter('search', e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30"
+                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30"
               />
             </div>
 
@@ -224,7 +226,7 @@ export default function AdminCategories() {
             <button
               type="button"
               onClick={() => setShowAdvancedFilters((prev) => !prev)}
-              className={`md:hidden shrink-0 w-10 py-2.5 flex items-center justify-center rounded-xl border transition-colors ${
+              className={`md:hidden shrink-0 w-10 py-2.5 flex items-center justify-center rounded border transition-colors ${
                 showAdvancedFilters
                   ? "bg-[#fcfafb] border-slate-300 text-slate-700"
                   : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700"
@@ -246,7 +248,7 @@ export default function AdminCategories() {
           }`}
         >
           <div className={showAdvancedFilters ? "overflow-visible" : "overflow-hidden"}>
-            <div className="flex flex-wrap items-center gap-3 p-3 bg-[#fcfafb] border border-slate-200 rounded-xl">
+            <div className="flex flex-wrap items-center gap-3 p-3 bg-[#fcfafb] border border-slate-200 rounded">
               <FilterBar
                 filters={categoryFilters}
                 values={filters}
@@ -265,7 +267,7 @@ export default function AdminCategories() {
         </div>
       </div>
 
-      <div className="overflow-x-auto bg-white border border-slate-200 rounded-2xl">
+      <div className="overflow-x-auto scrollbar-none bg-white border border-slate-200 rounded">
         {isCategoriesLoading ? (
           <DataTableSkeleton columns={columns.length} rows={5} />
         ) : (

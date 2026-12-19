@@ -117,14 +117,14 @@ export default function ViewModeSelector({
       <button
         type="button"
         onClick={() => saveMode(nextMode)}
-        className={`relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-red-900 hover:bg-red-50 hover:text-red-900 focus:outline-none focus:ring-2 focus:ring-red-400 ${className}`}
+        className={`relative inline-flex h-8 w-8 items-center justify-center rounded border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-red-900 hover:bg-red-50 hover:text-red-900 focus:outline-none focus:ring-2 focus:ring-red-400 ${className}`}
         ref={menuRef}
         aria-label={t(nextModeConfig.labelKey)}
         title={t(nextModeConfig.labelKey)}
       >
         <NextIcon className="h-5 w-5" aria-hidden="true" />
         <span
-          className={`absolute right-1 top-1 h-2 w-2 rounded-full ${
+          className={`absolute right-1 top-1 h-2 w-2 rounded ${
             mode === "desktop" ? "bg-red-800" : "bg-slate-400"
           }`}
         />
@@ -139,21 +139,21 @@ export default function ViewModeSelector({
         onClick={() => setMenuOpen((open) => !open)}
         className={`group flex items-center justify-center border md:bg-red-50 text-sm font-semibold text-slate-900 shadow-sm transition hover:border-red-900 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-400 ${
           isDesktopMode
-            ? "h-12 w-12 rounded-full border-slate-200 shadow-2xl shadow-slate-900/15"
-            : "h-7 gap-2 rounded-md border-slate-300 px-3"
+            ? "h-12 w-12 rounded border-slate-200 shadow-2xl shadow-slate-900/15"
+            : "h-7 gap-2 rounded border-slate-300 px-3"
         }`}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         aria-label={t("viewMode.chooseView")}
       >
         <span
-          className={`relative flex shrink-0 items-center justify-center rounded-md ${
+          className={`relative flex shrink-0 items-center justify-center rounded ${
             isDesktopMode ? "h-9 w-9  text-red-900" : "text-slate-900"
           }`}
         >
           <CurrentIcon className="h-5 w-5" aria-hidden="true" />
           {isDesktopMode && (
-            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-800" />
+            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded border-2 border-white bg-red-800" />
           )}
         </span>
         <span className={isDesktopMode ? "sr-only" : "hidden md:block"}>
@@ -168,7 +168,7 @@ export default function ViewModeSelector({
 
       {menuOpen && (
         <div
-          className={`absolute z-[100] overflow-hidden rounded-lg border border-slate-100 bg-white p-2 shadow-2xl ${
+          className={`absolute z-[100] overflow-hidden rounded border border-slate-100 bg-white p-2 shadow-2xl ${
             isDesktopMode ? "bottom-full left-0 mb-3 w-72" : "right-0 top-full mt-2 w-60"
           }`}
         >
@@ -185,7 +185,7 @@ export default function ViewModeSelector({
                 )}
               </div>
               {isDesktopMode && (
-                <span className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600">
+                <span className="rounded bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600">
                   {desktopWidth}px
                 </span>
               )}
@@ -201,7 +201,7 @@ export default function ViewModeSelector({
                   type="button"
                   key={item.value}
                   onClick={() => saveMode(item.value)}
-                  className={`flex w-full items-center gap-3 rounded-md px-3 text-left text-sm transition ${
+                  className={`flex w-full items-center gap-3 rounded px-3 text-left text-sm transition ${
                     active
                       ? "bg-red-50 text-red-900 ring-1 ring-red-100"
                       : "text-slate-800 hover:bg-slate-50"
@@ -210,7 +210,7 @@ export default function ViewModeSelector({
                   aria-checked={active}
                 >
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded ${
                       active ? "bg-white text-red-900" : "bg-slate-100 text-slate-700"
                     }`}
                   >
@@ -227,7 +227,7 @@ export default function ViewModeSelector({
                     )}
                   </span>
                   {active && (
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-800 text-white">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-red-800 text-white">
                       <Check className="h-4 w-4" aria-hidden="true" />
                     </span>
                   )}
@@ -240,15 +240,15 @@ export default function ViewModeSelector({
 
       {toastOpen && (
         <div className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[95] md:hidden">
-          <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-white px-4 py-3 text-sm text-slate-900 shadow-2xl">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-800 text-white">
+          <div className="mx-auto flex max-w-md items-center gap-3 rounded bg-white px-4 py-3 text-sm text-slate-900 shadow-2xl">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-red-800 text-white">
               <Check className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="flex-1">{t("viewMode.choiceSaved")}</span>
             <button
               type="button"
               onClick={() => setToastOpen(false)}
-              className="rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              className="rounded p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
               aria-label={t("common.close")}
             >
               <X className="h-5 w-5" aria-hidden="true" />

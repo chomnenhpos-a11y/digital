@@ -5,6 +5,7 @@ import { useProductsQuery } from "../../../../queries/products/useProductQueries
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { orderUpdateSchema } from "../schemas/orderUpdateSchema";
+import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
 
 function SearchableProductSelect({ value, onChange, products, hasError }) {
   const { t } = useTranslation();
@@ -36,7 +37,7 @@ function SearchableProductSelect({ value, onChange, products, hasError }) {
   return (
     <div className="relative" ref={dropdownRef}>
       <div
-        className={`flex items-center justify-between w-full px-3 py-2 text-sm bg-white border rounded-lg cursor-pointer hover:border-[#870d4c] shadow-sm transition-all ${hasError ? 'border-red-500' : 'border-slate-200'}`}
+        className={`flex items-center justify-between w-full h-10 px-3 text-sm bg-white border rounded cursor-pointer hover:border-slate-400 shadow-xs transition-colors ${hasError ? 'border-red-500' : 'border-slate-300'}`}
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className="relative text-xs">
@@ -46,7 +47,7 @@ function SearchableProductSelect({ value, onChange, products, hasError }) {
       </div>
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-md shadow-lg max-h-56 flex flex-col">
+        <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded shadow-lg max-h-56 flex flex-col">
           <div className="p-2 border-b border-slate-100 sticky top-0 bg-white z-10">
             <div className="relative">
               <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -56,7 +57,7 @@ function SearchableProductSelect({ value, onChange, products, hasError }) {
                 placeholder={t('common.search')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-6 pr-2 py-1 text-xs border border-slate-200 rounded outline-none focus:border-[#870d4c]"
+                className="w-full pl-6 pr-2 py-1 text-xs bg-white text-slate-800 border border-slate-300 rounded outline-none placeholder:text-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20"
               />
             </div>
           </div>
@@ -153,19 +154,19 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-6 text-slate-800">
-      <div className="bg-[#fcfafb] border border-slate-100 p-4 rounded-xl space-y-4 shadow-sm">
+      <div className="bg-[#fcfafb] border border-slate-100 p-4 rounded space-y-4 shadow-sm">
         <h3 className="font-bold text-slate-800 text-sm border-b border-slate-200 pb-2 flex items-center gap-2">
-          <div className="w-1.5 h-4 bg-[#870d4c] rounded-full" />
+          <div className="w-1.5 h-4 bg-[#870d4c] rounded" />
           {t('order.orderInfoTitle')}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="flex-1 space-y-1.5">
-            <label className="text-xs font-semibold text-slate-600">
+            <label className="text-xs font-semibold text-slate-700">
               {t('order.statusTitle')} <span className="text-red-500">*</span>
             </label>
             <select
               {...register("status")}
-              className="w-full text-sm rounded-lg border border-slate-200 px-3 py-2 bg-white outline-none focus:border-[#870d4c] focus:ring-1 focus:ring-[#870d4c]/30 transition-all shadow-sm"
+              className="w-full h-10 text-sm rounded border border-slate-300 hover:border-slate-400 px-3 bg-white text-slate-800 outline-none focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors"
             >
               <option value="Pending">{t('order.statusPendingTitle')}</option>
               <option value="Pickup">{t('order.statusPickupTitle')}</option>
@@ -176,12 +177,12 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
             {errors.status && <p className="text-red-500 text-xs mt-1">{errors.status.message}</p>}
           </div>
           <div className="flex-1 space-y-1.5">
-            <label className="text-xs font-semibold text-slate-600">
+            <label className="text-xs font-semibold text-slate-700">
               {t('order.paymentTitle')} <span className="text-red-500">*</span>
             </label>
             <select
               {...register("paymentStatus")}
-              className="w-full text-sm rounded-lg border border-slate-200 px-3 py-2 bg-white outline-none focus:border-[#870d4c] focus:ring-1 focus:ring-[#870d4c]/30 transition-all shadow-sm"
+              className="w-full h-10 text-sm rounded border border-slate-300 hover:border-slate-400 px-3 bg-white text-slate-800 outline-none focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors"
             >
               <option value="Paid">{t('order.paidTitle')}</option>
               <option value="Unpaid">{t('order.unpaidTitle')}</option>
@@ -191,28 +192,28 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
         </div>
       </div>
 
-      <div className="bg-[#fcfafb] border border-slate-100 p-4 rounded-xl space-y-4 shadow-sm">
+      <div className="bg-[#fcfafb] border border-slate-100 p-4 rounded space-y-4 shadow-sm">
         <h3 className="font-bold text-slate-800 text-sm border-b border-slate-200 pb-2 flex items-center gap-2">
-          <div className="w-1.5 h-4 bg-indigo-500 rounded-full" />
+          <div className="w-1.5 h-4 bg-indigo-500 rounded" />
           {t('order.customerAndDeliveryInfo')}
         </h3>
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1 space-y-1.5">
-            <label className="text-xs font-semibold text-slate-600">
+            <label className="text-xs font-semibold text-slate-700">
               {t('order.phoneTitle')} <span className="text-red-500">*</span>
             </label>
             <div 
-              className={`flex items-center w-full bg-[#fcfafb] border rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-[#870d4c]/30 focus-within:bg-white transition-all ${
-                errors.customerPhone ? 'border-red-500' : 'border-slate-200'
+              className={`flex items-center w-full h-10 bg-white border rounded overflow-hidden focus-within:border-[#870d4c] focus-within:ring-2 focus-within:ring-[#870d4c]/20 transition-colors ${
+                errors.customerPhone ? 'border-red-500' : 'border-slate-300 hover:border-slate-400'
               }`}
             >
-              <div className="pl-3.5 pr-2 py-2.5 text-slate-600 text-sm font-semibold select-none flex items-center bg-[#fcfafb] border-r border-slate-200 h-full">
+              <div className="pl-3.5 pr-2 text-slate-600 text-sm font-semibold select-none flex items-center bg-slate-50 border-r border-slate-300 h-full">
                 +855 <span className="text-slate-300 ml-1.5 text-xs">|</span>
               </div>
               <input
                 type="tel"
                 placeholder="12 345 678"
-                className="flex-1 px-3 py-2.5 bg-transparent text-sm text-slate-800 outline-none"
+                className="flex-1 h-full px-3 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 outline-none"
                 {...register("customerPhone", {
                   onChange: (e) => {
                     e.target.value = e.target.value.replace(/\D/g, '');
@@ -223,7 +224,7 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
             {errors.customerPhone && <p className="text-red-500 text-xs mt-1">{errors.customerPhone.message}</p>}
           </div>
           <div className="flex-1 space-y-1.5">
-            <label className="text-xs font-semibold text-slate-600">
+            <label className="text-xs font-semibold text-slate-700">
               {t('order.deliveryFeeTitle')} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
@@ -232,32 +233,32 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
                 type="number"
                 step="0.01"
                 {...register("deliveryFee")}
-                className={`w-full pl-8 pr-3 py-2.5 text-sm bg-[#fcfafb] border rounded-lg outline-none focus:ring-2 focus:ring-[#870d4c]/30 focus:bg-white transition-all ${errors.deliveryFee ? 'border-red-500' : 'border-slate-200'}`}
+                className={`w-full h-10 pl-8 pr-3 text-sm bg-white text-slate-800 border rounded outline-none placeholder:text-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors ${errors.deliveryFee ? 'border-red-500' : 'border-slate-300 hover:border-slate-400'}`}
               />
             </div>
             {errors.deliveryFee && <p className="text-red-500 text-xs mt-1">{errors.deliveryFee.message}</p>}
           </div>
         </div>
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-600">
+          <label className="text-xs font-semibold text-slate-700">
             {t('order.addressTitle')} <span className="text-red-500">*</span>
           </label>
           <textarea
             rows="2"
             {...register("customerAddress")}
-            className={`w-full px-3 py-2.5 text-sm bg-[#fcfafb] border rounded-lg outline-none resize-none focus:ring-2 focus:ring-[#870d4c]/30 focus:bg-white transition-all ${errors.customerAddress ? 'border-red-500' : 'border-slate-200'}`}
+            className={`w-full px-3 py-2.5 text-sm bg-white text-slate-800 border rounded outline-none resize-none placeholder:text-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors ${errors.customerAddress ? 'border-red-500' : 'border-slate-300 hover:border-slate-400'}`}
           />
           {errors.customerAddress && <p className="text-red-500 text-xs mt-1">{errors.customerAddress.message}</p>}
         </div>
       </div>
 
-      <div className="bg-[#fcfafb] border border-slate-100 p-4 rounded-xl space-y-4 shadow-sm">
+      <div className="bg-[#fcfafb] border border-slate-100 p-4 rounded space-y-4 shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-200 pb-2">
           <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
-            <div className="w-1.5 h-4 bg-emerald-500 rounded-full" />
+            <div className="w-1.5 h-4 bg-emerald-500 rounded" />
             {t('order.itemsTitle')} <span className="text-red-500">*</span>
           </h3>
-          <span className="text-xs bg-slate-200/50 text-slate-600 px-2 py-0.5 rounded-full font-medium">
+          <span className="text-xs bg-slate-200/50 text-slate-600 px-2 py-0.5 rounded font-medium">
             {t('order.totalItems', { count: fields.length })}
           </span>
         </div>
@@ -265,7 +266,7 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
           {fields.map((field, index) => {
             const currentItem = watchItems[index] || {};
             return (
-              <div key={field.id} className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3 rounded-lg border border-slate-100">
+              <div key={field.id} className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3 rounded border border-slate-100">
                 <div className="flex-1 w-full">
                   <Controller
                     control={control}
@@ -284,12 +285,12 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <input type="number" {...register(`items.${index}.quantity`)} className="w-16 p-2 text-sm border rounded-lg text-center" />
+                  <input type="number" {...register(`items.${index}.quantity`)} className="w-16 h-10 px-2 text-sm bg-white text-slate-800 border border-slate-300 hover:border-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 outline-none rounded text-center transition-colors" />
                   <div className="w-20 text-sm font-bold">${Number(currentItem.price || 0).toFixed(2)}</div>
                   <button
                     type="button"
                     onClick={() => remove(index)}
-                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-100"
+                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors border border-transparent hover:border-red-100"
                     title={t('common.delete')}
                   >
                     <Trash2 size={18} />
@@ -302,13 +303,13 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
         <button
           type="button"
           onClick={() => append({ productId: "", quantity: 1, price: 0, salePrice: 0 })}
-          className="w-full flex items-center justify-center gap-2 py-2 border-2 border-dashed border-slate-300 rounded-lg text-sm font-semibold text-slate-500 hover:border-[#870d4c] hover:text-[#9d1159] hover:bg-blue-50/50 transition-colors"
+          className="w-full flex items-center justify-center gap-2 py-2 border-2 border-dashed border-slate-300 rounded text-sm font-semibold text-slate-500 hover:border-[#870d4c] hover:text-[#9d1159] hover:bg-blue-50/50 transition-colors"
         >
           <Plus size={16} /> {t('order.addProduct')}
         </button>
       </div>
 
-      <div className="bg-[#870d4c] text-white p-4 rounded-xl space-y-2 shadow-sm">
+      <div className="bg-[#870d4c] text-white p-4 rounded space-y-2 shadow-sm">
         <div className="flex justify-between text-sm">
           <span className="text-white">{t('order.subtotalAmount')}</span>
           <span className="font-semibold">${calcSubtotal.toFixed(2)}</span>
@@ -317,9 +318,9 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
           <span className="text-white">{t('order.deliveryFeeAmount')}</span>
           <span className="font-semibold">${deliveryFee.toFixed(2)}</span>
         </div>
-        <div className="flex justify-between items-center pt-2 border-t border-slate-700/50">
+        <div className="flex justify-between items-center pt-2 border-t border-white/25">
           <span className="text-sm font-bold text-white">{t('order.grandTotalAmount')}</span>
-          <span className="text-lg font-black text-[#870d4c]">${calcTotal.toFixed(2)}</span>
+          <span className="text-lg font-black text-white">${calcTotal.toFixed(2)}</span>
         </div>
       </div>
 
@@ -327,16 +328,24 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2 text-sm font-semibold text-slate-600 bg-[#fcfafb] hover:bg-slate-200 rounded-lg transition-colors"
+          className="px-4 py-2 text-sm font-semibold text-slate-600 bg-[#fcfafb] hover:bg-slate-200 rounded transition-colors"
         >
           {t('common.cancel')}
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="px-6 py-2 text-sm font-semibold text-white bg-[#9d1159] hover:bg-[#9d1159] rounded-lg transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="px-6 py-2 text-sm font-semibold text-white bg-[#9d1159] hover:bg-[#850b4a] rounded transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 min-w-[140px]"
         >
-          {isSubmitting ? t('common.saving') : t('order.updateOrderBtn')}
+          {isSubmitting ? (
+            <DotCircleWithLabelDemo
+              size="sm"
+              label={t("products.updatingProduct", "Updating...")}
+              className="flex-row gap-2"
+            />
+          ) : (
+            t('order.updateOrderBtn')
+          )}
         </button>
       </div>
     </form>

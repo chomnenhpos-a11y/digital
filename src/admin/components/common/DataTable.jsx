@@ -12,8 +12,8 @@ export default function DataTable({ columns, data, keyField = 'id', onRowClick, 
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-t-2xl shadow-xs overflow-hidden">
-      <div className="overflow-x-auto">
+    <div className="bg-white border border-slate-200 rounded shadow-xs overflow-hidden">
+      <div className="overflow-x-auto scrollbar-none">
         <table className="w-full border-collapse whitespace-nowrap">
           <thead>
             <tr className="bg-[#fcfafb] border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">

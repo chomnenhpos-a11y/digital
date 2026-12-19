@@ -96,7 +96,7 @@ function CustomSelect({ filter, value, onChange }) {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="appearance-none flex justify-between items-center w-full pl-3 pr-8 py-2.5 border border-slate-200 rounded-xl bg-[#fcfafb] text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm cursor-pointer text-left transition-colors"
+        className="appearance-none flex justify-between items-center w-full pl-3 pr-8 py-2.5 border border-slate-200 rounded bg-[#fcfafb] text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm cursor-pointer text-left transition-colors"
       >
         <span className="truncate flex items-center gap-1.5 min-w-0 pr-1">
           {filterLabel && (
@@ -117,7 +117,7 @@ function CustomSelect({ filter, value, onChange }) {
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 top-full z-50 w-full min-w-[160px] mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 flex flex-col">
+        <div className="absolute left-0 top-full z-50 w-full min-w-[160px] mt-1 bg-white border border-slate-200 rounded shadow-lg max-h-60 flex flex-col">
           {filter.searchable && (
             <div className="p-2 border-b border-slate-100 shrink-0">
               <div className="relative">
@@ -128,7 +128,7 @@ function CustomSelect({ filter, value, onChange }) {
                   placeholder={t('common.searchPlaceholder')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#870d4c]/30"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-[#870d4c]/30"
                   onClick={(e) => e.stopPropagation()}
                 />
               </div>

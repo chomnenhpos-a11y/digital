@@ -59,7 +59,7 @@ const ContactSection = ({ t }) => {
               href="https://youtube.com/@chomnenh"
               target="_blank"
               rel="noreferrer"
-              className="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-full inline-flex items-center gap-2 text-sm font-medium shadow-sm transition-all hover:scale-105"
+              className="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded inline-flex items-center gap-2 text-sm font-medium shadow-sm transition-all hover:scale-105"
             >
               <i className="bi bi-youtube"></i>
               <span>{t.contact_yt_btn}</span>
@@ -83,7 +83,7 @@ const ContactSection = ({ t }) => {
               href="https://t.me/chomnenh"
               target="_blank"
               rel="noreferrer"
-              className="btn-primary px-5 py-2.5 rounded-full inline-flex items-center gap-2 text-sm font-medium shadow-sm transition-all hover:scale-105"
+              className="btn-primary px-5 py-2.5 rounded inline-flex items-center gap-2 text-sm font-medium shadow-sm transition-all hover:scale-105"
             >
               <i className="bi bi-telegram"></i>
               <span>{t.contact_tg_btn}</span>

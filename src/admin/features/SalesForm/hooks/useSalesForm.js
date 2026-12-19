@@ -45,10 +45,8 @@ export default function useSalesForm() {
 
   const createPOSOrderMutation = useCreatePOSOrderMutation();
 
-  const isLoading =
-    isProductsLoading ||
-    isCategoriesLoading ||
-    createPOSOrderMutation.isPending;
+  const isLoading = isProductsLoading || isCategoriesLoading;
+  const isCheckoutPending = createPOSOrderMutation.isPending;
 
   const [cart, setCart] = useState([]);
   const [search, setSearch] = useState("");
@@ -552,6 +550,7 @@ export default function useSalesForm() {
     subtotal,
     INITIAL_CUSTOMER,
     isLoading,
+    isCheckoutPending,
     shopCode,
   };
 }

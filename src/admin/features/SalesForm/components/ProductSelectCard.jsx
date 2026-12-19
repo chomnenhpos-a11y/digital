@@ -36,14 +36,14 @@ export default function ProductSelectCard({ product, onSelect }) {
   return (
     <div
       onClick={handleSelect}
-      className={`bg-white border rounded-xl p-3 shadow-2xs flex flex-col justify-between group transition-all duration-200 w-full h-full ${
+      className={`bg-white border rounded p-3 shadow-2xs flex flex-col justify-between group transition-all duration-200 w-full h-full ${
         isOutOfStock
           ? "border-slate-200 opacity-50 cursor-not-allowed"
           : "border-slate-200 hover:shadow-sm hover:border-[#870d4c]/50 cursor-pointer"
       }`}
     >
       <div className="overflow-hidden"> 
-        <div className="h-32 -mx-3 -mt-3 mb-2.5 rounded-t-xl overflow-hidden relative flex items-center justify-center bg-white text-slate-400 font-bold">
+        <div className="h-32 -mx-3 -mt-3 mb-2.5 rounded overflow-hidden relative flex items-center justify-center bg-white text-slate-400 font-bold">
           {showDiscountBadge && (
             <Badge
               variant="discount"
@@ -122,7 +122,7 @@ export default function ProductSelectCard({ product, onSelect }) {
 
       <div className="pt-1.5 border-t border-slate-100">
         <span
-          className={`block w-full text-center text-xs py-1 rounded-md font-semibold transition-colors ${
+          className={`block w-full text-center text-xs py-1 rounded font-semibold transition-colors ${
             isOutOfStock
               ? "bg-[#fcfafb] text-slate-400 cursor-not-allowed"
               : "bg-[#870d4c] text-white hover:bg-[#9d1159]"

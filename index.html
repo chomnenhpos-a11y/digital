@@ -25,6 +25,21 @@
     />
     <script>
       (function() {
+        try {
+          var segs = window.location.pathname.split('/').filter(Boolean);
+          var firstSeg = (segs[0] || '').toLowerCase();
+          var secondSeg = (segs[1] || '').toLowerCase();
+          var lightOnly = ['', 'login', 'signin', 'register', 'signup', 'forgot-password', 'reset-password', 'print', 'print-receipt'];
+          var isLightOnly = lightOnly.indexOf(firstSeg) !== -1 || (firstSeg === 'admin' && secondSeg.indexOf('print-') === 0);
+          if (localStorage.getItem('theme') === 'dark' && !isLightOnly) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      (function() {
         window.updateShopBranding = function(overrideShopCode, overrideSettings) {
           const pathSegments = window.location.pathname.split('/').filter(Boolean);
           const firstSegment = (pathSegments[0] || '').toLowerCase();

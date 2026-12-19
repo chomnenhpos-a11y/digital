@@ -10,6 +10,7 @@ import ShopIdentitySection from "./ShopIdentitySection";
 import TelegramConnectionSection from "./TelegramConnectionSection";
 import SocialMediaSection from "./SocialMediaSection";
 import PaymentDocumentsSection from "./PaymentDocumentsSection";
+import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
 
 // ─── Tab configuration ───────────────────────────────────────────────────────
 const TABS = [
@@ -231,12 +232,12 @@ const GeneralSettings = () => {
       <FormProvider {...methods}>
         <form onSubmit={handleFormSubmit} noValidate>
           {/* ── Page header ── */}
-          <div className="bg-white border border-slate-200 rounded-2xl">
+          <div className="bg-white border border-slate-200 rounded">
             <div className="px-5 sm:px-6 py-4 border-b border-slate-200">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 {/* Title */}
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#9d1159] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded bg-[#9d1159] flex items-center justify-center shrink-0">
                     <Store size={19} className="text-white" aria-hidden="true" />
                   </div>
                   <div>
@@ -258,7 +259,7 @@ const GeneralSettings = () => {
                     type="button"
                     onClick={handleReset}
                     disabled={isSubmitting}
-                    className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 transition disabled:opacity-50 flex items-center gap-2"
+                    className="h-9 px-3.5 rounded border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 transition disabled:opacity-50 flex items-center gap-2"
                   >
                     <RotateCcw size={14} aria-hidden="true" />
                     {t("settings.resetChanges", "Reset")}
@@ -267,12 +268,20 @@ const GeneralSettings = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="h-9 px-4 rounded-lg bg-[#9d1159] text-white text-xs font-semibold hover:bg-[#870d4c] transition disabled:opacity-50 flex items-center gap-2"
+                    className="h-9 px-4 rounded bg-[#9d1159] text-white text-xs font-semibold hover:bg-[#870d4c] transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 min-w-[140px]"
                   >
-                    <Save size={14} aria-hidden="true" />
-                    {isSubmitting
-                      ? t("common.saving", "Saving...")
-                      : t("settings.saveAllChanges", "Save All Changes")}
+                    {isSubmitting ? (
+                      <DotCircleWithLabelDemo
+                        size="sm"
+                        label={t("common.saving", "Saving...")}
+                        className="flex-row gap-2"
+                      />
+                    ) : (
+                      <>
+                        <Save size={14} aria-hidden="true" />
+                        {t("settings.saveAllChanges", "Save All Changes")}
+                      </>
+                    )}
                   </button>
                 </div>
               </div>

@@ -18,7 +18,7 @@ const PaymentDocumentsSection = ({
     <div className="space-y-5">
       {/* Section header */}
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-[#fcfafb] flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded bg-[#fcfafb] flex items-center justify-center shrink-0">
           <QrCode size={19} className="text-slate-700" aria-hidden="true" />
         </div>
         <div>
@@ -37,7 +37,7 @@ const PaymentDocumentsSection = ({
       {/* Two panels */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* ── Panel 1: KHQR image ── */}
-        <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-4">
+        <div className="border border-slate-200 rounded p-4 bg-white space-y-4">
           <div className="flex items-center gap-2">
             <QrCode size={16} className="text-slate-500" aria-hidden="true" />
             <h4 className="text-xs font-bold text-slate-800">
@@ -57,13 +57,13 @@ const PaymentDocumentsSection = ({
               icon={QrCode}
               uploadText={t("settings.uploadQr", "Upload QR Code")}
               hint={t("settings.qrUploadHint", "PNG, JPG, WEBP · Max 1MB")}
-              className="w-48 h-48 rounded-2xl border border-dashed border-slate-300 bg-[#fcfafb]"
+              className="w-48 h-48 rounded border border-dashed border-slate-300 bg-[#fcfafb]"
               iconSize={24}
             />
 
             {/* File name badge */}
             {qrFileName && (
-              <div className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200">
+              <div className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded bg-slate-50 border border-slate-200">
                 <div className="flex items-center gap-2 min-w-0">
                   <FileText size={14} className="text-slate-400 shrink-0" aria-hidden="true" />
                   <span className="text-xs text-slate-600 truncate">{qrFileName}</span>
@@ -82,7 +82,7 @@ const PaymentDocumentsSection = ({
         </div>
 
         {/* ── Panel 2: Support document ── */}
-        <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-4">
+        <div className="border border-slate-200 rounded p-4 bg-white space-y-4">
           <div className="flex items-center gap-2">
             <MessageCircle size={16} className="text-slate-500" aria-hidden="true" />
             <h4 className="text-xs font-bold text-slate-800">
@@ -104,9 +104,9 @@ const PaymentDocumentsSection = ({
 
             <label
               htmlFor="support-upload"
-              className="flex items-center gap-3 p-3 rounded-xl border border-dashed border-slate-300 bg-[#fcfafb] hover:bg-slate-100 transition cursor-pointer"
+              className="flex items-center gap-3 p-3 rounded border border-dashed border-slate-300 bg-[#fcfafb] hover:bg-slate-100 transition cursor-pointer"
             >
-              <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded bg-white border border-slate-200 flex items-center justify-center shrink-0">
                 <FileText size={18} className="text-slate-500" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
@@ -126,7 +126,7 @@ const PaymentDocumentsSection = ({
                 type="button"
                 onClick={handleClearSupport}
                 aria-label={t("common.delete", "Remove document")}
-                className="absolute right-2 top-2 w-6 h-6 rounded-md bg-white border border-slate-200 flex items-center justify-center text-slate-400 hover:text-red-500 transition"
+                className="absolute right-2 top-2 w-6 h-6 rounded bg-white border border-slate-200 flex items-center justify-center text-slate-400 hover:text-red-500 transition"
               >
                 <X size={13} aria-hidden="true" />
               </button>

@@ -31,15 +31,24 @@ import { useOrdersQuery } from "../../../../queries/orders/useOrderQueries";
 import { useProductsQuery } from "../../../../queries/products/useProductQueries";
 import { useCategoriesQuery } from "../../../../queries/categories/useCategoryQueries";
 import { getCategoryDisplayName } from "../../Categories/utils/categoryUtils";
+import { useTheme } from "@/context/ThemeContext";
 
 const EMPTY_DATA = [];
-const COLORS = [
+const LIGHT_COLORS = [
   "#870d4c",
   "#b31b6b",
   "#5d0a35",
   "#c92a7e",
   "#44092e",
   "#db4d98",
+];
+const DARK_COLORS = [
+  "#5092D5",
+  "#38BDF8",
+  "#7FB4EB",
+  "#2E6FB2",
+  "#60A5FA",
+  "#93C5FD",
 ];
 
 const moneyFormatter = new Intl.NumberFormat("en-US", {
@@ -49,6 +58,8 @@ const moneyFormatter = new Intl.NumberFormat("en-US", {
 
 export default function DashboardCharts() {
   const { t, i18n } = useTranslation();
+  const { isDark } = useTheme();
+  const chartColors = isDark ? DARK_COLORS : LIGHT_COLORS;
   const { data: orders = EMPTY_DATA } = useOrdersQuery();
   const { data: products = EMPTY_DATA } = useProductsQuery();
   const { data: categories = EMPTY_DATA } = useCategoriesQuery();
@@ -103,7 +114,7 @@ export default function DashboardCharts() {
       label: t("dashboard.totalMoney", {
         defaultValue: "Total money",
       }),
-      color: "#870d4c",
+      color: isDark ? "#5092D5" : "#870d4c",
     },
   };
 
@@ -143,9 +154,9 @@ export default function DashboardCharts() {
 
     return Array.from(stockByCategory.values()).map((item, index) => ({
       ...item,
-      fill: COLORS[index % COLORS.length],
+      fill: chartColors[index % chartColors.length],
     }));
-  }, [products, categories, i18n.language, t]);
+  }, [products, categories, i18n.language, t, chartColors]);
 
   const pieChartConfig = {
     value: {
@@ -169,7 +180,10 @@ export default function DashboardCharts() {
             className="h-[300px] w-full"
           >
             <BarChart data={barChartData}>
-              <CartesianGrid vertical={false} />
+              <CartesianGrid
+                vertical={false}
+                stroke={isDark ? "#1F3D61" : undefined}
+              />
 
               <XAxis
                 dataKey="month"
@@ -262,7 +276,13 @@ export default function DashboardCharts() {
                 ))}
               </Pie>
 
-              <Legend />
+              <Legend
+                formatter={(value) => (
+                  <span className={isDark ? "text-slate-200" : "text-slate-700"}>
+                    {value}
+                  </span>
+                )}
+              />
             </PieChart>
           </ChartContainer>
         </CardContent>

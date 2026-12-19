@@ -15,7 +15,12 @@ import ProductSkeletonGrid from "../../../components/common/ProductSkeletonGrid"
 import FilterTabsSkeleton from "../../../components/common/FilterTabsSkeleton";
 import EmptyState from "../../../components/common/EmptyState";
 
-import { useSearch } from "../../../../context/SearchContext";
+import {
+  DEFAULT_PRICE_RANGE,
+  isPriceRangeActive,
+  matchesPriceRange,
+  useSearch,
+} from "../../../../context/SearchContext";
 import { useBestSellers } from "../../../../hooks/useBestSellers";
 import { useProductsQuery } from "../../../../queries/products/useProductQueries";
 import { useCategoriesQuery } from "../../../../queries/categories/useCategoryQueries";
@@ -31,7 +36,7 @@ function BrowseOtherCategories({ categories, activeCategory, onSelect, t }) {
   return (
     <nav
       aria-label={t("home.browseOtherCategories")}
-      className="rounded-xl border border-slate-200 bg-slate-50/70 p-2"
+      className="rounded border border-slate-200 bg-slate-50/70 p-2"
     >
       <h3 className="mb-1.5 text-xs font-semibold text-slate-700">
         {t("home.browseOtherCategories")}
@@ -41,14 +46,14 @@ function BrowseOtherCategories({ categories, activeCategory, onSelect, t }) {
           type="button"
           aria-pressed={activeCategory === ALL_PRODUCTS_ID}
           onClick={() => onSelect(ALL_PRODUCTS_ID)}
-          className={`group inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-xs transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 ${
+          className={`group inline-flex h-10 shrink-0 items-center gap-1.5 rounded border py-1 pl-1 pr-3 text-xs transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 dark:focus-visible:ring-[#5092D5] focus-visible:ring-offset-2 ${
             activeCategory === ALL_PRODUCTS_ID
-              ? "border-red-900 bg-red-900 text-white shadow-md shadow-red-900/20"
-              : "border-red-100 bg-red-50/70 text-slate-700 hover:border-red-200 hover:bg-red-100 hover:text-red-950"
+              ? "border-red-900 bg-red-900 dark:border-[#5092D5] dark:bg-[#5092D5] text-white shadow-md shadow-red-900/20"
+              : "border-red-100 bg-red-50/70 text-slate-700 hover:border-red-200 hover:bg-red-100 hover:text-red-950 dark:border-[#1F3D61] dark:bg-[#122842] dark:text-slate-100 dark:hover:border-[#5092D5] dark:hover:bg-[#1A3556] dark:hover:text-white"
           }`}
         >
           <span
-            className={`relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border ${
+            className={`relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded border ${
               activeCategory === ALL_PRODUCTS_ID
                 ? "border-white/20 bg-white/20"
                 : "border-slate-200 bg-white"
@@ -78,14 +83,14 @@ function BrowseOtherCategories({ categories, activeCategory, onSelect, t }) {
               type="button"
               aria-pressed={isActive}
               onClick={() => onSelect(categoryId)}
-              className={`group inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-xs transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 ${
+              className={`group inline-flex h-10 shrink-0 items-center gap-1.5 rounded border py-1 pl-1 pr-3 text-xs transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 dark:focus-visible:ring-[#5092D5] focus-visible:ring-offset-2 ${
                 isActive
-                  ? "border-red-900 bg-red-900 text-white shadow-md shadow-red-900/20"
-                  : "border-red-100 bg-red-50/70 text-slate-700 hover:border-red-200 hover:bg-red-100 hover:text-red-950"
+                  ? "border-red-900 bg-red-900 dark:border-[#5092D5] dark:bg-[#5092D5] text-white shadow-md shadow-red-900/20"
+                  : "border-red-100 bg-red-50/70 text-slate-700 hover:border-red-200 hover:bg-red-100 hover:text-red-950 dark:border-[#1F3D61] dark:bg-[#122842] dark:text-slate-100 dark:hover:border-[#5092D5] dark:hover:bg-[#1A3556] dark:hover:text-white"
               }`}
             >
               <span
-                className={`relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border ${
+                className={`relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded border ${
                   isActive
                     ? "border-white/20 bg-white/20"
                     : "border-slate-200 bg-white"
@@ -182,35 +187,18 @@ export default function ProductSection({ allProductsRef, bestSellerRules }) {
 
   const {
     searchItem = "",
-    priceRange = "all",
+    priceRange = DEFAULT_PRICE_RANGE,
   } = useSearch();
 
   const isProductLoading = isProductsPending || isCategoriesPending;
 
   const isSearching =
-    searchItem.trim() !== "" || priceRange !== "all";
+    searchItem.trim() !== "" || isPriceRangeActive(priceRange);
 
-  const matchPriceRange = useCallback((price) => {
-    const numPrice = Number(price) || 0;
-
-    if (priceRange === "under-20") {
-      return numPrice < 20;
-    }
-
-    if (priceRange === "20-50") {
-      return numPrice >= 20 && numPrice <= 50;
-    }
-
-    if (priceRange === "50-100") {
-      return numPrice > 50 && numPrice <= 100;
-    }
-
-    if (priceRange === "over-100") {
-      return numPrice > 100;
-    }
-
-    return true;
-  }, [priceRange]);
+  const matchPriceRange = useCallback(
+    (price) => matchesPriceRange(price, priceRange),
+    [priceRange]
+  );
 
   /* =======================================================================
    * 1. DESKTOP MODE (md: and up) - OLD STYLE
@@ -799,7 +787,7 @@ export default function ProductSection({ allProductsRef, bestSellerRules }) {
                                     ),
                                   }))
                                 }
-                                className="inline-flex min-h-10 w-fit min-w-32 items-center justify-center gap-1.5 rounded-xl border border-red-800 bg-red-700 px-4 py-2 text-xs font-medium text-white shadow-sm transition-all hover:border-red-800 hover:bg-red-900 hover:shadow active:scale-[0.98]"
+                                className="inline-flex min-h-10 w-fit min-w-32 items-center justify-center gap-1.5 rounded border border-red-800 bg-red-700 px-4 py-2 text-xs font-medium text-white shadow-sm transition-all hover:border-red-800 hover:bg-red-900 hover:shadow active:scale-[0.98]"
                               >
                                 <Icon
                                   icon="material-symbols:expand-more"
@@ -811,7 +799,7 @@ export default function ProductSection({ allProductsRef, bestSellerRules }) {
                           )}
                         </>
                       ) : (
-                        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center text-sm text-slate-400">
+                        <div className="rounded border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center text-sm text-slate-400">
                           {t("home.noProducts", "No products available")}
                         </div>
                       )}
@@ -867,7 +855,7 @@ export default function ProductSection({ allProductsRef, bestSellerRules }) {
                             ),
                           }))
                         }
-                        className="inline-flex min-h-10 w-fit min-w-32 items-center justify-center gap-1.5 rounded-xl border border-red-800 bg-red-700 px-4 py-2 text-xs font-medium text-white shadow-sm transition-all hover:border-red-800 hover:bg-red-900 hover:shadow active:scale-[0.98]"
+                        className="inline-flex min-h-10 w-fit min-w-32 items-center justify-center gap-1.5 rounded border border-red-800 bg-red-700 px-4 py-2 text-xs font-medium text-white shadow-sm transition-all hover:border-red-800 hover:bg-red-900 hover:shadow active:scale-[0.98]"
                       >
                         <Icon
                           icon="material-symbols:expand-more"
@@ -983,7 +971,7 @@ export default function ProductSection({ allProductsRef, bestSellerRules }) {
                                 ),
                               }))
                             }
-                            className="flex min-h-10 w-fit min-w-32 items-center justify-center gap-1.5 rounded-xl border border-red-800 bg-red-700 px-4 py-2 text-xs font-medium text-white shadow-sm transition-all hover:border-red-800 hover:bg-red-900 hover:shadow active:scale-[0.98]"
+                            className="flex min-h-10 w-fit min-w-32 items-center justify-center gap-1.5 rounded border border-red-800 bg-red-700 px-4 py-2 text-xs font-medium text-white shadow-sm transition-all hover:border-red-800 hover:bg-red-900 hover:shadow active:scale-[0.98]"
                           >
                             <Icon
                               icon="material-symbols:expand-more"
@@ -995,7 +983,7 @@ export default function ProductSection({ allProductsRef, bestSellerRules }) {
                       )}
                     </>
                   ) : (
-                    <div className="py-8 px-4 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200 text-center text-sm text-slate-400">
+                    <div className="py-8 px-4 bg-slate-50/60 rounded border border-dashed border-slate-200 text-center text-sm text-slate-400">
                       {t("home.noProducts", "No products available")}
                     </div>
                   )}
@@ -1044,7 +1032,7 @@ export default function ProductSection({ allProductsRef, bestSellerRules }) {
                     <button
                       type="button"
                       onClick={handleLoadMoreMobile}
-                      className="flex min-h-10 w-fit min-w-32 animate-bounce transform items-center justify-center gap-1.5 rounded-xl border border-red-800 bg-red-700 px-4 py-2 text-xs font-medium text-white shadow-sm transition-all duration-[2s] ease-in-out hover:border-red-800 hover:bg-red-900 hover:shadow active:scale-[0.98]"
+                      className="flex min-h-10 w-fit min-w-32 animate-bounce transform items-center justify-center gap-1.5 rounded border border-red-800 bg-red-700 px-4 py-2 text-xs font-medium text-white shadow-sm transition-all duration-[2s] ease-in-out hover:border-red-800 hover:bg-red-900 hover:shadow active:scale-[0.98]"
                     >
                       <Icon
                         icon="material-symbols:expand-more"

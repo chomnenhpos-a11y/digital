@@ -7,7 +7,7 @@ export default function Button({
   className = '', 
   ...props 
 }) {
-  const baseStyles = 'inline-flex items-center justify-center font-medium transition-colors rounded-xl focus:outline-hidden disabled:opacity-50 disabled:pointer-events-none'
+  const baseStyles = 'inline-flex items-center justify-center font-medium transition-colors rounded focus:outline-hidden disabled:opacity-50 disabled:pointer-events-none'
   
   const variants = {
     primary: 'bg-[#9d1159] text-white hover:bg-[#9d1159] shadow-sm',

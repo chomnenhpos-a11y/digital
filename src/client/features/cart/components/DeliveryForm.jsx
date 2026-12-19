@@ -75,7 +75,7 @@ export default function DeliveryForm({
         </label>
 
         <div
-          className={`flex items-center w-full bg-slate-50 border rounded-lg overflow-hidden focus-within:bg-white focus-within:ring-2 focus-within:ring-red-100 focus-within:border-red-400 transition ${
+          className={`flex items-center w-full bg-slate-50 border rounded overflow-hidden focus-within:bg-white focus-within:ring-2 focus-within:ring-red-100 focus-within:border-red-400 transition ${
             errors.phone ? "border-red-500" : "border-slate-200"
           }`}
         >
@@ -117,7 +117,7 @@ export default function DeliveryForm({
           onChange={(e) => setAddress(e.target.value)}
           placeholder={t("cart.addressPlaceholder")}
           rows={2}
-          className={`w-full bg-slate-50 border rounded-lg px-3 py-2 text-sm outline-none resize-none focus:bg-white focus:ring-2 focus:ring-red-100 focus:border-red-400 transition ${
+          className={`w-full bg-slate-50 border rounded px-3 py-2 text-sm outline-none resize-none focus:bg-white focus:ring-2 focus:ring-red-100 focus:border-red-400 transition ${
             errors.address ? "border-red-500" : "border-slate-200"
           }`}
         />
@@ -145,7 +145,7 @@ export default function DeliveryForm({
             {[1, 2, 3, 4, 5].map((item) => (
               <div
                 key={item}
-                className="h-[76px] animate-pulse rounded-xl border border-slate-200 bg-slate-100"
+                className="h-[76px] animate-pulse rounded border border-slate-200 bg-slate-100"
               />
             ))}
           </div>
@@ -175,7 +175,7 @@ export default function DeliveryForm({
                     }
                   }}
                   className={`relative flex  min-w-0 flex-col items-center justify-center
-              rounded-xl border px-1.5 py-2 text-center transition-colors
+              rounded border px-1.5 py-2 text-center transition-colors
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
                 isSelected
                   ? "border-red-500 bg-red-50 text-red-700 shadow-sm"
@@ -185,14 +185,14 @@ export default function DeliveryForm({
               }`}
                 >
                   {isSelected && (
-                    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-600" />
+                    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded bg-red-600" />
                   )}
 
                   {option.logo && (
                     <img
                       src={option.logo}
                       alt=""
-                      className="mb-1 h-8 w-8 rounded-md object-contain"
+                      className="mb-1 h-8 w-8 rounded object-contain"
                     />
                   )}
 

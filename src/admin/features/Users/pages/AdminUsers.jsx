@@ -94,7 +94,7 @@ export default function AdminUsers() {
       header: t('users.avatar'),
       accessor: 'avatar',
       render: (row) => (
-        <div className=" h-10 w-10 min-w-[2.5rem] bg-[#870d4c]/10 border border-[#870d4c]/20 rounded-full flex items-center justify-center text-[#870d4c] text-sm font-bold">
+        <div className=" h-10 w-10 min-w-[2.5rem] bg-[#870d4c]/10 border border-[#870d4c]/20 rounded flex items-center justify-center text-[#870d4c] text-sm font-bold">
           {row.name?.charAt(0)?.toUpperCase()}
         </div>
       ),
@@ -169,7 +169,7 @@ export default function AdminUsers() {
         <div className="flex items-center justify-end gap-3">
           <button
             onClick={() => handleEdit(row)}
-            className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
+            className="p-2 bg-[#fcfafb] border border-slate-200 rounded text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
             title={t('users.editUser')}
           >
             <Edit size={18} />
@@ -177,7 +177,7 @@ export default function AdminUsers() {
           <button
             onClick={() => handleDelete(row.id)}
             disabled={isDeleting}
-            className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-red-500 hover:bg-red-100 hover:border-red-200 hover:text-red-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="p-2 bg-[#fcfafb] border border-slate-200 rounded text-red-500 hover:bg-red-100 hover:border-red-200 hover:text-red-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             title={t('users.deleteUser')}
             aria-label={t('users.deleteUser')}
           >
@@ -198,6 +198,7 @@ export default function AdminUsers() {
         <UserForm
           initialData={editingUser}
           onSubmit={handleSubmit}
+          isSubmitting={isSubmitting}
           onClose={isSubmitting ? () => {} : closeModal}
         />
       </Modal>
@@ -209,7 +210,7 @@ export default function AdminUsers() {
         />
       </div>
 
-      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm space-y-4 relative z-5">
+      <div className="bg-white p-2 rounded border border-slate-200 shadow-sm space-y-4 relative z-5">
         <div className="flex items-center justify-between gap-4">
           <div className="hidden md:flex flex-wrap items-center gap-4">
             <FilterBar
@@ -243,7 +244,7 @@ export default function AdminUsers() {
             <button
               type="button"
               onClick={() => setShowAdvancedFilters(prev => !prev)}
-              className={`md:hidden shrink-0 w-10 py-2.5 flex items-center justify-center rounded-xl border transition-colors ${
+              className={`md:hidden shrink-0 w-10 py-2.5 flex items-center justify-center rounded border transition-colors ${
                 showAdvancedFilters
                   ? 'bg-[#fcfafb] border-slate-300 text-slate-700'
                   : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700'
@@ -262,7 +263,7 @@ export default function AdminUsers() {
           }`}
         >
           <div className={showAdvancedFilters ? "overflow-visible" : "overflow-hidden"}>
-            <div className="flex flex-wrap items-center gap-3 p-3 bg-[#fcfafb] border border-slate-200 rounded-xl">
+            <div className="flex flex-wrap items-center gap-3 p-3 bg-[#fcfafb] border border-slate-200 rounded">
               <FilterBar
                 filters={userFilters}
                 values={filters}
@@ -280,7 +281,7 @@ export default function AdminUsers() {
         </div>
       </div>
       
-      <div className="overflow-x-auto bg-white border border-slate-200 rounded-2xl">
+      <div className="overflow-x-auto scrollbar-none bg-white border border-slate-200 rounded">
         {isLoading ? (
           <DataTableSkeleton columns={columns.length} rows={5} />
         ) : isError ? (

@@ -46,7 +46,7 @@ export default function ProductsSaleTable({
       accessor: "quantity",
       align: "center",
       render: (row) => (
-        <span className="inline-flex items-center justify-center min-w-8 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-xs">
+        <span className="inline-flex items-center justify-center min-w-8 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-xs">
           {row.quantity}
         </span>
       ),
@@ -62,7 +62,7 @@ export default function ProductsSaleTable({
       accessor: "total_price",
       align: "right",
       render: (row) => (
-        <span className="font-semibold text-[#0d874c]">
+        <span className="font-semibold text-[#0d874c] dark:text-[#4ade80]">
           {formatSaleAmount(row.total_price)}
         </span>
       ),

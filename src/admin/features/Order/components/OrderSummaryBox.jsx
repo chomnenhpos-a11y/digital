@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from 'react-i18next';
+import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
 
 export default function OrderSummaryBox({
   subtotal = 0,
@@ -7,6 +8,7 @@ export default function OrderSummaryBox({
   delivery = 0,
   onCheckout,
   disabled,
+  isSubmitting = false,
 }) {
   const { t } = useTranslation();
   const safeSubtotal = Number(subtotal) || 0;
@@ -15,7 +17,7 @@ export default function OrderSummaryBox({
   const total = safeSubtotal - safeDiscount + safeDelivery;
   
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col h-full">
+    <div className="bg-white border border-slate-200 rounded p-5 shadow-xs flex flex-col h-full">
       <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider mb-4">
         {t('order.summary')}
       </h3>
@@ -30,7 +32,7 @@ export default function OrderSummaryBox({
 
         {/* Conditional rendering for discount */}
         {safeDiscount > 0 && (
-          <div className="flex justify-between text-sm text-slate-600 bg-red-50 p-1.5 -mx-1.5 rounded-lg px-2">
+          <div className="flex justify-between text-sm text-slate-600 bg-red-50 p-1.5 -mx-1.5 rounded px-2">
             <span className="text-red-600 font-medium">{t('order.discount')}</span>
             <span className="font-bold text-red-600">
               -${safeDiscount.toFixed(2)}
@@ -48,7 +50,7 @@ export default function OrderSummaryBox({
       </div>
 
       {/* Emphasized Total Box */}
-      <div className="bg-[#fcfafb] border border-slate-200 rounded-xl px-4 py-3 my-4 flex justify-between items-center">
+      <div className="bg-[#fcfafb] border border-slate-200 rounded px-4 py-3 my-4 flex justify-between items-center">
         <span className="text-sm font-bold text-slate-700 uppercase">
           {t('order.grandTotal')}
         </span>
@@ -60,10 +62,18 @@ export default function OrderSummaryBox({
       {/* Checkout Button */}
       <button
         onClick={onCheckout}
-        disabled={disabled}
-        className="w-full flex items-center justify-center gap-2 py-3 bg-[#9d1159] hover:bg-[#9d1159] text-white font-bold rounded-xl transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed mt-4"
+        disabled={disabled || isSubmitting}
+        className="w-full flex items-center justify-center gap-2 py-3 bg-[#9d1159] hover:bg-[#850b4a] text-white font-bold rounded transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed mt-4"
       >
-        {t('order.checkout')}
+        {isSubmitting ? (
+          <DotCircleWithLabelDemo
+            size="sm"
+            label={t("common.saving", "Saving...")}
+            className="flex-row gap-2"
+          />
+        ) : (
+          t('order.checkout')
+        )}
       </button>
     </div>
   );

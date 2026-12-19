@@ -21,6 +21,14 @@ export default {
       fontSize: {
         base: 'var(--app-font-size)',
       },
+      fontWeight: {
+        normal: '400',
+        medium: '500',
+        semibold: '500',
+        bold: '600',
+        extrabold: '600',
+        black: '700',
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',

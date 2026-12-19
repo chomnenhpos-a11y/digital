@@ -81,14 +81,6 @@ export function useUsers() {
     if (isSubmitting) return;
     setIsSubmitting(true);
 
-    Swal.fire({
-      title: t('common.processing'),
-      allowOutsideClick: false,
-      didOpen: () => {
-        Swal.showLoading();
-      },
-    });
-
     try {
       const payload = {
         name: data.name,
@@ -131,7 +123,6 @@ export function useUsers() {
 
       setCurrentPage(1);
     } catch (error) {
-      Swal.close();
 
       const errorData = error?.response?.data;
 

@@ -74,19 +74,19 @@ export default function FilterTabs({ tabs = [], activeTab, onChange }) {
               tabIndex={isActive ? 0 : -1}
               type="button"
               onClick={() => handleClick(tabId)}
-              className={`group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full transition-all duration-200 select-none ${
+              className={`group flex shrink-0 items-center gap-2 whitespace-nowrap rounded transition-all duration-200 select-none ${
                 tabImage
                   ? "pl-1.5 pr-3.5 py-1.5"
                   : "px-4 py-2 md:px-5 md:py-2"
               } text-xs md:text-sm leading-khmer cursor-pointer ${
                 isActive
                   ? "bg-red-900 text-white font-medium shadow-md shadow-red-900/20 ring-1 ring-red-900"
-                  : "bg-red-50/70 text-slate-700 border border-red-100 font-normal hover:bg-red-100 hover:text-red-950 hover:border-red-200 active:scale-[0.98]"
+                  : "bg-red-50/70 text-slate-700 border border-red-100 font-normal hover:bg-red-100 hover:text-red-950 hover:border-red-200 dark:bg-[#122842] dark:text-slate-100 dark:border-[#1F3D61] dark:hover:bg-[#1A3556] dark:hover:border-[#5092D5] dark:hover:text-white active:scale-[0.98]"
               }`}
             >
               {isAll ? (
                 <div
-                  className={`w-6 h-6 md:w-7 md:h-7 rounded-full flex items-center justify-center transition-colors ${
+                  className={`w-6 h-6 md:w-7 md:h-7 rounded flex items-center justify-center transition-colors ${
                     isActive
                       ? "bg-white/20 text-white"
                       : "bg-red-100 text-red-900"
@@ -99,7 +99,7 @@ export default function FilterTabs({ tabs = [], activeTab, onChange }) {
                   src={tabImage}
                   alt={tabName}
                   loading="lazy"
-                  className="w-6 h-6 md:w-7 md:h-7 object-cover rounded-full bg-white border border-slate-200 shrink-0"
+                  className="w-6 h-6 md:w-7 md:h-7 object-cover rounded bg-white border border-slate-200 shrink-0"
                   onError={(e) => {
                     // Hide broken image smoothly
                     e.currentTarget.style.display = "none";
@@ -111,7 +111,7 @@ export default function FilterTabs({ tabs = [], activeTab, onChange }) {
 
               {typeof tabCount === "number" && tabCount >= 0 && (
                 <span
-                  className={`text-[10px] md:text-[11px] font-semibold px-1.5 py-0.5 rounded-full transition-colors ${
+                  className={`text-[10px] md:text-[11px] font-semibold px-1.5 py-0.5 rounded transition-colors ${
                     isActive
                       ? "bg-white/20 text-white"
                       : "bg-red-100/80 text-red-800"

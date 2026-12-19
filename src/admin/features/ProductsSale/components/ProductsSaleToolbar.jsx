@@ -27,7 +27,7 @@ export default function ProductsSaleToolbar({
   );
 
   return (
-    <div className="flex flex-col xl:flex-row gap-3 w-full p-3 rounded-2xl border border-slate-100 shadow-sm items-start xl:items-center">
+    <div className="flex flex-col xl:flex-row gap-3 w-full p-3 rounded border border-slate-100 shadow-sm items-start xl:items-center">
       {/* Search Input + Mobile Filter Toggle Button */}
       <div className="flex items-center gap-2 w-full xl:w-auto xl:flex-1">
         <div className="relative flex-1 ">
@@ -38,7 +38,7 @@ export default function ProductsSaleToolbar({
             type="text"
             value={search}
             onChange={onSearchChange}
-            className="block w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-[#fcfafb] text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 focus:bg-white text-xs sm:text-sm transition-all"
+            className="block w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded bg-[#fcfafb] text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 focus:bg-white text-xs sm:text-sm transition-all"
             placeholder={
               labels?.searchPlaceholder ||
               t("productsSale.searchPlaceholder") ||
@@ -52,7 +52,7 @@ export default function ProductsSaleToolbar({
         <button
           type="button"
           onClick={() => setShowAdvanced(!showAdvanced)}
-          className={`xl:hidden p-2.5 rounded-xl border transition-colors flex items-center justify-center cursor-pointer ${
+          className={`xl:hidden p-2.5 rounded border transition-colors flex items-center justify-center cursor-pointer ${
             showAdvanced || hasActiveFilters
               ? "bg-[#870d4c]/5 border-[#870d4c]/20 text-[#870d4c]"
               : "bg-[#fcfafb] border-slate-200 text-slate-600 hover:bg-slate-100"
@@ -78,7 +78,7 @@ export default function ProductsSaleToolbar({
                 <select
                   value={filters?.seller || ""}
                   onChange={(e) => onFilterChange("seller", e.target.value)}
-                  className="appearance-none block w-full pl-3 pr-8 py-2.5 border border-slate-200 rounded-xl bg-[#fcfafb] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm cursor-pointer transition-all"
+                  className="appearance-none block w-full pl-3 pr-8 py-2.5 border border-slate-200 rounded bg-[#fcfafb] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm cursor-pointer transition-all"
                 >
                   <option value="">
                     {labels?.seller ||
@@ -102,7 +102,7 @@ export default function ProductsSaleToolbar({
                 <select
                   value={filters?.group || ""}
                   onChange={(e) => onFilterChange("group", e.target.value)}
-                  className="appearance-none block w-full pl-3 pr-8 py-2.5 border border-slate-200 rounded-xl bg-[#fcfafb] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm cursor-pointer transition-all"
+                  className="appearance-none block w-full pl-3 pr-8 py-2.5 border border-slate-200 rounded bg-[#fcfafb] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm cursor-pointer transition-all"
                 >
                   <option value="">
                     {labels?.group ||
@@ -136,7 +136,7 @@ export default function ProductsSaleToolbar({
                   onChange={(e) =>
                     onDateRangeChange({ startDate: e.target.value })
                   }
-                  className="block w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-[#fcfafb] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm transition-all cursor-pointer"
+                  className="block w-full px-3 py-2.5 border border-slate-200 rounded bg-[#fcfafb] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm transition-all cursor-pointer"
                   title={labels?.from || t("productsSale.from") || t("order.fromDate") || "From"}
                 />
               </div>
@@ -154,7 +154,7 @@ export default function ProductsSaleToolbar({
                   onChange={(e) =>
                     onDateRangeChange({ endDate: e.target.value })
                   }
-                  className="block w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-[#fcfafb] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm transition-all cursor-pointer"
+                  className="block w-full px-3 py-2.5 border border-slate-200 rounded bg-[#fcfafb] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm transition-all cursor-pointer"
                   title={labels?.to || t("productsSale.to") || t("order.toDate") || "To"}
                 />
               </div>
@@ -164,7 +164,7 @@ export default function ProductsSaleToolbar({
                 <button
                   type="button"
                   onClick={onReset}
-                  className="w-full sm:w-auto px-4 py-2.5 border border-slate-200 rounded-xl bg-[#fcfafb] hover:bg-slate-100 text-slate-600 flex items-center justify-center gap-2 text-xs sm:text-sm transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 border border-slate-200 rounded bg-[#fcfafb] hover:bg-slate-100 text-slate-600 flex items-center justify-center gap-2 text-xs sm:text-sm transition-colors cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span className="sm:hidden xl:inline">

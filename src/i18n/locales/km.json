@@ -3,7 +3,7 @@
     "retry": "ព្យាយាមម្តងទៀត",
     "save": "រក្សាទុក",
     "cancel": "បោះបង់",
-    "delete": "លុប",
+    "delete": "លុបឡូហ្គូ",
     "edit": "កែប្រែ",
     "add": "បន្ថែម",
     "search": "ស្វែងរក...",
@@ -18,11 +18,20 @@
     "logoutConfirmationTitle": "តើអ្នកចង់ចាកចេញមែនទេ?",
     "logoutConfirmationText": "អ្នកនឹងត្រូវចាកចេញពីគណនីរបស់អ្នក។",
     "allPrices": "តម្លៃទាំងអស់",
+    "priceRange": "ចន្លោះតម្លៃ",
+    "minPrice": "តម្លៃទាបបំផុត",
+    "maxPrice": "តម្លៃខ្ពស់បំផុត",
+    "apply": "អនុវត្ត",
+    "reset": "កំណត់ឡើងវិញ",
     "under20": "ក្រោម $20",
     "20to50": "$20 - $50",
     "50to100": "$50 - $100",
     "over100": "លើស $100",
-    "success": "ជោគជ័យ! ✅",
+    "success": "ជោគជ័យ!",
+    "darkMode": "របៀបងងឹត",
+    "lightMode": "របៀបភ្លឺ",
+    "switchToDark": "ប្តូរទៅរបៀបងងឹត",
+    "switchToLight": "ប្តូរទៅរបៀបភ្លឺ",
     "error": "បញ្ហា",
     "orderNo": "លេខបញ្ជាទិញ",
     "total": "សរុប",
@@ -78,7 +87,9 @@
     "noData": "គ្មានទិន្នន័យ",
     "scrollToTop": "រមូរទៅលើ",
     "noProductsFound": "រកមិនឃើញផលិតផលទេ",
-    "orders": "ការបញ្ជាទិញ"
+    "orders": "ការបញ្ជាទិញ",
+    "other": "ផ្សេងៗ",
+    "viewReceipt": "មើលវិក្កយបត្រ"
   },
   "navigation": {
     "home": "ទំព័រដើម",
@@ -220,6 +231,7 @@
     "noAccount": "មិនទាន់មានគណនីមែនទេ?",
     "accountSetup": "ការកំណត់គណនី",
     "shopIdentity": "អត្តសញ្ញាណហាង",
+    "preview": "មើលជាមុន",
     "contactSupport": "ទំនាក់ទំនង & ជំនួយ",
     "passwordRecovery": "សង្គ្រោះពាក្យសម្ងាត់",
     "emailAddress": "អាស័យដ្ឋានអ៊ីមែល",
@@ -240,7 +252,10 @@
     "forgot_password": {
       "check_email": "សូមពិនិត្យមើលអ៊ីមែលរបស់អ្នកសម្រាប់តំណភ្ជាប់កំណត់ពាក្យសម្ងាត់ឡើងវិញ។",
       "error": "មានបញ្ហា។ សូមព្យាយាមម្តងទៀត។"
-    }
+    },
+    "showPassword": "បង្ហាញពាក្យសម្ងាត់",
+    "hidePassword": "លាក់ពាក្យសម្ងាត់",
+    "logoSelected": "បានជ្រើសរើសឡូហ្គូ"
   },
   "overview": {
     "step1Num": "០១",
@@ -344,7 +359,14 @@
     "needsRestock": "ត្រូវការបន្ថែមស្តុក",
     "topSellingProducts": "ផលិតផលលក់ដាច់បំផុត",
     "noSalesData": "មិនទាន់មានទិន្នន័យលក់ទេ",
-    "comparedToLastMonth": "ធៀបនឹងខែមុន"
+    "comparedToLastMonth": "ធៀបនឹងខែមុន",
+    "totalMoney": "ប្រាក់សរុប",
+    "totalPaidOrders": "ការបញ្ជាទិញបានទូទាត់សរុប",
+    "noChange": "គ្មានការប្រែប្រួល",
+    "smallChange": "ការប្រែប្រួលតិចតួច",
+    "moderateChange": "ការប្រែប្រួលមធ្យម",
+    "largeChange": "ការប្រែប្រួលធំ",
+    "veryLargeChange": "ការប្រែប្រួលខ្លាំង"
   },
   "order": {
     "courier1": "វីរៈប៊ុនថាំ",
@@ -485,7 +507,12 @@
     "selectSeller": "ជ្រើសរើសអ្នកលក់",
     "selectAllSellers": "អ្នកលក់ទាំងអស់",
     "selectGroup": "ជ្រើសរើសក្រុម",
-    "selectAllGroups": "ក្រុមទាំងអស់"
+    "selectAllGroups": "ក្រុមទាំងអស់",
+    "discountLabel": "បញ្ចុះតម្លៃ",
+    "taxLabel": "ពន្ធ",
+    "filter": "តម្រង",
+    "share": "ចែករំលែក",
+    "shareReceipt": "ចែករំលែកវិក្កយបត្រ"
   },
   "category": {
     "title": "ប្រភេទ",
@@ -511,7 +538,9 @@
     "nameRequired": "ឈ្មោះប្រភេទមិនអាចទទេបានទេ",
     "nameLocalRequired": "ឈ្មោះប្រភេទជាភាសាខ្មែរមិនអាចទទេបានទេ",
     "slugRequired": "Slug មិនអាចទទេបានទេ",
-    "descRequired": "ការពិពណ៌នាមិនអាចទទេបានទេ"
+    "descRequired": "ការពិពណ៌នាមិនអាចទទេបានទេ",
+    "deleteTitle": "លុបប្រភេទ",
+    "status": "ស្ថានភាព"
   },
   "delivery": {
     "nameRequired": "ឈ្មោះអ្នកដឹកជញ្ជូនមិនអាចទទេបានទេ",
@@ -529,7 +558,8 @@
     "title": "អ្នកដឹកជញ្ជូន",
     "description": "គ្រប់គ្រងអ្នកដឹកជញ្ជូន និងតម្លៃសេវាដឹកជញ្ជូន។",
     "searchPlaceholder": "ស្វែងរកអ្នកដឹកជញ្ជូន...",
-    "addProvider": "បន្ថែមអ្នកដឹកជញ្ជូន"
+    "addProvider": "បន្ថែមអ្នកដឹកជញ្ជូន",
+    "status": "ស្ថានភាព"
   },
   "sales": {
     "title": "ទម្រង់លក់ទំនិញ",
@@ -554,11 +584,14 @@
     "removeDiscount": "លុបចេញ",
     "newPrice": "តម្លៃថ្មី",
     "discountTooLarge": "ការបញ្ចុះមិនអាចធំជាងតម្លៃបានទេ។",
-    "orderSuccess": "បង្កើតការបញ្ជាទិញជោគជ័យ!🎉",
+    "orderSuccess": "បង្កើតការបញ្ជាទិញជោគជ័យ!",
     "scannerReady": "ស្កេនបាកូដរួចរាល់",
     "scannerReadyHint": "ស្កេនបាកូដដោយស្វ័យប្រវត្តិ (មិនចាំបាច់ចុច Enter)",
     "barcodeAdded": "បានបន្ថែម៖ {{name}}",
-    "barcodeNotFound": "រកមិនឃើញផលិតផលសម្រាប់បាកូដ \"{{code}}\""
+    "barcodeNotFound": "រកមិនឃើញផលិតផលសម្រាប់បាកូដ \"{{code}}\"",
+    "discountPlaceholder": "បញ្ចុះតម្លៃ",
+    "productOutOfStock": "ផលិតផលនេះអស់ស្តុកហើយ។",
+    "stockChanged": "ស្តុកផលិតផលបានផ្លាស់ប្តូរ។ សូមពិនិត្យកន្ត្រករបស់អ្នកឡើងវិញ។"
   },
   "settings": {
     "updateSuccess": "ការកំណត់ត្រូវបានធ្វើបច្ចុប្បន្នភាពដោយជោគជ័យ។",
@@ -566,6 +599,7 @@
     "generalDesc": "គ្រប់គ្រងព័ត៌មាននិងយីហោហាងរបស់អ្នក។",
     "saveChanges": "រក្សាទុកការផ្លាស់ប្តូរ",
     "shopIdentity": "អត្តសញ្ញាណហាង",
+    "preview": "មើលជាមុន",
     "shopIdentityDesc": "កំណត់រចនាសម្ព័ន្ធព័ត៌មានមូលដ្ឋានដែលបង្ហាញនៅទូទាំងហាងរបស់អ្នក។",
     "shopName": "ឈ្មោះហាង",
     "shopNamePlaceholder": "បញ្ចូលឈ្មោះហាង",
@@ -646,6 +680,7 @@
     "type": "ប្រភេទ៖",
     "chatId": "Chat ID:",
     "verificationFailed": "ការផ្ទៀងផ្ទាត់បានបរាជ័យ",
+    "telegramVerifyFailed": "មិនអាចផ្ទៀងផ្ទាត់ក្រុម Telegram បានទេ។ សូមពិនិត្យការតភ្ជាប់ ឬឈ្មោះក្រុម រួចព្យាយាមម្តងទៀត។",
     "telegramVerifySuccess": "ក្រុម ឬ Channel Telegram ត្រូវបានផ្ទៀងផ្ទាត់ដោយជោគជ័យ!",
     "tabShopIdentity": "អត្តសញ្ញាណហាង",
     "tabTelegram": "ការភ្ជាប់ Telegram Bot",
@@ -668,7 +703,21 @@
     "unsavedChangesText": "តើអ្នកពិតជាចង់ចាកចេញមែនទេ?",
     "leaveWithoutSaving": "ចាកចេញដោយមិនរក្សាទុក",
     "continueEditing": "បន្តកែប្រែ",
-    "verifySuccessMsg": "ផ្ទៀងផ្ទាត់បានជោគជ័យ។ សូមចុច 'រក្សាទុកការផ្លាស់ប្តូរ' ដើម្បីបញ្ចប់។"
+    "verifySuccessMsg": "ផ្ទៀងផ្ទាត់បានជោគជ័យ។ សូមចុច 'រក្សាទុកការផ្លាស់ប្តូរ' ដើម្បីបញ្ចប់។",
+    "invalidFile": "ទម្រង់ឯកសារមិនត្រឹមត្រូវ។",
+    "maintenanceMode": "របៀបថែទាំប្រព័ន្ធ",
+    "maintenanceDesc": "ផ្អាកការចូលប្រើហាងជាបណ្តោះអាសន្នដើម្បីថែទាំប្រព័ន្ធ។",
+    "roleAccessConfig": "ការកំណត់សិទ្ធិប្រើប្រាស់តាមតួនាទី",
+    "permissionsDesc": "គ្រប់គ្រងអ្វីដែលតួនាទីនីមួយៗអាចមើល និងកែប្រែបាន។",
+    "managerSettingAccess": "សិទ្ធិការកំណត់សម្រាប់អ្នកគ្រប់គ្រង",
+    "managerSettingDesc": "អនុញ្ញាតឱ្យអ្នកគ្រប់គ្រងកែប្រែការកំណត់ហាង។",
+    "staffDashboardAccess": "សិទ្ធិចូលប្រើផ្ទាំងគ្រប់គ្រងសម្រាប់បុគ្គលិក",
+    "staffDashboardDesc": "អនុញ្ញាតឱ្យបុគ្គលិកមើលទិន្នន័យផ្ទាំងគ្រប់គ្រង។",
+    "staffProductManage": "ការគ្រប់គ្រងផលិតផលសម្រាប់បុគ្គលិក",
+    "staffProductDesc": "អនុញ្ញាតឱ្យបុគ្គលិកបន្ថែម និងកែប្រែផលិតផល។",
+    "profileUpdateSuccess": "ធ្វើបច្ចុប្បន្នភាពប្រវត្តិរូបបានជោគជ័យ។",
+    "profileUpdateFailed": "មិនអាចធ្វើបច្ចុប្បន្នភាពប្រវត្តិរូបបានទេ។",
+    "tabHasErrors": "ផ្នែកនេះមានកំហុសក្នុងការបំពេញទិន្នន័យ។"
   },
   "promotions": {
     "bgColor": "ពណ៌ (Background)",
@@ -732,7 +781,10 @@
     "confirmPassword": "បញ្ជាក់ពាក្យសម្ងាត់",
     "confirmPasswordPlaceholder": "បញ្ជាក់ពាក្យសម្ងាត់",
     "updateUserBtn": "ធ្វើបច្ចុប្បន្នភាព",
-    "saveUserBtn": "រក្សាទុក"
+    "saveUserBtn": "រក្សាទុក",
+    "createdSuccess": "បង្កើតអ្នកប្រើប្រាស់បានជោគជ័យ។",
+    "updatedSuccess": "ធ្វើបច្ចុប្បន្នភាពអ្នកប្រើប្រាស់បានជោគជ័យ។",
+    "processingError": "មិនអាចដំណើរការសំណើអ្នកប្រើប្រាស់បានទេ។"
   },
   "qrcode": {
     "copiedLink": "បានចម្លងតំណភ្ជាប់ (Copied)",
@@ -870,12 +922,12 @@
     "pleaseSelectDeliveryProvider": "សូមជ្រើសរើស Delivery Provider",
     "orderNumberNotFound": "រកមិនឃើញ Order Number",
     "orderCreatedCannotOpenReceipt": "Order ត្រូវបានបង្កើត ប៉ុន្តែមិនអាចបើកវិក្កយបត្របានទេ",
-    "orderSuccessful": "បញ្ជាទិញជោគជ័យ 🎉",
+    "orderSuccessful": "បញ្ជាទិញជោគជ័យ",
     "totalAmount": "ចំនួនសរុប ${{amount}}",
     "ok": "យល់ព្រម",
     "printReceiptQ": "បោះពុម្ពវិក្កយបត្រ?",
     "doYouWantToPrintReceipt": "តើអ្នកចង់បោះពុម្ពវិក្កយបត្រដែរឬទេ?",
-    "printReceiptBtn": "🖨️ បោះពុម្ពវិក្កយបត្រ",
+    "printReceiptBtn": "បោះពុម្ពវិក្កយបត្រ",
     "failed": "បរាជ័យ",
     "problemCreatingOrder": "មានបញ្ហាក្នុងការបង្កើតការបញ្ជាទិញ",
     "proceedToCheckout": "បញ្ជាការទិញ",

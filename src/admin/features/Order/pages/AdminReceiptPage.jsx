@@ -199,12 +199,12 @@ export default function AdminReceiptPage() {
     return (
       <div className="min-h-screen bg-[#fcfafb] flex flex-col items-center py-8 px-4 font-sans text-slate-800">
         <div className="w-full max-w-md flex items-center justify-between mb-5">
-          <div className="h-7 w-24 bg-slate-200 rounded-lg animate-pulse" />
+          <div className="h-7 w-24 bg-slate-200 rounded animate-pulse" />
           <div className="h-6 w-32 bg-slate-200 rounded animate-pulse" />
         </div>
         <div className="bg-white border border-slate-200 mb-6 p-5 w-full max-w-md rounded shadow-sm">
           <div className="flex flex-col items-center gap-2 pb-3 mb-3 border-b border-dashed border-slate-200">
-            <div className="h-10 w-10 bg-slate-200 rounded-md animate-pulse" />
+            <div className="h-10 w-10 bg-slate-200 rounded animate-pulse" />
             <div className="h-4 w-32 bg-slate-200 rounded animate-pulse" />
             <div className="h-3 w-24 bg-slate-100 rounded animate-pulse" />
           </div>
@@ -236,9 +236,9 @@ export default function AdminReceiptPage() {
           </div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2 w-full max-w-md">
-          <div className="h-8 bg-slate-200 rounded-lg animate-pulse" />
-          <div className="h-8 bg-slate-100 rounded-lg animate-pulse" />
-          <div className="col-span-2 md:col-span-1 h-8 bg-sky-100 rounded-lg animate-pulse" />
+          <div className="h-8 bg-slate-200 rounded animate-pulse" />
+          <div className="h-8 bg-slate-100 rounded animate-pulse" />
+          <div className="col-span-2 md:col-span-1 h-8 bg-sky-100 rounded animate-pulse" />
         </div>
       </div>
     );
@@ -251,7 +251,7 @@ export default function AdminReceiptPage() {
       singleOrderErr?.message || ordersErr?.message || "Failed to load order data from server.";
     return (
       <div className="min-h-screen bg-[#fcfafb] flex flex-col items-center justify-center p-6 text-center font-sans">
-        <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 border border-rose-200">
+        <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded flex items-center justify-center mx-auto mb-3 border border-rose-200">
           <AlertTriangle size={28} />
         </div>
         <h2 className="text-lg font-bold text-slate-800 mb-1">
@@ -264,14 +264,14 @@ export default function AdminReceiptPage() {
               if (isNumeric) refetchSingleOrder();
               refetchOrders();
             }}
-            className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
+            className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <RotateCw size={15} />
             <span>{t("common.retry") || "Retry"}</span>
           </button>
           <Link
             to="/admin/orders"
-            className="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+            className="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-4 py-2 rounded text-sm font-medium hover:bg-slate-50 transition-colors"
           >
             <ArrowLeft size={15} />
             <span>{t("order.goBack") || "Back to Orders"}</span>
@@ -285,7 +285,7 @@ export default function AdminReceiptPage() {
   if (!order) {
     return (
       <div className="min-h-screen bg-[#fcfafb] flex flex-col items-center justify-center p-6 text-center font-sans">
-        <div className="w-14 h-14 bg-[#fcfafb] rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400 border border-slate-200">
+        <div className="w-14 h-14 bg-[#fcfafb] rounded flex items-center justify-center mx-auto mb-3 text-slate-400 border border-slate-200">
           <Package size={28} />
         </div>
         <p className="text-base font-semibold text-slate-700 mb-1">
@@ -296,7 +296,7 @@ export default function AdminReceiptPage() {
         </p>
         <Link
           to="/admin/orders"
-          className="flex items-center gap-2 text-slate-700 hover:text-slate-900 bg-white px-3 py-1.5 rounded-xl shadow-xs border border-slate-200 text-sm font-medium transition-colors"
+          className="flex items-center gap-2 text-slate-700 hover:text-slate-900 bg-white px-3 py-1.5 rounded shadow-xs border border-slate-200 text-sm font-medium transition-colors"
         >
           <ArrowLeft size={16} />
           <span>{t("order.goBack") || "Go Back"}</span>
@@ -319,7 +319,7 @@ export default function AdminReceiptPage() {
           onClick={handlePrint}
           disabled={!isPrintReady}
           title={isPrintReady ? (t("order.printReceipt") || "Print") : statusMessage}
-          className={`w-[104px] px-3 py-2 flex items-center justify-center rounded-lg shadow-sm transition-all cursor-pointer group ${
+          className={`w-[104px] px-3 py-2 flex items-center justify-center rounded shadow-sm transition-all cursor-pointer group ${
             isPrintReady
               ? "bg-[#0f1525] text-white hover:bg-slate-800 active:scale-95"
               : "bg-slate-300 text-slate-500 cursor-not-allowed opacity-70"
@@ -340,7 +340,7 @@ export default function AdminReceiptPage() {
           onClick={handleSaveImage}
           disabled={loading === "img" || !isPrintReady}
           title={t("order.downloadReceipt") || "Download"}
-          className="w-[104px] px-3 py-2 flex items-center justify-center bg-white text-slate-500 border border-slate-200 rounded-lg hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
+          className="w-[104px] px-3 py-2 flex items-center justify-center bg-white text-slate-500 border border-slate-200 rounded hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
         >
           {loading === "img" ? (
             <Loader2 size={18} className="animate-spin" />
@@ -357,7 +357,7 @@ export default function AdminReceiptPage() {
           onClick={handleShare}
           disabled={loading === "share" || !isPrintReady}
           title={t("order.shareReceipt") || "Share"}
-          className="w-[104px] px-3 py-2 flex items-center justify-center bg-[#831843] text-white rounded-lg hover:bg-[#6c1236] active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
+          className="w-[104px] px-3 py-2 flex items-center justify-center bg-[#831843] text-white rounded hover:bg-[#6c1236] active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
         >
           {loading === "share" ? (
             <Loader2 size={18} className="animate-spin" />

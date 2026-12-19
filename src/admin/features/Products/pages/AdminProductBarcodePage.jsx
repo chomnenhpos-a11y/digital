@@ -156,8 +156,8 @@ export default function AdminProductBarcodePage() {
     return (
       <div className="min-h-screen bg-[#fcfafb] flex flex-col items-center py-8 px-4 font-sans text-slate-800">
         <div className="w-full max-w-md flex items-center justify-between mb-5">
-          <div className="h-8 w-28 bg-slate-200 rounded-lg animate-pulse" />
-          <div className="h-6 w-32 bg-[#870d4c]/10 rounded-lg animate-pulse" />
+          <div className="h-8 w-28 bg-slate-200 rounded animate-pulse" />
+          <div className="h-6 w-32 bg-[#870d4c]/10 rounded animate-pulse" />
         </div>
         <div className="bg-white border border-slate-200 p-6 w-full max-w-md h-52 mb-6 animate-pulse flex flex-col items-center justify-center gap-3">
           <div className="h-5 w-40 bg-slate-200 rounded" />
@@ -171,7 +171,7 @@ export default function AdminProductBarcodePage() {
   if (productsError && !product) {
     return (
       <div className="min-h-screen bg-[#fcfafb] flex flex-col items-center justify-center p-6 text-center font-sans">
-        <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 border border-rose-200">
+        <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded flex items-center justify-center mx-auto mb-3 border border-rose-200">
           <AlertTriangle size={28} />
         </div>
         <h2 className="text-lg font-bold text-slate-800 mb-1">
@@ -184,14 +184,14 @@ export default function AdminProductBarcodePage() {
           <button
             type="button"
             onClick={() => refetchProducts()}
-            className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
+            className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <RotateCw size={15} />
             <span>{t("common.retry") || "Retry"}</span>
           </button>
           <Link
             to="/admin/products"
-            className="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+            className="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-4 py-2 rounded text-sm font-medium hover:bg-slate-50 transition-colors"
           >
             <ArrowLeft size={15} />
             <span>{t("products.backToProducts") || "Back to Products"}</span>
@@ -211,7 +211,7 @@ export default function AdminProductBarcodePage() {
         <button
           type="button"
           onClick={() => navigate("/admin/products")}
-          className="flex items-center gap-2 px-4 py-2 bg-white text-slate-700 hover:bg-slate-50 rounded-lg transition-colors font-medium text-sm shadow-sm border border-slate-200 cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2 bg-white text-slate-700 hover:bg-slate-50 rounded transition-colors font-medium text-sm shadow-sm border border-slate-200 cursor-pointer"
         >
           <ArrowLeft size={16} />
           <span>{t("products.backToProducts") || "Back to Products"}</span>
@@ -281,13 +281,13 @@ export default function AdminProductBarcodePage() {
       <div className="no-print w-full max-w-md flex items-center justify-between gap-3 mb-6">
         <Link
           to="/admin/products"
-          className="inline-flex items-center gap-2 px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors shadow-xs"
+          className="inline-flex items-center gap-2 px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded text-sm font-medium hover:bg-slate-50 transition-colors shadow-xs"
         >
           <ArrowLeft size={16} />
           <span>{t("products.backToProducts") || "Back to Products"}</span>
         </Link>
 
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#870d4c]/10 text-[#870d4c] rounded-lg text-xs font-bold font-mono">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#870d4c]/10 text-[#870d4c] rounded text-xs font-bold font-mono">
           {barcodeValue}
         </span>
       </div>
@@ -313,7 +313,7 @@ export default function AdminProductBarcodePage() {
 
       {/* Copies Selector & Action Buttons (Screen only) */}
       <div className="no-print flex flex-col items-center gap-3 w-full max-w-md">
-        <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-4 py-2 shadow-xs">
+        <div className="flex items-center gap-3 bg-white border border-slate-200 rounded px-4 py-2 shadow-xs">
           <span className="text-xs font-semibold text-slate-600">
             {t("products.barcodeCopies") || "Copies"}
           </span>
@@ -322,7 +322,7 @@ export default function AdminProductBarcodePage() {
               type="button"
               onClick={decreaseCopies}
               disabled={copies <= 1}
-              className="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+              className="w-7 h-7 flex items-center justify-center rounded border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
               aria-label="Decrease copies"
             >
               <Minus size={14} />
@@ -334,7 +334,7 @@ export default function AdminProductBarcodePage() {
               type="button"
               onClick={increaseCopies}
               disabled={copies >= 50}
-              className="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+              className="w-7 h-7 flex items-center justify-center rounded border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
               aria-label="Increase copies"
             >
               <Plus size={14} />
@@ -352,7 +352,7 @@ export default function AdminProductBarcodePage() {
                 ? t("products.printBarcode") || "Print Barcode"
                 : statusMessage
             }
-            className={`w-[104px] px-3 py-2 flex items-center justify-center rounded-lg shadow-sm transition-all cursor-pointer group ${
+            className={`w-[104px] px-3 py-2 flex items-center justify-center rounded shadow-sm transition-all cursor-pointer group ${
               isPrintReady
                 ? "bg-[#0f1525] text-white hover:bg-slate-800 active:scale-95"
                 : "bg-slate-300 text-slate-500 cursor-not-allowed opacity-70"
@@ -374,7 +374,7 @@ export default function AdminProductBarcodePage() {
             onClick={handleSaveImage}
             disabled={loading === "img" || !isPrintReady}
             title={t("order.downloadImage") || "Download"}
-            className="w-[104px] px-3 py-2 flex items-center justify-center bg-white text-slate-500 border border-slate-200 rounded-lg hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
+            className="w-[104px] px-3 py-2 flex items-center justify-center bg-white text-slate-500 border border-slate-200 rounded hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
           >
             {loading === "img" ? (
               <Loader2 size={18} className="animate-spin" />
@@ -392,7 +392,7 @@ export default function AdminProductBarcodePage() {
             onClick={handleShare}
             disabled={loading === "share" || !isPrintReady}
             title={t("order.share") || "Share"}
-            className="w-[104px] px-3 py-2 flex items-center justify-center bg-[#831843] text-white rounded-lg hover:bg-[#6c1236] active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
+            className="w-[104px] px-3 py-2 flex items-center justify-center bg-[#831843] text-white rounded hover:bg-[#6c1236] active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
           >
             {loading === "share" ? (
               <Loader2 size={18} className="animate-spin" />

@@ -2,10 +2,10 @@ import React from 'react'
 
 export function StatsCardSkeleton() {
   return (
-    <div className="bg-white border border-slate-200 border-l-4 border-l-slate-200 rounded-2xl p-5 animate-pulse">
+    <div className="bg-white border border-slate-200 border-l-4 border-l-slate-200 rounded p-5 animate-pulse">
       <div className="flex items-center justify-between mb-3">
         <div className="h-3.5 bg-slate-200 rounded w-24" />
-        <div className="w-9 h-9 rounded-lg bg-slate-200" />
+        <div className="w-9 h-9 rounded bg-slate-200" />
       </div>
       <div className="h-8 bg-slate-200 rounded w-16 mb-2 mt-1" />
       <div className="h-3 bg-slate-200 rounded w-32" />

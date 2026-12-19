@@ -1,6 +1,7 @@
 import React from "react";
 import { User, ShieldAlert, ShieldCheck, Mail } from "lucide-react";
 import Button from "../../../components/common/Button";
+import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
 import { useProfileSetting } from "../hooks/useProfileSetting";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
@@ -23,8 +24,8 @@ export default function ProfileSettings() {
   if (isLoading) {
     return (
       <div className="w-full animate-pulse space-y-6">
-        <div className="h-10 bg-slate-200 rounded-lg w-48"></div>
-        <div className="h-[400px] bg-white border border-slate-100 shadow-sm rounded-2xl"></div>
+        <div className="h-10 bg-slate-200 rounded w-48"></div>
+        <div className="h-[400px] bg-white border border-slate-100 shadow-sm rounded"></div>
       </div>
     );
   }
@@ -43,12 +44,12 @@ export default function ProfileSettings() {
       </div>
 
       {/* Full Width Card */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
         <div className="p-6 sm:p-8">
           
           {/* Top Profile Summary */}
           <div className="flex items-center gap-5 border-b border-slate-100 pb-6 mb-6">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#870d4c] to-indigo-500 shadow-sm flex items-center justify-center overflow-hidden shrink-0 text-white text-2xl font-bold uppercase">
+            <div className="w-16 h-16 rounded bg-gradient-to-tr from-[#870d4c] to-indigo-500 shadow-sm flex items-center justify-center overflow-hidden shrink-0 text-white text-2xl font-bold uppercase">
               {displayName.charAt(0)}
             </div>
             <div>
@@ -67,7 +68,7 @@ export default function ProfileSettings() {
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 {t('settings.name')} <span className="text-red-500">*</span>
               </label>
-              <div className={`flex items-center w-full bg-slate-50/50 border rounded-xl overflow-hidden focus-within:border-[#870d4c] focus-within:ring-1 focus-within:ring-[#870d4c]/30 transition-all ${errors.name ? "border-red-500" : "border-slate-200"}`}>
+              <div className={`flex items-center w-full bg-white border rounded overflow-hidden focus-within:border-[#870d4c] focus-within:ring-2 focus-within:ring-[#870d4c]/20 transition-colors ${errors.name ? "border-red-500" : "border-slate-300 hover:border-slate-400"}`}>
                 <div className="pl-3.5 pr-2 py-2.5 text-slate-400">
                   <User size={18} />
                 </div>
@@ -88,7 +89,7 @@ export default function ProfileSettings() {
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 {t('settings.email')} <span className="text-red-500">*</span>
               </label>
-              <div className={`flex items-center w-full bg-slate-50/50 border rounded-xl overflow-hidden focus-within:border-[#870d4c] focus-within:ring-1 focus-within:ring-[#870d4c]/30 transition-all ${errors.email ? "border-red-500" : "border-slate-200"}`}>
+              <div className={`flex items-center w-full bg-white border rounded overflow-hidden focus-within:border-[#870d4c] focus-within:ring-2 focus-within:ring-[#870d4c]/20 transition-colors ${errors.email ? "border-red-500" : "border-slate-300 hover:border-slate-400"}`}>
                 <div className="pl-3.5 pr-2 py-2.5 text-slate-400">
                   <Mail size={18} />
                 </div>
@@ -105,7 +106,7 @@ export default function ProfileSettings() {
             </div>
 
             {/* Role Info Box - Spans both columns */}
-            <div className="md:col-span-2 bg-slate-50 rounded-xl p-4 border border-slate-100 flex items-start gap-3">
+            <div className="md:col-span-2 bg-slate-50 rounded p-4 border border-slate-100 flex items-start gap-3">
               <ShieldAlert size={18} className="text-slate-400 mt-0.5 shrink-0" />
               <div>
                 <p className="text-sm font-medium text-slate-700">Account Role: {displayRole}</p>
@@ -122,7 +123,7 @@ export default function ProfileSettings() {
           <Button 
             variant="outline" 
             type="button" 
-            className="px-5 py-2 text-sm rounded-xl font-medium" 
+            className="px-5 py-2 text-sm rounded font-medium" 
             onClick={() => reset()}
           >
             {t('common.cancel')}
@@ -130,10 +131,18 @@ export default function ProfileSettings() {
           <Button 
             variant="primary" 
             type="submit" 
-            className="px-6 py-2 text-sm rounded-xl font-medium shadow-sm hover:shadow-md transition-all disabled:opacity-70" 
+            className="px-6 py-2 text-sm rounded font-medium shadow-sm hover:shadow-md transition-all disabled:opacity-60 min-w-[140px]" 
             disabled={isSaving}
           >
-            {isSaving ? t('common.saving') : t('settings.saveProfile')}
+            {isSaving ? (
+              <DotCircleWithLabelDemo
+                size="sm"
+                label={t("common.saving", "Saving...")}
+                className="flex-row gap-2"
+              />
+            ) : (
+              t('settings.saveProfile')
+            )}
           </Button>
         </div>
       </div>

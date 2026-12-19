@@ -62,7 +62,7 @@ export default function HorizontalProductGrid({ products = [] }) {
       <button
         onClick={() => handleScroll("left")}
         aria-label="Scroll left"
-        className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center rounded-full bg-white/95 shadow-md border border-slate-200 text-slate-700 hover:bg-white hover:text-red-600 hover:scale-110 opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer"
+        className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center rounded bg-white/95 shadow-md border border-slate-200 text-slate-700 hover:bg-white hover:text-red-600 hover:scale-110 opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer"
       >
         <ChevronLeft size={20} />
       </button>
@@ -87,7 +87,7 @@ export default function HorizontalProductGrid({ products = [] }) {
       <button
         onClick={() => handleScroll("right")}
         aria-label="Scroll right"
-        className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center rounded-full bg-white/95 shadow-md border border-slate-200 text-slate-700 hover:bg-white hover:text-red-800 hover:scale-110 opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer"
+        className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center rounded bg-white/95 shadow-md border border-slate-200 text-slate-700 hover:bg-white hover:text-red-800 hover:scale-110 opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer"
       >
         <ChevronRight size={20} />
       </button>
@@ -95,9 +95,9 @@ export default function HorizontalProductGrid({ products = [] }) {
       {/* Custom Progress Bar matching design (Soft Gray Track + Vibrant Emerald Thumb) */}
       {canScroll && (
         <div className="flex justify-center items-center mt-3">
-          <div className="w-24 sm:w-32 h-1 sm:h-1.5 bg-slate-200 rounded-full overflow-hidden relative">
+          <div className="w-24 sm:w-32 h-1 sm:h-1.5 bg-slate-200 rounded overflow-hidden relative">
             <div
-              className="h-full bg-red-800 rounded-full transition-all duration-150 ease-out"
+              className="h-full bg-red-800 rounded transition-all duration-150 ease-out"
               style={{
                 width: `${thumbWidthPct}%`,
                 transform: `translateX(${(translateX / thumbWidthPct) * 100}%)`,

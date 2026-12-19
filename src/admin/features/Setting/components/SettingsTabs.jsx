@@ -49,7 +49,7 @@ const SettingsTabs = ({ tabs, activeTab, onChange, errorTabs = new Set() }) => {
             className={`
               relative flex-shrink-0 min-w-0
               flex items-center justify-center gap-2
-              rounded-md px-3 sm:px-4 py-1.5 sm:py-1
+              rounded px-3 sm:px-4 py-1.5 sm:py-1
               text-[11px] sm:text-sm font-semibold
               transition-colors
               focus-visible:outline-none focus-visible:ring-2
@@ -73,7 +73,7 @@ const SettingsTabs = ({ tabs, activeTab, onChange, errorTabs = new Set() }) => {
               <>
                 <span
                   aria-hidden="true"
-                  className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"
+                  className="absolute top-1 right-1 h-2 w-2 rounded bg-red-500 ring-2 ring-white"
                 />
                 <span className="sr-only">
                   {t("settings.tabHasErrors", "This tab contains errors")}

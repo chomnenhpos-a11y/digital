@@ -7,10 +7,10 @@ function Card({ row }) {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs hover:shadow-md transition-shadow">
+    <div className="bg-white border border-slate-200 rounded p-4 shadow-xs hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-9 h-9 shrink-0 rounded-lg bg-[#870d4c]/10 flex items-center justify-center">
+          <div className="w-9 h-9 shrink-0 rounded bg-[#870d4c]/10 flex items-center justify-center">
             <Package size={16} className="text-[#870d4c]" />
           </div>
           <div className="min-w-0">
@@ -22,7 +22,7 @@ function Card({ row }) {
             </p>
           </div>
         </div>
-        <span className="shrink-0 text-sm font-bold text-[#0d874c]">
+        <span className="shrink-0 text-sm font-bold text-[#0d874c] dark:text-[#4ade80]">
           {formatSaleAmount(row.total_price)}
         </span>
       </div>
@@ -83,10 +83,10 @@ export default function ProductsSaleCardView({ rows, isLoading, emptyLabel }) {
         {Array.from({ length: 8 }).map((_, index) => (
           <div
             key={index}
-            className="bg-white border border-slate-200 rounded-2xl p-4 animate-pulse"
+            className="bg-white border border-slate-200 rounded p-4 animate-pulse"
           >
             <div className="flex gap-2 mb-3">
-              <div className="w-9 h-9 bg-slate-200 rounded-lg shrink-0" />
+              <div className="w-9 h-9 bg-slate-200 rounded shrink-0" />
               <div className="flex-1 space-y-1.5">
                 <div className="h-3.5 bg-slate-200 rounded w-3/4" />
                 <div className="h-2.5 bg-slate-100 rounded w-1/3" />
@@ -105,7 +105,7 @@ export default function ProductsSaleCardView({ rows, isLoading, emptyLabel }) {
 
   if (!rows || rows.length === 0) {
     return (
-      <div className="bg-white border border-slate-200 rounded-2xl py-16 text-center text-sm text-slate-500">
+      <div className="bg-white border border-slate-200 rounded py-16 text-center text-sm text-slate-500">
         {emptyLabel ||
           t("productsSale.emptyMessage") ||
           "No product sales found for the selected window."}

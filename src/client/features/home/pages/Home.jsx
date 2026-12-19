@@ -5,13 +5,13 @@ import PromoBanner from "../components/PromoBanner";
 import ProductSection from "../components/ProductSection";
 import CartDrawer from "../../../features/cart/components/CartDrawer";
 import FloatingCartBanner from "../../../features/cart/components/FloatingCartBanner";
-import { useSearch } from "../../../../context/SearchContext";
+import { isPriceRangeActive, useSearch } from "../../../../context/SearchContext";
 import ScrollToTopButton from "../../../components/common/ScrollToTopButton";
 import { useRef, useCallback } from "react";
 
 export default function Home() {
   const { searchItem, priceRange } = useSearch();
-  const isFiltering = searchItem.trim() !== "" || priceRange !== "all";
+  const isFiltering = searchItem.trim() !== "" || isPriceRangeActive(priceRange);
 
   const allProductsRef = useRef(null);
   

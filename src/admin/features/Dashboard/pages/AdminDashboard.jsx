@@ -44,9 +44,11 @@ export default function AdminDashboard() {
         const Status =
           row.paymentStatus === "Paid"
             ? t('common.paid')
-            : row.paymentStatus === "Pending"
-              ? t('common.pending')
-              : row.paymentStatus;
+            : row.paymentStatus === "Unpaid"
+              ? t('order.unpaid')
+              : row.paymentStatus === "Pending"
+                ? t('common.pending')
+                : row.paymentStatus;
         return (
           <span
             className={`px-2 py-1 rounded text-xs font-semibold ${row.paymentStatus === "Paid" ? "bg-green-100 text-green-800" : row.paymentStatus === "Pending" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}

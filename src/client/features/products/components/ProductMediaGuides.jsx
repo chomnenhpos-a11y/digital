@@ -83,10 +83,10 @@ export default function ProductMediaGuides({ media }) {
                   });
                 }
               }}
-              className="group relative flex h-12 w-12 ml-0.5 mb-0.5 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-200 hover:scale-105 hover:border-[#9d1159]/40 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9d1159] sm:h-14 sm:w-14"
+              className="group relative flex h-12 w-12 ml-0.5 mb-0.5 shrink-0 items-center justify-center rounded border border-slate-200 bg-white dark:!bg-slate-100 dark:border-[#5092D5]/40 shadow-xs transition-all duration-200 hover:scale-105 hover:border-[#9d1159]/40 dark:hover:border-[#5092D5] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9d1159] sm:h-14 sm:w-14"
             >
               <span
-                className="flex h-8 w-8 items-center justify-center rounded-xl transition-colors sm:h-9 sm:w-9"
+                className="flex h-8 w-8 items-center justify-center rounded transition-colors sm:h-9 sm:w-9"
                 style={{
                   color: platform.color,
                   backgroundColor: `${platform.color}15`,
@@ -98,14 +98,14 @@ export default function ProductMediaGuides({ media }) {
               {/* Video frame play badge indicator so user knows it's a video */}
               {isVideo ? (
                 <span
-                  className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-white shadow-xs ring-2 ring-white transition-transform group-hover:scale-110 sm:h-4.5 sm:w-4.5"
+                  className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded bg-red-600 text-white shadow-xs ring-2 ring-white dark:ring-[#122842] transition-transform group-hover:scale-110 sm:h-4.5 sm:w-4.5"
                   aria-hidden="true"
                 >
                   <Play size={8} className="fill-white translate-x-[0.5px]" />
                 </span>
               ) : (
                 <span
-                  className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-slate-500 text-white shadow-xs ring-2 ring-white transition-transform group-hover:scale-110 sm:h-4.5 sm:w-4.5"
+                  className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded bg-slate-500 text-white shadow-xs ring-2 ring-white dark:ring-[#122842] transition-transform group-hover:scale-110 sm:h-4.5 sm:w-4.5"
                   aria-hidden="true"
                 >
                   <ExternalLink size={8} />

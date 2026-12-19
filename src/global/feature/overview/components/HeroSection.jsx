@@ -37,7 +37,7 @@ const HeroSection = ({ t }) => {
                 <div className="pt-2">
                   <Link
                     to="/register"
-                    className="btn-primary px-6 py-2.5 rounded-full font-medium text-sm shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 inline-block text-center"
+                    className="btn-primary px-6 py-2.5 rounded font-medium text-sm shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 inline-block text-center"
                   >
                     {t.read_box_btn}
                   </Link>
@@ -50,7 +50,7 @@ const HeroSection = ({ t }) => {
                   <img
                     src="/images/BoardHome.png"
                     alt="System UI"
-                    className="w-full h-auto rounded-xl object-cover"
+                    className="w-full h-auto rounded object-cover"
                   />
                 </div>
               </div>

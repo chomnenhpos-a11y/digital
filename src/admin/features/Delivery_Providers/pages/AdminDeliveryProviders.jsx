@@ -26,6 +26,7 @@ export default function AdminDeliveryProviders() {
     editingProvider,
     paginatedProviders,
     totalPages,
+    isSubmitting,
     isProvidersLoading,
     setCurrentPage,
     handleFilterChange,
@@ -69,7 +70,7 @@ export default function AdminDeliveryProviders() {
     {
       header: 'Logo',
       render: (row) => (
-        <div className="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 bg-white">
+        <div className="w-10 h-10 rounded overflow-hidden border border-slate-200 bg-white">
           {row.logo ? (
             <img
               src={row.logo}
@@ -125,7 +126,7 @@ export default function AdminDeliveryProviders() {
         <div className="flex items-center justify-end gap-3">
           <button
             onClick={() => handleEdit(row)}
-            className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
+            className="p-2 bg-[#fcfafb] border border-slate-200 rounded text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
             title={t('common.edit')}
           >
             <Edit size={18} />
@@ -145,6 +146,7 @@ export default function AdminDeliveryProviders() {
         <DeliveryProviderForm
           initialData={editingProvider}
           onSubmit={handleSubmit}
+          isSubmitting={isSubmitting}
         />
       </Modal>
 
@@ -155,7 +157,7 @@ export default function AdminDeliveryProviders() {
         />
       </div>
 
-      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm space-y-4 relative z-5">
+      <div className="bg-white p-2 rounded border border-slate-200 shadow-sm space-y-4 relative z-5">
         <div className="flex items-center justify-between gap-4">
           <div className="hidden md:flex flex-wrap items-center gap-4">
             <FilterBar
@@ -183,7 +185,7 @@ export default function AdminDeliveryProviders() {
                 setEditingProvider(null)
                 setIsModalOpen(true)
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-[#9d1159] text-white rounded-lg hover:bg-[#9d1159] transition-colors font-medium text-sm whitespace-nowrap"
+              className="flex items-center gap-2 px-4 py-2 bg-[#9d1159] text-white rounded hover:bg-[#9d1159] transition-colors font-medium text-sm whitespace-nowrap"
             >
               <Plus size={18} />
               <span className="hidden md:inline">{t('delivery.addProvider')}</span>
@@ -192,7 +194,7 @@ export default function AdminDeliveryProviders() {
 
             <button
               onClick={() => setIsFilterOpen(!isFilterOpen)}
-              className="flex items-center justify-center p-2 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors"
+              className="flex items-center justify-center p-2 border md:hidden border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition-colors"
               title={t('common.showFilters')}
               aria-label={t('common.showFilters')}
             >
@@ -207,7 +209,7 @@ export default function AdminDeliveryProviders() {
           }`}
         >
           <div className={isFilterOpen ? "overflow-visible" : "overflow-hidden"}>
-            <div className="flex flex-wrap items-center gap-3 p-3 bg-[#fcfafb] border border-slate-200 rounded-xl">
+            <div className="flex flex-wrap items-center gap-3 p-3 bg-[#fcfafb] border border-slate-200 rounded">
               <FilterBar
                 filters={providerFilters}
                 values={filters}
@@ -224,7 +226,7 @@ export default function AdminDeliveryProviders() {
           </div>
         </div>
       </div>
-      <div className="overflow-x-auto bg-white border border-slate-200 rounded-2xl">
+      <div className="overflow-x-auto scrollbar-none bg-white border border-slate-200 rounded">
         {isProvidersLoading ? (
           <DataTableSkeleton columns={columns.length} rows={5} />
         ) : (

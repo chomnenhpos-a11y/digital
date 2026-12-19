@@ -8,7 +8,7 @@ import { telegramService } from "../../../../services/telegramService";
 const BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME;
 
 const inputClass =
-  "w-full h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20";
+  "w-full h-10 rounded border border-slate-300 hover:border-slate-400 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-colors focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20";
 
 const TelegramConnectionSection = ({ settingData }) => {
   const { t } = useTranslation();
@@ -101,12 +101,18 @@ const TelegramConnectionSection = ({ settingData }) => {
         });
       }
     } catch (err) {
-      const errorMsg =
-        err?.message ||
-        t(
-          "settings.verificationFailed",
-          "Verification failed"
-        );
+      const rawMessage = err?.message || "";
+      const isLocalHandlerError = /local telegram api handler failed/i.test(rawMessage);
+      const errorMsg = isLocalHandlerError
+        ? t(
+            "settings.telegramVerifyFailed",
+            "Unable to verify Telegram group. Please check your connection or group username and try again."
+          )
+        : rawMessage ||
+          t(
+            "settings.verificationFailed",
+            "Verification failed"
+          );
 
       setVerifyStatus({
         loading: false,
@@ -151,7 +157,7 @@ const TelegramConnectionSection = ({ settingData }) => {
             HEADER
         ========================= */}
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#fcfafb] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded bg-[#fcfafb] flex items-center justify-center shrink-0">
             <Send
               size={19}
               className="text-slate-700"
@@ -194,7 +200,7 @@ const TelegramConnectionSection = ({ settingData }) => {
             className="
               flex items-center gap-2
               h-10 px-5
-              rounded-xl
+              rounded
               bg-[#870d4c]
               text-white
               text-xs font-semibold
@@ -264,7 +270,7 @@ const TelegramConnectionSection = ({ settingData }) => {
               }
               className="
                 h-10 px-4
-                rounded-xl
+                rounded
                 bg-slate-800
                 text-white
                 text-xs font-semibold
@@ -300,7 +306,7 @@ const TelegramConnectionSection = ({ settingData }) => {
             SUCCESS MESSAGE
         ========================= */}
         {verifyStatus.successMsg && (
-          <div className="max-w-xl p-3 bg-green-50 border border-green-200 rounded-xl">
+          <div className="max-w-xl p-3 bg-green-50 border border-green-200 rounded">
             <p className="text-xs text-green-700 font-medium">
               {verifyStatus.successMsg}
             </p>
@@ -311,10 +317,10 @@ const TelegramConnectionSection = ({ settingData }) => {
             CONNECTED STATUS
         ========================= */}
         {verifyStatus.info && (
-          <div className="max-w-xl p-4 bg-white border border-green-200 rounded-xl">
+          <div className="max-w-xl p-4 bg-white border border-green-200 rounded">
             <div className="flex items-center gap-2 text-green-600 mb-3">
               <div
-                className="w-2 h-2 rounded-full bg-green-500"
+                className="w-2 h-2 rounded bg-green-500"
                 aria-hidden="true"
               />
 
@@ -368,8 +374,8 @@ const TelegramConnectionSection = ({ settingData }) => {
             ERROR
         ========================= */}
         {verifyStatus.error && (
-          <div className="max-w-xl p-3 bg-red-50 border border-red-200 rounded-xl">
-            <p className="text-xs text-red-600 font-medium">
+          <div className="max-w-xl p-3 bg-red-50 border border-red-200 rounded">
+            <p className="text-xs text-red-700 dark:text-white font-medium">
               {verifyStatus.error}
             </p>
           </div>
@@ -399,7 +405,7 @@ const TelegramConnectionSection = ({ settingData }) => {
               relative
               w-full max-w-sm
               overflow-hidden
-              rounded-2xl
+              rounded
               bg-white
               shadow-2xl
             "
@@ -407,7 +413,7 @@ const TelegramConnectionSection = ({ settingData }) => {
             {/* Header */}
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#870d4c]/10 flex items-center justify-center">
+                <div className="w-8 h-8 rounded bg-[#870d4c]/10 flex items-center justify-center">
                   <Send
                     size={15}
                     className="text-[#870d4c]"
@@ -435,7 +441,7 @@ const TelegramConnectionSection = ({ settingData }) => {
                 )}
                 className="
                   w-8 h-8
-                  rounded-lg
+                  rounded
                   text-slate-400
                   hover:bg-slate-100
                   hover:text-slate-600
@@ -473,7 +479,7 @@ const TelegramConnectionSection = ({ settingData }) => {
                     w-full
                     flex items-center gap-3.5
                     p-4
-                    rounded-xl
+                    rounded
                     border border-slate-200
                     hover:border-[#870d4c]/40
                     hover:bg-[#870d4c]/[0.03]
@@ -485,7 +491,7 @@ const TelegramConnectionSection = ({ settingData }) => {
                   <div
                     className="
                       w-10 h-10
-                      rounded-xl
+                      rounded
                       bg-slate-100
                       group-hover:bg-[#870d4c]/10
                       flex items-center justify-center
@@ -534,7 +540,7 @@ const TelegramConnectionSection = ({ settingData }) => {
                     w-full
                     flex items-center gap-3.5
                     p-4
-                    rounded-xl
+                    rounded
                     border border-slate-200
                     hover:border-[#870d4c]/40
                     hover:bg-[#870d4c]/[0.03]
@@ -546,7 +552,7 @@ const TelegramConnectionSection = ({ settingData }) => {
                   <div
                     className="
                       w-10 h-10
-                      rounded-xl
+                      rounded
                       bg-slate-100
                       group-hover:bg-[#870d4c]/10
                       flex items-center justify-center

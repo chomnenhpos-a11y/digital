@@ -58,14 +58,14 @@ export default function OrderExportActions({ orders = [], fromDate = '', toDate 
   };
 
   return (
-    <div className="flex flex-nowrap items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+    <div className="flex flex-nowrap items-center gap-2 bg-white p-2 rounded border border-slate-200">
       <span className="text-sm font-medium text-slate-600 ml-1 hidden sm:inline">
         {isKhmer ? 'នាំចេញ:' : 'Export filtered:'}
       </span>
       <button
         type="button"
         onClick={handleExcelExport}
-        className="flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 rounded-lg text-sm font-medium transition-colors cursor-pointer"
+        className="flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 rounded text-sm font-medium transition-colors cursor-pointer"
       >
         <FileSpreadsheet size={14} />
         {isKhmer ? 'Excel (ខ្មែរ)' : 'Excel (En)'}
@@ -74,7 +74,7 @@ export default function OrderExportActions({ orders = [], fromDate = '', toDate 
         type="button"
         disabled={isExportingPDF}
         onClick={handlePDFExport}
-        className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50 border border-red-200 rounded-lg text-sm font-medium transition-colors cursor-pointer"
+        className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50 border border-red-200 rounded text-sm font-medium transition-colors cursor-pointer"
       >
         <FileText size={14} className={isExportingPDF ? 'animate-pulse' : ''} />
         {isExportingPDF ? '...' : (isKhmer ? 'PDF (ខ្មែរ)' : 'PDF (En)')}

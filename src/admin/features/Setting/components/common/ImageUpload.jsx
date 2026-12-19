@@ -10,7 +10,7 @@ const ImageUpload = ({
   icon: Icon,
   uploadText,
   accept = "image/png,image/jpeg,image/webp",
-  className = "w-40 h-40 rounded-2xl border border-slate-200 bg-[#fcfafb]",
+  className = "w-40 h-40 rounded border border-slate-200 bg-[#fcfafb]",
   iconSize = 20,
   hint = "PNG, JPG, WEBP"
 }) => {
@@ -28,7 +28,7 @@ const ImageUpload = ({
             />
 
             <div className="absolute inset-0 bg-slate-950/45 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center">
-              <div className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mb-2">
+              <div className="w-9 h-9 rounded bg-white/20 backdrop-blur-sm flex items-center justify-center mb-2">
                 <Upload size={17} className="text-white" />
               </div>
 
@@ -42,7 +42,7 @@ const ImageUpload = ({
             htmlFor={id}
             className="w-full h-full flex flex-col items-center justify-center cursor-pointer"
           >
-            <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center mb-3">
+            <div className="w-11 h-11 rounded bg-white border border-slate-200 flex items-center justify-center mb-3">
               <Icon size={iconSize} className="text-slate-400" />
             </div>
 

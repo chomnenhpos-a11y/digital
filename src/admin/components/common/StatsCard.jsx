@@ -111,7 +111,7 @@ export default function StatsCard({
         </p>
         {Icon && (
           <div
-            className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ml-2 ${style.bg}`}
+            className={`w-9 h-9 rounded flex items-center justify-center flex-shrink-0 ml-2 ${style.bg}`}
           >
             <Icon size={18} className={style.text} />
           </div>
@@ -153,14 +153,14 @@ export default function StatsCard({
     <Link
       to={link}
       onClick={onClick}
-      className={`block bg-white border border-slate-200 border-l-4 ${style.border} rounded-2xl p-4 sm:p-5 hover:shadow-md transition-shadow ${activeClasses} ${className}`}
+      className={`block bg-white border border-slate-200 border-l-4 ${style.border} rounded p-4 sm:p-5 hover:shadow-md transition-shadow ${activeClasses} ${className}`}
     >
       {cardContent}
     </Link>
   ) : (
     <div
       onClick={onClick}
-      className={`bg-white border border-slate-200 border-l-4 ${style.border} rounded-2xl p-4 sm:p-5 ${interactiveClasses} ${activeClasses} ${className}`}
+      className={`bg-white border border-slate-200 border-l-4 ${style.border} rounded p-4 sm:p-5 ${interactiveClasses} ${activeClasses} ${className}`}
     >
       {cardContent}
     </div>

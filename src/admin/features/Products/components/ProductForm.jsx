@@ -359,11 +359,19 @@ export default function ProductsForm({
 
   const totalImageCount = images?.length || 0;
 
+  const fieldInputClass =
+    "w-full h-10 px-3 text-sm bg-white text-slate-800 border border-slate-300 rounded outline-none placeholder:text-slate-400 hover:border-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors";
+  const textareaInputClass =
+    "w-full px-3 py-2 text-sm bg-white text-slate-800 border border-slate-300 rounded outline-none resize-none placeholder:text-slate-400 hover:border-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors";
+  const readOnlyInputClass =
+    "w-full h-10 px-3 text-sm bg-slate-100 text-slate-700 font-semibold border border-slate-300 rounded outline-none placeholder:text-slate-400 cursor-not-allowed";
+  const isProductActive = String(watch("status")) === "0";
+
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             {t("products.productNameLabel")} {!isEditing && "*"}
           </label>
 
@@ -371,7 +379,7 @@ export default function ProductsForm({
             type="text"
             {...register("name")}
             placeholder={t("products.productNamePlaceholder")}
-            className="w-full px-3 py-2 text-sm bg-[#fcfafb] rounded-lg outline-none focus:ring-2 focus:ring-gray-200"
+            className={fieldInputClass}
           />
 
           {errors.name && (
@@ -381,7 +389,7 @@ export default function ProductsForm({
           )}
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             {t("products.categoryLabel")} {!isEditing && "*"}
           </label>
 
@@ -405,7 +413,7 @@ export default function ProductsForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             {t("products.stockLabel")}
           </label>
 
@@ -419,7 +427,7 @@ export default function ProductsForm({
                 e.preventDefault();
               }
             }}
-            className="w-full px-3 py-2 text-sm bg-[#fcfafb] rounded-lg outline-none focus:ring-2 focus:ring-gray-200"
+            className={fieldInputClass}
           />
 
           {errors.stockQuantity && (
@@ -429,7 +437,7 @@ export default function ProductsForm({
           )}
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             {t("products.originalPriceLabel")}
           </label>
 
@@ -444,7 +452,7 @@ export default function ProductsForm({
                 e.preventDefault();
               }
             }}
-            className="w-full px-3 py-2 text-sm bg-[#fcfafb] rounded-lg outline-none focus:ring-2 focus:ring-gray-200"
+            className={fieldInputClass}
           />
 
           {errors.price && (
@@ -457,9 +465,9 @@ export default function ProductsForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center justify-between min-h-[28px] mb-1.5">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-gray-600">
+              <label className="text-xs font-semibold text-slate-700">
                 {t("products.discountLabel")}
               </label>
 
@@ -470,14 +478,14 @@ export default function ProductsForm({
               )}
             </div>
 
-            <div className="flex items-center gap-0.5 p-0.5 bg-gray-100 rounded-md">
+            <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 border border-slate-200 rounded">
               <button
                 type="button"
                 onClick={() => handleDiscountTypeChange("percent")}
-                className={`px-2 py-1 text-xs font-semibold rounded transition-colors ${
+                className={`px-2 py-0.5 text-xs font-semibold rounded transition-colors ${
                   discountType === "percent"
                     ? "bg-white text-[#870d4c] shadow-sm"
-                    : "text-gray-500 hover:text-[#870d4c]"
+                    : "text-slate-500 hover:text-[#870d4c]"
                 }`}
               >
                 %
@@ -485,10 +493,10 @@ export default function ProductsForm({
               <button
                 type="button"
                 onClick={() => handleDiscountTypeChange("amount")}
-                className={`px-2 py-1 text-xs font-semibold rounded transition-colors ${
+                className={`px-2 py-0.5 text-xs font-semibold rounded transition-colors ${
                   discountType === "amount"
                     ? "bg-white text-[#870d4c] shadow-sm"
-                    : "text-gray-500 hover:text-[#870d4c]"
+                    : "text-slate-500 hover:text-[#870d4c]"
                 }`}
               >
                 $
@@ -512,7 +520,7 @@ export default function ProductsForm({
                   "products.discountPercentPlaceholder",
                   "Discount %",
                 )}
-                className="w-full px-3 py-2 text-sm bg-[#fcfafb] rounded-lg outline-none focus:ring-2 focus:ring-gray-200"
+                className={fieldInputClass}
               />
             ) : (
               <input
@@ -526,12 +534,12 @@ export default function ProductsForm({
                   }
                 }}
                 placeholder="0.00"
-                className="w-full px-3 py-2 text-sm bg-[#fcfafb] rounded-lg outline-none focus:ring-2 focus:ring-gray-200"
+                className={fieldInputClass}
               />
             )}
 
             {discountType === "percent" && effectiveDiscountAmount > 0 && (
-              <p className="text-[11px] text-gray-500 mt-1">
+              <p className="text-[11px] text-slate-500 mt-1">
                 {t("products.discountEqualLabel", "Equal to")} ≈ $
                 {effectiveDiscountAmount.toFixed(2)}
               </p>
@@ -550,16 +558,19 @@ export default function ProductsForm({
                 )}
           </div>
         </div>
-        <div className=" mt-4">
-          <label className="block text-xs font-semibold text-gray-600">
-            {t("products.salePriceLabel")}
-          </label>
+        <div>
+          <div className="flex items-center min-h-[28px] mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700">
+              {t("products.salePriceLabel")}
+            </label>
+          </div>
 
           <input
             type="number"
             value={calculatedSalePrice}
+            placeholder="0.00"
             readOnly
-            className="w-full px-3 py-2 text-sm bg-[#fcfafb] text-gray-600 rounded-lg outline-none cursor-not-allowed"
+            className={readOnlyInputClass}
           />
         </div>
 
@@ -567,21 +578,39 @@ export default function ProductsForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             {t("products.status")}
           </label>
-          <select
-            {...register("status")}
-            className="w-full px-3 py-2 text-sm bg-[#fcfafb] rounded-lg outline-none focus:ring-2 focus:ring-gray-200"
-          >
-            <option value="0">{t("products.activeStatus")}</option>
-            <option value="1">{t("products.inactiveStatus")}</option>
-          </select>
+          <div className="h-10 flex items-center">
+            <label className="relative inline-flex items-center cursor-pointer select-none">
+              <input
+                type="checkbox"
+                className="sr-only peer"
+                checked={isProductActive}
+                onChange={(e) =>
+                  setValue("status", e.target.checked ? "0" : "1", {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+              />
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#870d4c]/20 rounded peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded after:h-5 after:w-5 after:transition-all peer-checked:bg-[#9d1159]"></div>
+              <span
+                className={`ml-3 text-sm font-medium ${
+                  isProductActive ? "text-[#870d4c]" : "text-slate-500"
+                }`}
+              >
+                {isProductActive
+                  ? t("products.activeStatus")
+                  : t("products.inactiveStatus")}
+              </span>
+            </label>
+          </div>
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-gray-600 mb-1">
+        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
           {t("products.descriptionLabel")}
         </label>
 
@@ -589,7 +618,7 @@ export default function ProductsForm({
           {...register("description")}
           rows="3"
           placeholder={t("products.descriptionPlaceholder")}
-          className="w-full px-3 py-2 text-sm bg-[#fcfafb] rounded-lg outline-none resize-none focus:ring-2 focus:ring-gray-200"
+          className={textareaInputClass}
         />
 
         {errors.description && (
@@ -630,7 +659,7 @@ export default function ProductsForm({
             htmlFor={
               isCompressing || isSubmitting ? undefined : "product-image-upload"
             }
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#870d4c]/5 text-[#870d4c] transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-[#870d4c]/5 text-[#870d4c] transition-colors ${
               isCompressing || isSubmitting
                 ? "opacity-50 cursor-not-allowed pointer-events-none"
                 : "hover:bg-[#870d4c]/10 cursor-pointer"
@@ -642,10 +671,10 @@ export default function ProductsForm({
         </div>
 
         {totalImageCount > 0 ? (
-          <div className="flex flex-wrap gap-3 p-3 bg-[#fcfafb] rounded-xl border border-dashed border-gray-200">
+          <div className="flex flex-wrap gap-3 p-3 bg-[#fcfafb] rounded border border-dashed border-gray-200">
             {images.map((image, index) => (
               <div key={image.id ?? `new-${index}`} className="relative">
-                <div className="w-20 h-20 rounded-lg overflow-hidden border border-gray-200 shadow-sm">
+                <div className="w-20 h-20 rounded overflow-hidden border border-gray-200 shadow-sm">
                   <img
                     src={image.url}
                     alt={`Product image ${index + 1}`}
@@ -657,7 +686,7 @@ export default function ProductsForm({
                   type="button"
                   disabled={isCompressing || isSubmitting}
                   onClick={() => removeImage(index)}
-                  className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center shadow-md hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed z-10"
+                  className="absolute -top-2 -right-2 w-5 h-5 rounded bg-red-500 text-white flex items-center justify-center shadow-md hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed z-10"
                   title={t("common.deleteImage")}
                 >
                   <X size={11} strokeWidth={3} />
@@ -667,7 +696,7 @@ export default function ProductsForm({
                   type="button"
                   disabled={isCompressing || isSubmitting}
                   onClick={() => handleImageReplaceClick(index)}
-                  className="absolute -top-2 -left-0 w-5 h-5 rounded-full bg-[#870d4c] text-white flex items-center justify-center shadow-md hover:bg-[#9d1159] disabled:opacity-50 disabled:cursor-not-allowed z-10"
+                  className="absolute -top-2 -left-0 w-5 h-5 rounded bg-[#870d4c] text-white flex items-center justify-center shadow-md hover:bg-[#9d1159] disabled:opacity-50 disabled:cursor-not-allowed z-10"
                   title={t("common.changeImage")}
                 >
                   <RefreshCw size={11} strokeWidth={3} />
@@ -684,7 +713,7 @@ export default function ProductsForm({
         ) : (
           <label
             htmlFor="product-image-upload"
-            className="flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed border-gray-200 bg-[#fcfafb] text-gray-400 cursor-pointer hover:border-[#870d4c]/50 hover:text-[#870d4c] transition-colors"
+            className="flex flex-col items-center justify-center gap-2 w-full h-28 rounded border-2 border-dashed border-slate-300 bg-slate-50/70 text-slate-500 cursor-pointer hover:border-[#870d4c]/60 hover:text-[#870d4c] transition-colors"
           >
             <ImagePlus size={24} />
 
@@ -707,7 +736,7 @@ export default function ProductsForm({
         <button
           type="submit"
           disabled={isCompressing || isSubmitting}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg bg-[#9d1159] text-white hover:bg-[#850b4a] transition disabled:opacity-60 disabled:cursor-not-allowed shadow-sm min-w-[140px]"
+          className="flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded bg-[#9d1159] text-white hover:bg-[#850b4a] transition disabled:opacity-60 disabled:cursor-not-allowed shadow-sm min-w-[140px]"
         >
           {isSubmitting ? (
             <DotCircleWithLabelDemo
@@ -778,12 +807,14 @@ function SearchableCategorySelect({ categories, value, onChange }) {
   return (
     <div className="relative" ref={dropdownRef}>
       <div
-        className={`w-full px-3 py-2 text-sm bg-[#fcfafb] rounded-lg flex justify-between items-center cursor-pointer ${
-          isOpen ? "ring-2 ring-gray-200" : ""
+        className={`w-full h-10 px-3 text-sm bg-white border rounded flex justify-between items-center cursor-pointer transition-colors ${
+          isOpen
+            ? "border-[#870d4c] ring-2 ring-[#870d4c]/20"
+            : "border-slate-300 hover:border-slate-400"
         }`}
         onClick={() => setIsOpen(!isOpen)}
       >
-        <span className={selectedCategory ? "text-gray-900" : "text-gray-500"}>
+        <span className={selectedCategory ? "text-slate-800" : "text-slate-400"}>
           {selectedCategory
             ? getCategoryDisplayName(selectedCategory, i18n.language)
             : t("products.selectCategory")}
@@ -798,7 +829,7 @@ function SearchableCategorySelect({ categories, value, onChange }) {
       </div>
 
       {isOpen && (
-        <div className="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
+        <div className="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded shadow-lg overflow-hidden">
           <div className="p-2 border-b border-gray-100 relative">
             <Search
               size={14}
@@ -807,7 +838,7 @@ function SearchableCategorySelect({ categories, value, onChange }) {
 
             <input
               type="text"
-              className="w-full pl-8 pr-3 py-1.5 text-sm bg-[#fcfafb] rounded-md outline-none"
+              className="w-full pl-8 pr-3 py-1.5 text-sm bg-white border border-slate-300 rounded outline-none focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20"
               placeholder={t("products.searchCategoryPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}

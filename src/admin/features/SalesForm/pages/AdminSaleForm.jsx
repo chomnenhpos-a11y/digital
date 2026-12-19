@@ -42,6 +42,7 @@ export default function AdminSaleForm() {
     subtotal,
     INITIAL_CUSTOMER,
     isLoading,
+    isCheckoutPending,
     shopCode,
   } = useSalesForm();
 
@@ -56,7 +57,7 @@ export default function AdminSaleForm() {
 
   useBarcodeScanner({
     onScan: handleBarcodeScan,
-    enabled: !isLoading,
+    enabled: !isLoading && !isCheckoutPending,
     allowedInputRef: searchInputRef,
   });
 
@@ -176,7 +177,7 @@ export default function AdminSaleForm() {
           description={t("sales.description")}
         />
 
-        <div className="w-full lg:w-[70%] flex flex-row items-center gap-2 lg:gap-3 lg:justify-end bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
+        <div className="w-full lg:w-[70%] flex flex-row items-center gap-2 lg:gap-3 lg:justify-end bg-white p-2 rounded border border-slate-200 shadow-sm">
           <div className="flex-1 min-w-0">
             <SearchBar
               inputRef={searchInputRef}
@@ -188,7 +189,7 @@ export default function AdminSaleForm() {
           </div>
 
           <div
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shrink-0"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shrink-0"
             title={t("sales.scannerReadyHint")}
           >
             <ScanBarcode size={16} className="shrink-0" />
@@ -230,14 +231,14 @@ export default function AdminSaleForm() {
                   className="col-span-2 xl:col-span-4 flex justify-center items-center py-5"
                 >
                   <div className="flex items-center gap-2 text-sm text-slate-400">
-                    <span className="w-4 h-4 border-2 border-slate-300 border-t-[#9d1159] rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-slate-300 border-t-[#9d1159] rounded animate-spin" />
                     {t("common.loading")}
                   </div>
                 </div>
               )}
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-slate-400 bg-white rounded-xl border border-slate-200 border-dashed h-full min-h-[300px] py-8">
+            <div className="flex-1 flex flex-col items-center justify-center text-slate-400 bg-white rounded border border-slate-200 border-dashed h-full min-h-[300px] py-8">
               <PackageOpen
                 size={64}
                 className="mb-4 text-slate-300"
@@ -261,7 +262,7 @@ export default function AdminSaleForm() {
             lg:static lg:inset-auto lg:translate-y-0 lg:pointer-events-auto lg:z-auto lg:p-0 lg:pb-0 lg:bg-transparent lg:col-span-5 lg:flex lg:flex-col lg:gap-4 gap-2 lg:overflow-y-auto lg:will-change-scroll lg:overscroll-contain transform-gpu
           `}
         >
-          <div className="lg:hidden flex items-center justify-between mb-4 bg-white p-3 rounded-xl border border-slate-200 shadow-sm top-0 z-10 flex-shrink-0">
+          <div className="lg:hidden flex items-center justify-between mb-4 bg-white p-3 rounded border border-slate-200 shadow-sm top-0 z-10 flex-shrink-0">
             <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
               <ShoppingCart size={20} className="text-[#870d4c]" />
 
@@ -271,7 +272,7 @@ export default function AdminSaleForm() {
             <button
               type="button"
               onClick={() => setIsCartOpen(false)}
-              className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded transition-colors"
             >
               <X size={20} />
             </button>
@@ -296,7 +297,8 @@ export default function AdminSaleForm() {
           <OrderSummaryBox
             subtotal={subtotal}
             delivery={watch("deliveryFee")}
-            disabled={cart.length === 0 || isSubmitting}
+            disabled={cart.length === 0 || isSubmitting || isCheckoutPending}
+            isSubmitting={isSubmitting || isCheckoutPending}
           />
         </form>
       </div>
@@ -305,9 +307,9 @@ export default function AdminSaleForm() {
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
-          className="w-full bg-[#9d1159] hover:bg-[#9d1159] active:bg-[#44092e] text-white rounded-2xl py-2 px-4 font-bold flex items-center justify-between transition-colors shadow-md"
+          className="w-full bg-[#9d1159] hover:bg-[#9d1159] active:bg-[#44092e] text-white rounded py-2 px-4 font-bold flex items-center justify-between transition-colors shadow-md"
         >
-          <span className="bg-white/25 text-white px-2.5 py-0.5 rounded-md text-sm">
+          <span className="bg-white/25 text-white px-2.5 py-0.5 rounded text-sm">
             {cart.length} {t("sales.items")}
           </span>
 
@@ -315,7 +317,7 @@ export default function AdminSaleForm() {
             {t("sales.reviewOrder")}
           </span>
 
-          <span className=" bg-white/25 px-2.5 rounded-md">${subtotal.toFixed(2)}</span>
+          <span className=" bg-white/25 px-2.5 rounded">${subtotal.toFixed(2)}</span>
         </button>
       </div>
 

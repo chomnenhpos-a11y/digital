@@ -22,7 +22,7 @@ export default function ProductShareBar() {
 
   return (
     <div className={`fixed left-0 right-0 z-[5] px-4 pointer-events-none flex justify-center animate-in slide-in-from-bottom-5 fade-in duration-300 ${hasCartData ? 'bottom-14 md:bottom-10 pb-4 sm:pb-6' : 'bottom-0 pb-4 sm:pb-6'}`}>
-      <div className="bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-200 pointer-events-auto p-3 flex items-center justify-between gap-6 max-w-md w-full">
+      <div className="bg-white rounded shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-200 pointer-events-auto p-3 flex items-center justify-between gap-6 max-w-md w-full">
         
         <div className="flex flex-col">
           <span className="text-sm font-bold text-gray-800">
@@ -40,7 +40,7 @@ export default function ProductShareBar() {
         <button
           onClick={handleShare}
           disabled={isSharing}
-          className="bg-gray-900 hover:bg-black text-white rounded-xl px-5 py-2.5 flex items-center justify-center gap-2 font-medium text-sm transition-colors disabled:opacity-70 disabled:cursor-not-allowed shadow-md"
+          className="bg-gray-900 hover:bg-black dark:bg-[#5092D5] dark:hover:bg-[#3d7fc2] text-white rounded px-5 py-2.5 flex items-center justify-center gap-2 font-medium text-sm transition-colors disabled:opacity-70 disabled:cursor-not-allowed shadow-md cursor-pointer"
         >
           {isSharing ? (
             <>

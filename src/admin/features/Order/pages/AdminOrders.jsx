@@ -73,31 +73,16 @@ export default function AdminOrders() {
         <div className="flex flex-wrap items-center gap-3 justify-between md:justify-end">
           
           <OrderExportActions orders={orders} fromDate={fromDate} toDate={toDate} />
-          {/* View Toggle */}
-          <div className="flex items-center bg-[#fcfafb] p-1 rounded-xl w-fit">
-            <button
-              onClick={() => setViewMode('list')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                viewMode === 'list'
-                  ? 'bg-white text-[#870d4c] shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <List size={16} />
-              <span className="hidden sm:inline">{t('order.viewList')}</span>
-            </button>
-            <button
-              onClick={() => setViewMode('card')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                viewMode === 'card'
-                  ? 'bg-white text-[#870d4c] shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <LayoutGrid size={16} />
-              <span className="hidden sm:inline">{t('order.viewCard')}</span>
-            </button>
-          </div>
+          {/* View Switch (matches Product Sales Report) */}
+          <button
+            type="button"
+            onClick={() => setViewMode((prev) => (prev === 'list' ? 'card' : 'list'))}
+            className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded text-sm font-medium text-slate-700 bg-white hover:bg-slate-100 transition-colors cursor-pointer"
+            title={viewMode === 'list' ? t('order.viewCard') : t('order.viewList')}
+          >
+            {viewMode === 'list' ? <LayoutGrid size={14} /> : <List size={14} />}
+            <span>{viewMode === 'list' ? t('order.viewCard') : t('order.viewList')}</span>
+          </button>
         </div>
       </div>
 
@@ -130,30 +115,37 @@ export default function AdminOrders() {
             <DataCardSkeletonGrid count={8} />
           </div>
         ) : (
-          <DataTableSkeleton columns={9} rows={5} />
+          <DataTableSkeleton columns={10} rows={5} />
         )
+      ) : viewMode === 'list' ? (
+        <div className="flex flex-col">
+          <OrderList
+            orders={paginatedOrders}
+            onEdit={openEditModal}
+            onDelete={handleDeleteOrder}
+            isDeleting={isDeleting}
+          />
+          <div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          </div>
+        </div>
       ) : orders.length > 0 ? (
         <div className="flex flex-col">
-          {viewMode === 'card' ? (
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
-              {paginatedOrders.map(order => (
-                <OrderCard
-                  key={order.id}
-                  order={order}
-                  onEdit={() => openEditModal(order)}
-                  onDelete={handleDeleteOrder}
-                  isDeleting={isDeleting}
-                />
-              ))}
-            </div>
-          ) : (
-            <OrderList
-              orders={paginatedOrders}
-              onEdit={openEditModal}
-              onDelete={handleDeleteOrder}
-              isDeleting={isDeleting}
-            />
-          )}
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+            {paginatedOrders.map(order => (
+              <OrderCard
+                key={order.id}
+                order={order}
+                onEdit={() => openEditModal(order)}
+                onDelete={handleDeleteOrder}
+                isDeleting={isDeleting}
+              />
+            ))}
+          </div>
           <div>
             <Pagination
               currentPage={currentPage}

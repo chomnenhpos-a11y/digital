@@ -6,6 +6,7 @@ import { CartProvider } from "./context/CartContext";
 import { ProductShareProvider } from "./context/ProductShareContext";
 
 import { AdminAuthProvider } from "./context/AdminAuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { appRoutes } from "./routes/AppRouter";
 import ScrollToTop from "./client/components/common/ScrollToTop";
 import ProductShareBar from "./client/components/common/ProductShareBar";
@@ -23,19 +24,21 @@ const RootLayout = () => {
   }, [location.pathname, location.search]);
 
   return (
-    <div className="w-full">
-      <ProductShareProvider>
-        <SearchProvider>
-          <CartProvider>
-            <ScrollToTop />
-            <AdminAuthProvider>
-              <Outlet />
-            </AdminAuthProvider>
-            <ProductShareBar />
-          </CartProvider>
-        </SearchProvider>
-      </ProductShareProvider>
-    </div>
+    <ThemeProvider pathname={location.pathname}>
+      <div className="w-full">
+        <ProductShareProvider>
+          <SearchProvider>
+            <CartProvider>
+              <ScrollToTop />
+              <AdminAuthProvider>
+                <Outlet />
+              </AdminAuthProvider>
+              <ProductShareBar />
+            </CartProvider>
+          </SearchProvider>
+        </ProductShareProvider>
+      </div>
+    </ThemeProvider>
   );
 };
 

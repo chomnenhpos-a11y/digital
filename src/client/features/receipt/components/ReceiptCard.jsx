@@ -75,7 +75,7 @@ export default function ReceiptCard({
               src={logoUrl}
               alt={shopName}
               crossOrigin="anonymous"
-              className="thermal-screen-logo max-h-14 max-w-[140px] w-auto h-auto mx-auto mb-2 object-contain rounded-xl"
+              className="thermal-screen-logo max-h-14 max-w-[140px] w-auto h-auto mx-auto mb-2 object-contain rounded"
               onError={() => setImgError(true)}
             />
             <img

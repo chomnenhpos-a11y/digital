@@ -68,13 +68,13 @@ const GlobalNavbar = ({ lang, onToggleLang, t }) => {
           <div className="hidden lg:flex items-center space-x-3">
             <Link
               to="/login"
-              className="btn-outline-primary px-4 py-1.5 rounded-full font-medium text-sm transition-all inline-block text-center"
+              className="btn-outline-primary px-4 py-1.5 rounded font-medium text-sm transition-all inline-block text-center"
             >
               {t.nav_signin}
             </Link>
             <Link
               to="/register"
-              className="btn-primary px-4 py-1.5 rounded-full font-medium text-sm shadow-sm transition-all inline-block text-center"
+              className="btn-primary px-4 py-1.5 rounded font-medium text-sm shadow-sm transition-all inline-block text-center"
             >
               {t.nav_signup}
             </Link>
@@ -82,7 +82,7 @@ const GlobalNavbar = ({ lang, onToggleLang, t }) => {
             {/* Language Switcher */}
             <button
               onClick={onToggleLang}
-              className="lang-btn flex items-center justify-center gap-2 px-7 py-1.5 rounded-full bg-gray-100 hover:bg-gray-300 transition-colors ml-2"
+              className="lang-btn flex items-center justify-center gap-2 px-7 py-1.5 rounded bg-gray-100 hover:bg-gray-300 transition-colors ml-2"
               title="ប្តូរភាសា / Switch Language"
             >
               <img
@@ -123,7 +123,7 @@ const GlobalNavbar = ({ lang, onToggleLang, t }) => {
 
             <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none"
+              className="p-2 rounded text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none"
               aria-label="Toggle navigation"
             >
               {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -141,7 +141,7 @@ const GlobalNavbar = ({ lang, onToggleLang, t }) => {
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
-                className="text-gray-700 hover:text-[#8b2f67] font-medium py-2 px-2 text-base rounded-md hover:bg-gray-50"
+                className="text-gray-700 hover:text-[#8b2f67] font-medium py-2 px-2 text-base rounded hover:bg-gray-50"
               >
                 {link.name}
               </a>
@@ -151,14 +151,14 @@ const GlobalNavbar = ({ lang, onToggleLang, t }) => {
             <Link
               to="/login"
               onClick={() => setIsMobileOpen(false)}
-              className="btn-outline-primary w-full py-2 rounded-full font-medium text-sm text-center block"
+              className="btn-outline-primary w-full py-2 rounded font-medium text-sm text-center block"
             >
               {t.nav_signin}
             </Link>
             <Link
               to="/register"
               onClick={() => setIsMobileOpen(false)}
-              className="btn-primary w-full py-2 rounded-full font-medium text-sm text-center block"
+              className="btn-primary w-full py-2 rounded font-medium text-sm text-center block"
             >
               {t.nav_signup}
             </Link>

@@ -57,30 +57,30 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
   const selectedPaymentStatus = watch ? watch("paymentStatus") : null;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+    <div className="bg-white border border-slate-200 rounded p-5 shadow-xs space-y-4">
       <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">
         {t("order.customerInfo")}
       </h3>
 
       {/* Phone Number */}
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">
+        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
           {t("order.phone")}
         </label>
 
         <div
-          className={`flex items-center w-full bg-[#fcfafb] border rounded-xl overflow-hidden focus-within:border-[#870d4c] focus-within:ring-1 focus-within:ring-[#870d4c]/30 transition-colors ${
-            errors.phone ? "border-red-500" : "border-slate-200"
+          className={`flex items-center w-full bg-white border rounded overflow-hidden focus-within:border-[#870d4c] focus-within:ring-2 focus-within:ring-[#870d4c]/20 transition-colors ${
+            errors.phone ? "border-red-500" : "border-slate-300 hover:border-slate-400"
           }`}
         >
-          <div className="pl-3.5 pr-2 py-2 text-slate-600 text-sm font-semibold select-none flex items-center bg-[#fcfafb] border-r border-slate-200 h-full">
+          <div className="pl-3.5 pr-2 py-2 text-slate-600 text-sm font-semibold select-none flex items-center bg-slate-50 border-r border-slate-300 h-full">
             +855 <span className="text-slate-300 ml-1.5 text-xs">|</span>
           </div>
 
           <input
             type="tel"
             placeholder="12 345 678"
-            className="flex-1 px-3 py-2 bg-transparent text-sm text-slate-800 focus:outline-hidden"
+            className="flex-1 px-3 py-2 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-hidden"
             {...register("phone", {
               onChange: (e) => {
                 const degitsOnly = e.target.value.replace(/\D/g, "");
@@ -100,7 +100,7 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
 
       {/* Address */}
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">
+        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
           {t("order.addressLabel")}
         </label>
 
@@ -108,8 +108,8 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
           {...register("address")}
           placeholder={t("order.enterAddress")}
           rows={3}
-          className={`w-full px-3.5 py-2 bg-[#fcfafb] border rounded-xl text-sm text-slate-800 focus:outline-hidden focus:border-[#870d4c] transition-colors resize-y ${
-            errors.address ? "border-red-500" : "border-slate-200"
+          className={`w-full px-3.5 py-2 bg-white border rounded text-sm text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors resize-y ${
+            errors.address ? "border-red-500" : "border-slate-300 hover:border-slate-400"
           }`}
         />
 
@@ -166,14 +166,14 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
                     shouldTouch: true,
                   });
                 }}
-                className={`relative min-w-0 flex flex-col items-center justify-center rounded-xl border-[2px] cursor-pointer transition-all text-center p-1.5 min-h-[90px] ${
+                className={`relative min-w-0 flex flex-col items-center justify-center rounded border-[2px] cursor-pointer transition-all text-center p-1.5 min-h-[90px] ${
                   isSelected
                     ? "border-red-600 bg-red-50 ring-1 ring-red-600 shadow-sm"
                     : "border-slate-200 bg-white hover:border-red-300 hover:bg-slate-50 hover:shadow-xs"
                 }`}
               >
                 {isSelected && (
-                  <div className="absolute top-1.5 right-1.5 bg-red-600 text-white  rounded-full shadow-sm">
+                  <div className="absolute top-1.5 right-1.5 bg-red-600 text-white  rounded shadow-sm">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="h-3 w-3"
@@ -190,7 +190,7 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
                 )}
 
                 <div
-                  className={`w-11 h-11 flex flex-shrink-0 items-center justify-center bg-white rounded-lg overflow-hidden border shadow-sm mb-1.5 transition-colors ${
+                  className={`w-11 h-11 flex flex-shrink-0 items-center justify-center bg-white rounded overflow-hidden border shadow-sm mb-1.5 transition-colors ${
                     isSelected ? "border-red-200" : "border-slate-100"
                   }`}
                 >
@@ -246,12 +246,12 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
                 />
 
                 <span
-                  className={`relative inline-flex md:min-h-2 md:min-w-5 max-w-full items-center justify-between rounded-md border px-1.5 md:px-2 py-1 text-center text-[10px] md:text-sm font-semibold transition-colors duration-150 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${option.focus} ${
+                  className={`relative inline-flex md:min-h-2 md:min-w-5 max-w-full items-center justify-between rounded border px-1.5 md:px-2 py-1 text-center text-[10px] md:text-sm font-semibold transition-colors duration-150 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${option.focus} ${
                     isSelected ? option.selected : option.unselected
                   }`}
                 >
                   {isSelected && (
-                    <span className={`absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full text-white ring-2 ring-white ${option.indicator}`}>
+                    <span className={`absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded text-white ring-2 ring-white ${option.indicator}`}>
                       <Check size={10} md:size={12} strokeWidth={3} aria-hidden="true" />
                     </span>
                   )}
@@ -296,7 +296,7 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
                 />
 
                 <span
-                  className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-md border px-3 py-2 text-xs font-semibold text-slate-700 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-600 ${
+                  className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded border px-3 py-2 text-xs font-semibold text-slate-700 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-600 ${
                     isSelected
                       ? isPaid
                         ? "border-emerald-400 bg-emerald-50"
@@ -306,7 +306,7 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
                 >
                   <span
                     aria-hidden="true"
-                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${
+                    className={`flex h-6 w-6 items-center justify-center rounded border-2 ${
                       isSelected
                         ? isPaid
                           ? "border-emerald-600 bg-emerald-600 text-white"

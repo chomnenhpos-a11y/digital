@@ -54,6 +54,23 @@ const resolveChatId = async (order) => {
   return String(settings.chat_id)
 }
 
+const parseJsonResponse = async (response, fallbackMessage) => {
+  const contentType = response.headers.get('content-type') || ''
+  const rawText = await response.text()
+
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      `Telegram service returned an unexpected response (HTTP ${response.status}). Please ensure the /api/telegram endpoint is available.`
+    )
+  }
+
+  try {
+    return rawText ? JSON.parse(rawText) : {}
+  } catch {
+    throw new Error(fallbackMessage)
+  }
+}
+
 const verifyGroup = async (group) => {
   if (!group?.trim()) {
     throw new Error('Telegram group is required.')
@@ -65,7 +82,10 @@ const verifyGroup = async (group) => {
     body: JSON.stringify({ group: group.trim() }),
   })
 
-  const data = await response.json()
+  const data = await parseJsonResponse(
+    response,
+    'Failed to verify Telegram group.'
+  )
 
   if (!response.ok || !data?.success) {
     throw new Error(
@@ -95,7 +115,10 @@ const sendMessage = async (text, chatId) => {
     }),
   })
 
-  const data = await response.json()
+  const data = await parseJsonResponse(
+    response,
+    'Failed to send Telegram message.'
+  )
 
   if (!response.ok || !data?.success) {
     throw new Error(

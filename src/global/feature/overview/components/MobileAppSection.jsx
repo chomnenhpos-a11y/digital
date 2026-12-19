@@ -24,7 +24,7 @@ const MobileAppSection = ({ t }) => {
               <img
                 src="/images/BoardHome1.png"
                 alt="Chomnenh Digital Menu App Mockup"
-                className="w-full max-w-[280px] sm:max-w-[320px] rounded-3xl shadow-xl transition-all duration-300 group-hover:scale-105"
+                className="w-full max-w-[280px] sm:max-w-[320px] rounded shadow-xl transition-all duration-300 group-hover:scale-105"
               />
             </div>
           </div>
@@ -39,7 +39,7 @@ const MobileAppSection = ({ t }) => {
 
               {/* Fast & Easy */}
               <div className="flex items-start gap-4">
-                <div className="icon-box-sm !rounded-full shrink-0">
+                <div className="icon-box-sm !rounded shrink-0">
                   <i className="bi bi-speedometer2 text-xl"></i>
                 </div>
                 <div>
@@ -54,7 +54,7 @@ const MobileAppSection = ({ t }) => {
 
               {/* Instant Alerts */}
               <div className="flex items-start gap-4">
-                <div className="icon-box-sm !rounded-full shrink-0">
+                <div className="icon-box-sm !rounded shrink-0">
                   <i className="bi bi-bell text-xl"></i>
                 </div>
                 <div>
@@ -68,7 +68,7 @@ const MobileAppSection = ({ t }) => {
               </div>
 
               {/* Download Box */}
-              <div className="p-5 sm:p-6 bg-white rounded-2xl shadow-sm border border-gray-200 mt-6">
+              <div className="p-5 sm:p-6 bg-white rounded shadow-sm border border-gray-200 mt-6">
                 <p className="font-bold text-gray-900 mb-3 text-sm sm:text-base">
                   {t.app_download_title}
                 </p>
@@ -77,7 +77,7 @@ const MobileAppSection = ({ t }) => {
                   <a
                     href="#"
                     onClick={(e) => e.preventDefault()}
-                    className="btn-download bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-full inline-flex items-center gap-2 shadow-sm transition-all"
+                    className="btn-download bg-gray-900 hover:bg-black text-white px-4 py-2 rounded inline-flex items-center gap-2 shadow-sm transition-all"
                   >
                     <i className="bi bi-apple text-2xl"></i>
                     <div className="text-left leading-tight">
@@ -92,7 +92,7 @@ const MobileAppSection = ({ t }) => {
                   <a
                     href="#"
                     onClick={(e) => e.preventDefault()}
-                    className="btn-download bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-full inline-flex items-center gap-2 shadow-sm transition-all"
+                    className="btn-download bg-gray-900 hover:bg-black text-white px-4 py-2 rounded inline-flex items-center gap-2 shadow-sm transition-all"
                   >
                     <i className="bi bi-google-play text-2xl"></i>
                     <div className="text-left leading-tight">

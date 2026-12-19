@@ -29,7 +29,7 @@ export default function RecommendedProducts({
         <h2 className="text-xl md:text-2xl font-bold text-slate-900">
           {t('product.relatedProducts')}
         </h2>
-        <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+        <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded">
           {t('product.itemsCount', { count: recommendedProducts.length })}
         </span>
       </div>

@@ -124,7 +124,7 @@ export default function AdminProductBarcodes() {
   };
 
   return (
-    <div className="space-y-6">
+    <>
       {/* Print-only stylesheet: hides admin chrome and prints clean barcode sheet */}
       <style>{`
         .barcode-batch-print-only {
@@ -159,6 +159,7 @@ export default function AdminProductBarcodes() {
         }
       `}</style>
 
+      <div className="space-y-6">
       {/* Header */}
       <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <PageHeader
@@ -168,18 +169,10 @@ export default function AdminProductBarcodes() {
             "View, search, and print barcodes for all products."
           }
         />
-
-        <Link
-          to="/admin/products"
-          className="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors shadow-xs"
-        >
-          <ArrowLeft size={16} />
-          <span>{t("products.backToProducts") || "Back to Products"}</span>
-        </Link>
       </div>
 
       {/* Toolbar */}
-      <div className="no-print bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="no-print bg-white p-2 rounded border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 flex-1">
           <SearchBar
             value={search}
@@ -203,7 +196,7 @@ export default function AdminProductBarcodes() {
             type="button"
             onClick={handleToggleSelectAll}
             disabled={filteredProducts.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-[#fcfafb] text-slate-700 hover:bg-slate-100 transition-colors disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded border border-slate-200 bg-[#fcfafb] text-slate-700 hover:bg-slate-100 transition-colors disabled:opacity-50 cursor-pointer"
           >
             {allFilteredSelected ? (
               <CheckSquare size={15} className="text-[#870d4c]" />
@@ -243,8 +236,8 @@ export default function AdminProductBarcodes() {
           <DataCardSkeletonGrid count={8} />
         </div>
       ) : isProductsError ? (
-        <div className="no-print bg-white border border-slate-200 rounded-2xl p-10 text-center flex flex-col items-center">
-          <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-3 border border-rose-200">
+        <div className="no-print bg-white border border-slate-200 rounded p-10 text-center flex flex-col items-center">
+          <div className="w-12 h-12 rounded bg-rose-50 text-rose-600 flex items-center justify-center mb-3 border border-rose-200">
             <AlertTriangle size={24} />
           </div>
           <h3 className="text-base font-bold text-slate-800 mb-1">
@@ -256,14 +249,14 @@ export default function AdminProductBarcodes() {
           <button
             type="button"
             onClick={() => refetchProducts()}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <RotateCw size={15} />
             <span>{t("common.retry") || "Retry"}</span>
           </button>
         </div>
       ) : filteredProducts.length === 0 ? (
-        <div className="no-print bg-white border border-slate-200 border-dashed rounded-2xl p-12 text-center flex flex-col items-center text-slate-400">
+        <div className="no-print bg-white border border-slate-200 border-dashed rounded p-12 text-center flex flex-col items-center text-slate-400">
           <PackageOpen size={52} strokeWidth={1.5} className="mb-3 text-slate-300" />
           <h3 className="text-base font-semibold text-slate-600 mb-1">
             {t("common.noProductsFound") || "Product not found"}
@@ -285,7 +278,7 @@ export default function AdminProductBarcodes() {
             return (
               <div
                 key={product.id}
-                className={`bg-white rounded-2xl border transition-all p-4 flex flex-col justify-between gap-3 shadow-xs ${
+                className={`bg-white rounded border transition-all p-4 flex flex-col justify-between gap-3 shadow-xs ${
                   isSelected
                     ? "border-[#870d4c] ring-2 ring-[#870d4c]/15"
                     : "border-slate-200 hover:border-slate-300"
@@ -311,10 +304,10 @@ export default function AdminProductBarcodes() {
                       <img
                         src={product.image}
                         alt={product.name}
-                        className="h-10 w-10 rounded-lg object-cover shrink-0 border border-slate-100"
+                        className="h-10 w-10 rounded object-cover shrink-0 border border-slate-100"
                       />
                     ) : (
-                      <div className="h-10 w-10 rounded-lg bg-[#fcfafb] border border-slate-100 flex items-center justify-center shrink-0">
+                      <div className="h-10 w-10 rounded bg-[#fcfafb] border border-slate-100 flex items-center justify-center shrink-0">
                         <ImageOff size={16} className="text-slate-400" />
                       </div>
                     )}
@@ -336,7 +329,7 @@ export default function AdminProductBarcodes() {
                     to={`/print/barcode/${product.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 shrink-0 bg-[#fcfafb] border border-slate-200 rounded-xl text-violet-600 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 transition-all"
+                    className="p-2 shrink-0 bg-[#fcfafb] border border-slate-200 rounded text-violet-600 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 transition-all"
                     title={t("products.printBarcode") || "Print Barcode"}
                     aria-label={t("products.printBarcode") || "Print Barcode"}
                   >
@@ -345,7 +338,7 @@ export default function AdminProductBarcodes() {
                 </div>
 
                 {/* Barcode SVG */}
-                <div className="bg-white border border-slate-100 rounded-xl p-2 flex items-center justify-center overflow-hidden [&_svg]:max-w-full [&_svg]:h-auto">
+                <div className="bg-white border border-slate-100 rounded p-2 flex items-center justify-center overflow-hidden [&_svg]:max-w-full [&_svg]:h-auto">
                   <Barcode
                     value={barcodeValue}
                     format="CODE128"
@@ -399,6 +392,7 @@ export default function AdminProductBarcodes() {
           />
         ))}
       </div>
-    </div>
+      </div>
+    </>
   );
 }

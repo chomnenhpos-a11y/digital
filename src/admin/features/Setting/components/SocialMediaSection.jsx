@@ -1,6 +1,7 @@
 import React from "react";
 import { useFormContext, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@/context/ThemeContext";
 import {
   Plus,
   Trash2,
@@ -30,9 +31,10 @@ const getSocialIconOptions = (t) => [
 ];
 
 const inputClass =
-  "w-full h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20";
+  "w-full h-10 rounded border border-slate-300 hover:border-slate-400 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-colors focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20";
 const SocialMediaSection = ({ fields, append, remove }) => {
   const { t } = useTranslation();
+  const { isDark } = useTheme();
   const {
     register,
     control,
@@ -77,7 +79,7 @@ const SocialMediaSection = ({ fields, append, remove }) => {
             return (
               <div
                 key={field.id}
-                className="group rounded-xl border border-slate-200 bg-white p-3 hover:border-slate-300 hover:shadow-sm transition-all"
+                className="group rounded border border-slate-200 bg-white p-3 hover:border-slate-300 hover:shadow-sm transition-all"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-[48px_1fr_1.5fr_40px] md:grid-cols-[48px_1fr_1fr_40px] gap-3 items-end">
                   {/* Icon picker */}
@@ -114,16 +116,21 @@ const SocialMediaSection = ({ fields, append, remove }) => {
                                 minHeight: "40px",
                                 height: "40px",
                                 width: "48px",
-                                borderRadius: "10px",
+                                borderRadius: "4px",
+                                backgroundColor: isDark ? "#5092D5" : "#ffffff",
                                 borderColor: hasIconError
                                   ? "#ef4444"
+                                  : isDark
+                                  ? "#5092D5"
                                   : state.isFocused
                                   ? "#870d4c"
-                                  : "#e2e8f0",
+                                  : "#cbd5e1",
                                 boxShadow: hasIconError
                                   ? "0 0 0 2px rgba(239,68,68,.15)"
                                   : state.isFocused
-                                  ? "0 0 0 2px rgba(135,13,76,.12)"
+                                  ? isDark
+                                    ? "0 0 0 2px rgba(80,146,213,.35)"
+                                    : "0 0 0 2px rgba(135,13,76,.12)"
                                   : "none",
                                 cursor: "pointer",
                               }),
@@ -147,11 +154,19 @@ const SocialMediaSection = ({ fields, append, remove }) => {
                                 ...base,
                                 width: "190px",
                                 zIndex: 50,
+                                backgroundColor: isDark ? "#122842" : "#ffffff",
+                                border: isDark ? "1px solid #1F3D61" : "1px solid #e2e8f0",
                               }),
                               option: (base, state) => ({
                                 ...base,
-                                backgroundColor: state.isFocused ? "#f8fafc" : "white",
-                                color: "#334155",
+                                backgroundColor: state.isFocused
+                                  ? isDark
+                                    ? "#1A3556"
+                                    : "#f8fafc"
+                                  : isDark
+                                  ? "#122842"
+                                  : "#ffffff",
+                                color: isDark ? "#f1f5f9" : "#334155",
                                 cursor: "pointer",
                               }),
                             }}
@@ -161,7 +176,7 @@ const SocialMediaSection = ({ fields, append, remove }) => {
                                 return (
                                   <OptionIcon
                                     size={17}
-                                    style={{ color: option.color }}
+                                    style={{ color: isDark ? "#ffffff" : option.color }}
                                     aria-hidden="true"
                                   />
                                 );
@@ -245,7 +260,7 @@ const SocialMediaSection = ({ fields, append, remove }) => {
                   <button
                     type="button"
                     onClick={() => remove(index)}
-                    className="h-10 w-10 rounded-xl border border-slate-200 text-slate-400 hover:border-red-200 hover:bg-red-50 hover:text-red-500 transition flex items-center justify-center"
+                    className="h-10 w-10 rounded border border-slate-200 text-slate-400 hover:border-red-200 hover:bg-red-50 hover:text-red-500 transition flex items-center justify-center"
                     title={t("common.delete", "Delete")}
                     aria-label={`${t("common.delete", "Delete")} ${currentName || `#${index + 1}`}`}
                   >
@@ -272,8 +287,8 @@ const SocialMediaSection = ({ fields, append, remove }) => {
             );
           })
         ) : (
-          <div className="border border-dashed border-slate-300 rounded-xl py-9 text-center">
-            <div className="w-10 h-10 mx-auto rounded-xl bg-[#fcfafb] flex items-center justify-center mb-3">
+          <div className="border border-dashed border-slate-300 rounded py-9 text-center">
+            <div className="w-10 h-10 mx-auto rounded bg-[#fcfafb] flex items-center justify-center mb-3">
               <Globe size={19} className="text-slate-300" aria-hidden="true" />
             </div>
             <p className="text-xs font-medium text-slate-500">
@@ -292,7 +307,7 @@ const SocialMediaSection = ({ fields, append, remove }) => {
         <button
           type="button"
           onClick={() => append({ icon: "", title: "", url: "" })}
-          className="w-full h-10 rounded-xl border border-dashed border-slate-300 text-xs font-semibold text-slate-600 hover:border-slate-400 hover:bg-slate-50 transition flex items-center justify-center gap-2"
+          className="w-full h-10 rounded border border-dashed border-slate-300 text-xs font-semibold text-slate-600 hover:border-slate-400 hover:bg-slate-50 transition flex items-center justify-center gap-2"
         >
           <Plus size={15} aria-hidden="true" />
           {t("settings.addSocialMedia", "Add Social Media")}

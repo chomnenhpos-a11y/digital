@@ -56,10 +56,10 @@ export default function AdminProducts() {
           <img
             src={row.image}
             alt={row.name}
-            className="h-10 w-10 object-cover rounded-lg"
+            className="h-10 w-10 object-cover rounded"
           />
         ) : (
-          <div className="h-10 w-10 bg-[#fcfafb] rounded-lg flex items-center justify-center text-xs text-gray-400">
+          <div className="h-10 w-10 bg-[#fcfafb] rounded flex items-center justify-center text-xs text-gray-400">
             <ImageOff size={20} className="text-gray-400"/>
           </div>
         ),
@@ -197,7 +197,7 @@ export default function AdminProducts() {
             to={`/print/barcode/${row.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-violet-600 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 transition-all"
+            className="p-2 bg-[#fcfafb] border border-slate-200 rounded text-violet-600 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 transition-all"
             title={t('products.printBarcode')}
             aria-label={t('products.printBarcode')}
           >
@@ -205,7 +205,7 @@ export default function AdminProducts() {
           </Link>
           <button
             onClick={() => handleEdit(row)}
-            className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
+            className="p-2 bg-[#fcfafb] border border-slate-200 rounded text-amber-500 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition-all"
             title={t('products.editProduct')}
           >
             <Edit size={18} />
@@ -213,7 +213,7 @@ export default function AdminProducts() {
           <button
             onClick={() => handleDelete(row.id)}
             disabled={isDeleting}
-            className="p-2 bg-[#fcfafb] border border-slate-200 rounded-xl text-red-500 hover:bg-red-100 hover:border-amber-200 hover:text-amber-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="p-2 bg-[#fcfafb] border border-slate-200 rounded text-red-500 hover:bg-red-100 hover:border-amber-200 hover:text-amber-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             title={t('products.deleteProduct')}
             aria-label={t('products.deleteProduct')}
             aria-busy={deletingProductId === row.id}
@@ -290,7 +290,7 @@ export default function AdminProducts() {
         />
       </div>
 
-      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm space-y-4 relative z-5">
+      <div className="bg-white p-2 rounded border border-slate-200 shadow-sm space-y-4 relative z-5">
         <div className="flex items-center justify-between gap-4">
           {/* Desktop Filters Layout: Category -- Status -- Sort */}
           <div className="hidden md:flex flex-wrap items-center gap-4">
@@ -327,7 +327,7 @@ export default function AdminProducts() {
 
             <Link
               to="/admin/products/barcodes"
-              className="shrink-0 whitespace-nowrap h-[42px] px-3.5 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-[#fcfafb] text-slate-700 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 text-sm font-medium transition-colors"
+              className="shrink-0 whitespace-nowrap h-[42px] px-3.5 inline-flex items-center gap-2 rounded border border-slate-200 bg-[#fcfafb] text-slate-700 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 text-sm font-medium transition-colors"
               title={t('products.barcodesPageTitle')}
             >
               <ScanBarcode size={16} />
@@ -349,7 +349,7 @@ export default function AdminProducts() {
             <button
               type="button"
               onClick={() => setShowAdvancedFilters((prev) => !prev)}
-              className={`md:hidden shrink-0 w-10 py-2.5 flex items-center justify-center rounded-xl border transition-colors ${
+              className={`md:hidden shrink-0 w-10 py-2.5 flex items-center justify-center rounded border transition-colors ${
                 showAdvancedFilters
                   ? "bg-[#fcfafb] border-slate-300 text-slate-700"
                   : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700"
@@ -371,7 +371,7 @@ export default function AdminProducts() {
           }`}
         >
           <div className={showAdvancedFilters ? "overflow-visible" : "overflow-hidden"}>
-            <div className="flex flex-wrap items-center gap-3 p-3 bg-[#fcfafb] border border-slate-200 rounded-xl">
+            <div className="flex flex-wrap items-center gap-3 p-3 bg-[#fcfafb] border border-slate-200 rounded">
               <FilterBar
                 filters={productFilters}
                 values={filters}
@@ -401,7 +401,7 @@ export default function AdminProducts() {
         </div>
       </div>
 
-      <div className="overflow-x-auto bg-white border border-slate-200 rounded-2xl">
+      <div className="overflow-x-auto scrollbar-none bg-white border border-slate-200 rounded">
         {isLoading ? (
           <DataTableSkeleton columns={columns.length} rows={5} />
         ) : (

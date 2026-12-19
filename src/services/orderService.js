@@ -166,7 +166,13 @@ export const orderService = {
         }),
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const rawText = await response.text();
+      if (!contentType.includes('application/json')) {
+        throw new Error(`Telegram service returned an unexpected response (HTTP ${response.status}).`);
+      }
+
+      const data = rawText ? JSON.parse(rawText) : {};
       if (!response.ok || !data?.success) {
         throw new Error(data?.message || `Telegram API Error: ${response.statusText}`);
       }

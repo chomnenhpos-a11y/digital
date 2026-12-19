@@ -17,8 +17,8 @@ export default function Badge({
   }
 
   const sizes = {
-    sm: "text-[10px] px-1.5 py-0.5 gap-1 rounded-md",
-    md: "text-xs px-2 py-1 gap-1 rounded-md",
+    sm: "text-[10px] px-1.5 py-0.5 gap-1 rounded",
+    md: "text-xs px-2 py-1 gap-1 rounded",
   }
 
   return (

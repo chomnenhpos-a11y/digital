@@ -132,7 +132,7 @@ export default function ProductCard({ product = {}, index = 0 }) {
       data-aos="fade-up"
       data-aos-delay={Math.min(index % 4, 3) * 100}
       onClick={() => navigate(buildPreservedShopPath(`/${shop_code}/products/${id}`, location.search))}
-      className="flex flex-col h-full bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer"
+      className="flex flex-col h-full bg-white rounded border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer"
     >
       <div
         className="group/image relative overflow-hidden bg-gray-50 aspect-[4/4] w-full flex items-center justify-center"
@@ -178,14 +178,14 @@ export default function ProductCard({ product = {}, index = 0 }) {
           }}
           title={isSelected ? t('product.unshare') || "Unselect" : t('product.share') || "Share Product"}
         >
-          <div className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all border shadow-sm backdrop-blur-md ${isSelected ? 'bg-blue-600 border-blue-600 text-white shadow-blue-500/30' : 'bg-white/90 border-gray-200 text-gray-600 hover:bg-white hover:text-blue-600 hover:border-blue-200'}`}>
+          <div className={`w-8 h-8 rounded flex items-center justify-center cursor-pointer transition-all border shadow-sm backdrop-blur-md ${isSelected ? 'bg-red-600 border-red-600 text-white shadow-red-500/30 dark:bg-[#5092D5] dark:border-[#5092D5] dark:shadow-[#5092D5]/30' : 'bg-white/90 dark:!bg-[#1F426B] border-gray-200 dark:border-[#5092D5]/60 text-gray-600 dark:!text-white hover:bg-white hover:text-red-600 hover:border-red-200 dark:hover:!bg-[#5092D5] dark:hover:!text-white dark:hover:border-[#5092D5]'}`}>
             <Share2 size={16} strokeWidth={isSelected ? 2.5 : 2} />
           </div>
         </div>
 
         {discountPricePercent > 0 && (
           <div className="absolute top-3 left-3 z-20">
-            <span className="bg-red-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-sm">
+            <span className="bg-red-500 text-white text-[11px] font-bold px-2.5 py-1 rounded shadow-sm">
               -{discountPricePercent}%
             </span>
           </div>
@@ -193,7 +193,7 @@ export default function ProductCard({ product = {}, index = 0 }) {
 
         {isBestSeller === true && (
           <div className="absolute bottom-2 left-2 right-2 z-30 flex pointer-events-none sm:bottom-3 sm:left-3 sm:right-3">
-            <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50/95 px-2 py-1 text-[10px] font-semibold leading-relaxed text-amber-800 shadow-sm backdrop-blur-sm sm:gap-1.5 sm:px-2.5 sm:text-[11px]">
+            <span className="inline-flex max-w-full items-center gap-1 rounded border border-amber-200/80 bg-amber-50/95 px-2 py-1 text-[10px] font-semibold leading-relaxed text-amber-800 shadow-sm backdrop-blur-sm sm:gap-1.5 sm:px-2.5 sm:text-[11px]">
               <Flame size={13} className="shrink-0 text-amber-600" aria-hidden="true" />
               <span>{t('product.bestSelling')}</span>
             </span>
@@ -202,7 +202,7 @@ export default function ProductCard({ product = {}, index = 0 }) {
 
         {availableStock <= 0 && (
           <div className="absolute inset-0 bg-white/40 backdrop-blur-sm z-10 flex items-center justify-center">
-            <span className="bg-red-400 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">
+            <span className="bg-red-400 text-white text-xs font-bold px-4 py-1.5 rounded shadow-lg">
               {t('product.outOfStock')}
             </span>
           </div>
@@ -213,7 +213,7 @@ export default function ProductCard({ product = {}, index = 0 }) {
           <div className="flex flex-col items-center">
             <Link
               to={buildPreservedShopPath(`/${shop_code}/products/${id}`, location.search)}
-              className="translate-y-4 group-hover/image:translate-y-0 transition-all duration-300 flex items-center gap-2 px-5 py-2.5 bg-white/90 backdrop-blur-sm text-gray-900 font-semibold text-sm rounded-full shadow-xl hover:bg-red-600 hover:text-white pointer-events-auto"
+              className="translate-y-4 group-hover/image:translate-y-0 transition-all duration-300 flex items-center gap-2 px-5 py-2.5 bg-white/90 dark:!bg-[#5092D5] backdrop-blur-sm text-gray-900 dark:!text-white font-semibold text-sm rounded shadow-xl hover:bg-red-600 dark:hover:!bg-[#3d7fc2] hover:text-white pointer-events-auto"
             >
               <Eye size={18} />
               {t('product.viewDetails')}
@@ -238,7 +238,7 @@ export default function ProductCard({ product = {}, index = 0 }) {
           </Badge>
         </div>
 
-        <h3 className="font-semibold text-gray-800 text-xs sm:text-sm leading-snug line-clamp-2 hover:text-red-600 transition-colors mt-1">
+        <h3 className="font-semibold text-gray-800 text-xs sm:text-sm leading-snug line-clamp-2 hover:text-red-600 dark:hover:text-[#6fb0f0] transition-colors mt-1">
           {name}
         </h3>
 
@@ -253,16 +253,16 @@ export default function ProductCard({ product = {}, index = 0 }) {
             </div>
 
             {savingsAmount > 0 ? (
-              <div className="inline-flex items-center gap-1 sm:gap-1.5 bg-emerald-50/80 w-fit max-w-full px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border border-emerald-100 mt-1">
-                <Gift size={12} className="text-emerald-600 shrink-0" />
-                <span className="text-[9px] sm:text-[11px] text-emerald-700 font-medium truncate">
+              <div className="inline-flex items-center gap-1 sm:gap-1.5 bg-emerald-50/80 dark:bg-green-900 w-fit max-w-full px-1.5 sm:px-2 py-0.5 sm:py-1 rounded border border-emerald-100 dark:border-green-500 mt-1">
+                <Gift size={12} className="text-emerald-600 dark:!text-emerald-600 shrink-0" />
+                <span className="text-[9px] sm:text-[11px] text-emerald-700 dark:!text-white font-medium truncate">
                   {t('product.save', { amount: Number(savingsAmount).toFixed(2) })}
                 </span>
               </div>
             ) : (
-              <div className="inline-flex items-center gap-1 sm:gap-1.5 bg-gray-50 w-fit max-w-full px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border border-gray-200 mt-1">
+              <div className="inline-flex items-center gap-1 sm:gap-1.5 bg-gray-50 dark:bg-blue-200 w-fit max-w-full px-1.5 sm:px-2 py-0.5 sm:py-1 rounded border border-gray-200 mt-1">
                 <ShieldCheck size={12} className="text-blue-500 shrink-0" />
-                <span className="text-[9px] sm:text-[11px] text-gray-600 font-medium tracking-wide truncate">
+                <span className="text-[9px] sm:text-[11px] text-blue-600 dark:!text-white font-medium tracking-wide truncate">
                   {t('product.authenticGuarantee')}
                 </span>
               </div>
@@ -272,7 +272,7 @@ export default function ProductCard({ product = {}, index = 0 }) {
           <button
             onClick={handleAddToCart}
             disabled={availableStock <= 0}
-            className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors disabled:opacity-50 disabled:hover:bg-red-50 disabled:hover:text-red-600 shrink-0 mb-1"
+            className="w-7 h-7 sm:w-9 sm:h-9 rounded bg-red-600 dark:bg-[#5092D5] text-white flex items-center justify-center hover:bg-red-500 dark:hover:bg-[#3d7fc2] hover:text-white transition-colors disabled:opacity-50 shrink-0 mb-1"
             aria-label={t('product.addToCart')}
             title={t('product.addToCart')}
           >

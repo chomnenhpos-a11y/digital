@@ -357,7 +357,7 @@ export default function GradientPicker({ value, onChange }) {
           <button
             type="button"
             onClick={() => handleTypeChange("linear")}
-            className={`px-3 py-2 text-sm rounded-lg border transition ${
+            className={`px-3 py-2 text-sm rounded border transition ${
               type === "linear"
                 ? "bg-slate-900 text-white border-slate-900"
                 : "bg-[#fcfafb] text-slate-600 border-gray-200 hover:bg-gray-100"
@@ -369,7 +369,7 @@ export default function GradientPicker({ value, onChange }) {
           <button
             type="button"
             onClick={() => handleTypeChange("radial")}
-            className={`px-3 py-2 text-sm rounded-lg border transition ${
+            className={`px-3 py-2 text-sm rounded border transition ${
               type === "radial"
                 ? "bg-slate-900 text-white border-slate-900"
                 : "bg-[#fcfafb] text-slate-600 border-gray-200 hover:bg-gray-100"
@@ -381,7 +381,7 @@ export default function GradientPicker({ value, onChange }) {
       </div>
 
       <div
-        className="w-full h-32 rounded-xl border border-gray-200 shadow-inner"
+        className="w-full h-32 rounded border border-gray-200 shadow-inner"
         style={{
           background: gradient,
         }}
@@ -419,7 +419,7 @@ export default function GradientPicker({ value, onChange }) {
               onChange={(e) =>
                 handleAngleChange(e.target.value)
               }
-              className="w-20 px-2 py-2 text-sm bg-[#fcfafb] rounded-lg outline-none border border-gray-200 focus:ring-2 focus:ring-gray-200"
+              className="w-20 px-2 py-2 text-sm bg-[#fcfafb] rounded outline-none border border-gray-200 focus:ring-2 focus:ring-gray-200"
             />
           </div>
         </div>
@@ -448,7 +448,7 @@ export default function GradientPicker({ value, onChange }) {
           }
         >
           <div
-            className="absolute left-0 right-0 top-4 h-5 rounded-full border border-gray-200"
+            className="absolute left-0 right-0 top-4 h-5 rounded border border-gray-200"
             style={{
               background: gradient,
             }}
@@ -466,7 +466,7 @@ export default function GradientPicker({ value, onChange }) {
                 setSelectedStopId(stop.id);
                 setDraggingId(stop.id);
               }}
-              className={`absolute top-2 w-9 h-9 rounded-full border-2 shadow-md -translate-x-1/2 cursor-grab active:cursor-grabbing transition ${
+              className={`absolute top-2 w-9 h-9 rounded border-2 shadow-md -translate-x-1/2 cursor-grab active:cursor-grabbing transition ${
                 selectedStopId === stop.id
                   ? "border-slate-900 scale-110"
                   : "border-white"
@@ -489,7 +489,7 @@ export default function GradientPicker({ value, onChange }) {
             .map((stop) => (
               <div
                 key={stop.id}
-                className={`flex items-center gap-2 p-2 rounded-lg border ${
+                className={`flex items-center gap-2 p-2 rounded border ${
                   selectedStopId === stop.id
                     ? "border-slate-300 bg-[#fcfafb]"
                     : "border-gray-100 bg-[#fcfafb]"
@@ -503,7 +503,7 @@ export default function GradientPicker({ value, onChange }) {
                       color: e.target.value,
                     })
                   }
-                  className="w-9 h-9 p-1 bg-white rounded-md border border-gray-200 cursor-pointer"
+                  className="w-9 h-9 p-1 bg-white rounded border border-gray-200 cursor-pointer"
                 />
 
                 <input
@@ -514,7 +514,7 @@ export default function GradientPicker({ value, onChange }) {
                       color: e.target.value,
                     })
                   }
-                  className="flex-1 min-w-0 px-2 py-2 text-xs uppercase bg-white rounded-md border border-gray-200 outline-none focus:ring-2 focus:ring-gray-200"
+                  className="flex-1 min-w-0 px-2 py-2 text-xs uppercase bg-white rounded border border-gray-200 outline-none focus:ring-2 focus:ring-gray-200"
                 />
 
                 <input
@@ -535,7 +535,7 @@ export default function GradientPicker({ value, onChange }) {
                       ),
                     });
                   }}
-                  className="w-16 px-2 py-2 text-xs bg-white rounded-md border border-gray-200 outline-none focus:ring-2 focus:ring-gray-200"
+                  className="w-16 px-2 py-2 text-xs bg-white rounded border border-gray-200 outline-none focus:ring-2 focus:ring-gray-200"
                 />
 
                 <span className="text-xs text-slate-400">
@@ -548,7 +548,7 @@ export default function GradientPicker({ value, onChange }) {
                     removeStop(stop.id)
                   }
                   disabled={stops.length <= 2}
-                  className="w-7 h-7 text-red-500 hover:bg-red-50 rounded-md disabled:text-gray-300 disabled:hover:bg-transparent"
+                  className="w-7 h-7 text-red-500 hover:bg-red-50 rounded disabled:text-gray-300 disabled:hover:bg-transparent"
                 >
                   ×
                 </button>
@@ -566,7 +566,7 @@ export default function GradientPicker({ value, onChange }) {
           value={gradient}
           readOnly
           rows={3}
-          className="w-full px-3 py-2 text-xs font-mono bg-[#fcfafb] rounded-lg border border-gray-200 outline-none resize-none"
+          className="w-full px-3 py-2 text-xs font-mono bg-[#fcfafb] rounded border border-gray-200 outline-none resize-none"
         />
       </div>
 

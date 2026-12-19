@@ -276,7 +276,7 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
       >
         <button
           onClick={handleToggle}
-          className="absolute -right-5 top-1/2 -translate-y-1/2 bg-[#870d4c] text-white flex items-center justify-center w-5 h-20 hover:bg-[#9d1159] rounded-r-xl shadow-lg transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 z-10"
+          className="absolute -right-5 top-1/2 -translate-y-1/2 bg-[#870d4c] text-white flex items-center justify-center w-5 h-20 hover:bg-[#9d1159] rounded shadow-lg transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 z-10"
           aria-label="Toggle Sidebar"
           type="button"
         >
@@ -288,7 +288,7 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
         </button>
 
         <Link to="/admin/settings" className="p-6 h-[76px] font-bold text-lg text-white border-b border-[#870d4c]/30 flex items-center overflow-hidden shrink-0">
-          <div className="w-12 h-12 shrink-0 rounded-xl overflow-hidden flex items-center justify-center border border-[#870d4c]/50 bg-white/5 shadow-inner">
+          <div className="w-12 h-12 shrink-0 rounded overflow-hidden flex items-center justify-center border border-[#870d4c]/50 bg-white/5 shadow-inner">
             {logoUrl && !imgError ? (
               <img
                 src={logoUrl}
@@ -299,7 +299,7 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
                 onError={() => setImgError(true)}
               />
             ) : (
-              <div className="w-8 h-8 md:w-14 md:h-14 bg-red-100 text-red-800 rounded-md flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 md:w-14 md:h-14 bg-red-100 text-red-800 rounded flex items-center justify-center shrink-0">
                 <Store size={18} />
               </div>
             )}
@@ -350,7 +350,7 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
           </div>
         </Link>
 
-        <nav className="flex-1 p-4 space-y-6 overflow-y-auto overflow-x-hidden scroll-smooth overscroll-contain [scrollbar-width:thin] [scrollbar-color:rgba(135,13,76,0.5)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#870d4c]/50 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#870d4c]">
+        <nav className="flex-1 p-4 space-y-6 overflow-y-auto overflow-x-hidden scroll-smooth overscroll-contain [scrollbar-width:thin] [scrollbar-color:rgba(135,13,76,0.5)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#870d4c]/50 [&::-webkit-scrollbar-thumb]:rounded hover:[&::-webkit-scrollbar-thumb]:bg-[#870d4c]">
           {menuSections.map((section) => (
             <div key={section.title} className="space-y-1">
               <div
@@ -374,7 +374,7 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
                   <Link
                     key={item.path}
                     to={item.path}
-                    className={`flex items-center ${isFull ? "px-4" : "justify-center"} py-3 rounded-xl text-sm transition-all duration-150 relative group overflow-hidden ${isActive
+                    className={`flex items-center ${isFull ? "px-4" : "justify-center"} py-3 rounded text-sm transition-all duration-150 relative group overflow-hidden ${isActive
                         ? "bg-[#870d4c] text-white font-semibold shadow-md"
                         : "hover:bg-[#870d4c]/40 hover:text-white text-white/70"
                       }`}
@@ -398,7 +398,7 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
                     </div>
 
                     {!isFull && !isHidden && (
-                      <div className="absolute left-[calc(100%+8px)] px-2.5 py-1.5 bg-[#870d4c] text-white font-medium text-xs rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-150 ease-out z-50 whitespace-nowrap shadow-xl">
+                      <div className="absolute left-[calc(100%+8px)] px-2.5 py-1.5 bg-[#870d4c] text-white font-medium text-xs rounded opacity-0 pointer-events-none group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-150 ease-out z-50 whitespace-nowrap shadow-xl">
                         {item.label}
                       </div>
                     )}
@@ -412,7 +412,7 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
         <div className="p-4 border-t border-[#870d4c]/30 shrink-0">
           <button
             onClick={handleLogout}
-            className={`w-full flex items-center ${isFull ? "px-4" : "justify-center"} py-3 rounded-xl text-sm transition-all duration-150 relative group overflow-hidden hover:bg-red-500/20 hover:text-red-400 text-white/70`}
+            className={`w-full flex items-center ${isFull ? "px-4" : "justify-center"} py-3 rounded text-sm transition-all duration-150 relative group overflow-hidden hover:bg-red-500/20 hover:text-red-400 text-white/70`}
             title={t("common.logout")}
             type="button"
             style={{ paddingLeft: isFull ? '' : '0', paddingRight: isFull ? '' : '0' }}
@@ -433,7 +433,7 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
             </div>
 
             {!isFull && !isHidden && (
-              <div className="absolute left-[calc(100%+8px)] px-2.5 py-1.5 bg-red-600 text-white font-medium text-xs rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-150 ease-out z-50 whitespace-nowrap shadow-xl">
+              <div className="absolute left-[calc(100%+8px)] px-2.5 py-1.5 bg-red-600 text-white font-medium text-xs rounded opacity-0 pointer-events-none group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-150 ease-out z-50 whitespace-nowrap shadow-xl">
                 <div>{t("common.logout")}</div>
               </div>
             )}

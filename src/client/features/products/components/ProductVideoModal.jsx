@@ -210,8 +210,8 @@ export default function ProductVideoModal({ video, onClose }) {
         }
         className={`flex flex-col bg-slate-900 border border-white/15 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] select-none ${
           isFullscreen
-            ? "rounded-none m-0 border-0"
-            : "rounded-2xl sm:rounded-3xl overflow-hidden ring-1 ring-white/10"
+            ? "rounded m-0 border-0"
+            : "rounded sm:rounded overflow-hidden ring-1 ring-white/10"
         }`}
         onClick={(event) => event.stopPropagation()}
       >
@@ -234,7 +234,7 @@ export default function ProductVideoModal({ video, onClose }) {
             )}
             {video.platform && (
               <span
-                className="flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-lg shadow-xs"
+                className="flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded shadow-xs"
                 style={{
                   color: video.platform.color,
                   backgroundColor: `${video.platform.color}20`,
@@ -257,7 +257,7 @@ export default function ProductVideoModal({ video, onClose }) {
               href={video.originalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-white/20 active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded bg-white/10 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-white/20 active:scale-95"
               title={t("products.openMediaLink")}
             >
               <ExternalLink size={12} />
@@ -269,7 +269,7 @@ export default function ProductVideoModal({ video, onClose }) {
               type="button"
               onClick={() => setIsFullscreen((prev) => !prev)}
               aria-label={isFullscreen ? "Restore window" : "Maximize fullscreen"}
-              className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-white/10 text-slate-300 transition-colors hover:bg-white/20 hover:text-white active:scale-95"
+              className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded bg-white/10 text-slate-300 transition-colors hover:bg-white/20 hover:text-white active:scale-95"
               title={isFullscreen ? "Restore window" : "Maximize fullscreen"}
             >
               {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
@@ -280,7 +280,7 @@ export default function ProductVideoModal({ video, onClose }) {
               type="button"
               onClick={() => onClose()}
               aria-label="Close video"
-              className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-red-500/20 text-red-300 transition-colors hover:bg-red-500 hover:text-white active:scale-95"
+              className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded bg-red-500/20 text-red-300 transition-colors hover:bg-red-500 hover:text-white active:scale-95"
               title="Close (Esc)"
             >
               <X size={15} />

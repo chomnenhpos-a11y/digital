@@ -156,7 +156,7 @@ function AdminStickerCard({ order, courier, design }) {
         textRendering: "optimizeLegibility",
         lineHeight: 1.25,
       }}
-      className="bg-white border rounded-none text-slate-900 select-none mx-auto flex flex-col justify-between overflow-hidden shadow-xs"
+      className="bg-white border rounded text-slate-900 select-none mx-auto flex flex-col justify-between overflow-hidden shadow-xs"
     >
       {/* Header */}
       <div
@@ -166,7 +166,7 @@ function AdminStickerCard({ order, courier, design }) {
         <div className="flex items-center gap-2 min-w-0 flex-1">
           {design.showLogo && (
             <div
-              className="rounded-lg overflow-hidden flex items-center justify-center w-10 h-10 shrink-0 border border-slate-200"
+              className="rounded overflow-hidden flex items-center justify-center w-10 h-10 shrink-0 border border-slate-200"
               style={{ backgroundColor: design.accent, color: accentText }}
             >
               {logoUrl && !imgError ? (
@@ -195,12 +195,12 @@ function AdminStickerCard({ order, courier, design }) {
 
         {/* Shop phone + social icons */}
         {design.showSocial && socialMedia.length > 0 && (
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 bg-[#fcfafb] px-2.5 py-1 rounded-lg border border-slate-300 shrink-0">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 bg-[#fcfafb] px-2.5 py-1 rounded border border-slate-300 shrink-0">
             {socialMedia.map((social, index) => (
               <div key={`${social.icon}-${index}`} className="flex items-center gap-1.5">
                 {index > 0 && <span className="text-slate-400 mr-1">|</span>}
                 <div
-                  className="w-5 h-5 shrink-0 rounded-full flex items-center justify-center"
+                  className="w-5 h-5 shrink-0 rounded flex items-center justify-center"
                   style={{ backgroundColor: design.accent, color: accentText }}
                 >
                   {socialIconMap[String(social.icon || "").toLowerCase()] ? (
@@ -227,7 +227,7 @@ function AdminStickerCard({ order, courier, design }) {
         <div className="col-span-7 flex flex-col gap-1.5 justify-between min-w-0">
           <div className="grid grid-cols-2 gap-1.5 shrink-0">
             {/* Sender */}
-            <div className="border border-slate-800 rounded-lg p-2 bg-[#fcfafb]/60 flex flex-col justify-center min-w-0">
+            <div className="border border-slate-800 rounded p-2 bg-[#fcfafb]/60 flex flex-col justify-center min-w-0">
               <div className="flex items-center gap-1 text-[10px] font-bold text-slate-600 mb-0.5 shrink-0 whitespace-nowrap">
                 <User size={11} className="shrink-0" />
                 <span className="whitespace-nowrap">{t("order.sender") || "អ្នកផ្ញើ:"}</span>
@@ -241,7 +241,7 @@ function AdminStickerCard({ order, courier, design }) {
             </div>
 
             {/* Receiver */}
-            <div className="border border-slate-800 rounded-lg p-2 bg-[#fcfafb]/60 flex flex-col justify-center min-w-0">
+            <div className="border border-slate-800 rounded p-2 bg-[#fcfafb]/60 flex flex-col justify-center min-w-0">
               <div className="flex items-center gap-1 text-[10px] font-bold text-slate-600 mb-0.5 shrink-0 whitespace-nowrap">
                 <Phone size={11} className="shrink-0" />
                 <span className="whitespace-nowrap">{t("order.receiver") || "អ្នកទទួល:"}</span>
@@ -258,7 +258,7 @@ function AdminStickerCard({ order, courier, design }) {
           </div>
 
           {/* Delivery Address */}
-          <div className="border border-slate-800 rounded-lg p-2 flex-1 flex flex-col justify-start bg-white min-w-0">
+          <div className="border border-slate-800 rounded p-2 flex-1 flex flex-col justify-start bg-white min-w-0">
             <div className="flex items-center justify-between mb-1 gap-1 shrink-0">
               <div className="flex items-center gap-1 text-[10px] font-bold text-slate-600 shrink-0 whitespace-nowrap">
                 <MapPin size={12} className="text-slate-900 shrink-0" />
@@ -288,7 +288,7 @@ function AdminStickerCard({ order, courier, design }) {
         <div className="col-span-5 flex flex-col gap-1.5 justify-between min-w-0">
           {/* KHQR PAYMENT */}
           {design.showQr && (
-            <div className="border border-slate-800 rounded-lg overflow-hidden flex flex-col items-center bg-white shrink-0">
+            <div className="border border-slate-800 rounded overflow-hidden flex flex-col items-center bg-white shrink-0">
               <div
                 className="w-full text-center py-0.5 text-[9px] font-black tracking-widest uppercase"
                 style={{ backgroundColor: design.accent, color: accentText }}
@@ -313,7 +313,7 @@ function AdminStickerCard({ order, courier, design }) {
           )}
 
           {/* Price */}
-          <div className="border border-slate-800 rounded-lg p-2 bg-[#fcfafb]/60 flex flex-col justify-center gap-1 text-xs">
+          <div className="border border-slate-800 rounded p-2 bg-[#fcfafb]/60 flex flex-col justify-center gap-1 text-xs">
             <div className="flex justify-between items-center bg-[#fcfafb] px-1.5 py-0.5 rounded border border-slate-100 text-[11px] gap-1">
               <span className="flex items-center gap-1 font-bold shrink-0 whitespace-nowrap">
                 <Tag size={11} className="shrink-0" />
@@ -384,13 +384,13 @@ function AdminStickerCard({ order, courier, design }) {
                 }
               >
                 <div
-                  className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
+                  className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 ${
                     isSelected ? "border-white bg-white" : "border-slate-400 bg-white"
                   }`}
                 >
                   {isSelected && (
                     <div
-                      className="w-1.5 h-1.5 rounded-full"
+                      className="w-1.5 h-1.5 rounded"
                       style={{ backgroundColor: design.accent }}
                     />
                   )}
@@ -706,31 +706,31 @@ export default function AdminStickerPage() {
     return (
       <div className="min-h-screen bg-[#fcfafb] flex flex-col items-center py-8 px-4 font-sans text-slate-800">
         <div className="w-full max-w-2xl flex items-center justify-between mb-5">
-          <div className="h-7 w-24 bg-slate-200 rounded-lg animate-pulse" />
-          <div className="h-6 w-32 bg-[#870d4c]/10 rounded-lg animate-pulse" />
+          <div className="h-7 w-24 bg-slate-200 rounded animate-pulse" />
+          <div className="h-6 w-32 bg-[#870d4c]/10 rounded animate-pulse" />
         </div>
-        <div className="bg-white border-2 border-slate-200 rounded-none p-4 w-full max-w-2xl mb-6 animate-pulse">
+        <div className="bg-white border-2 border-slate-200 rounded p-4 w-full max-w-2xl mb-6 animate-pulse">
           <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b-2 border-slate-100">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 bg-slate-200 rounded-md" />
+              <div className="w-10 h-10 bg-slate-200 rounded" />
               <div className="space-y-1.5">
                 <div className="h-2.5 w-16 bg-slate-100 rounded" />
                 <div className="h-4 w-32 bg-slate-200 rounded" />
               </div>
             </div>
-            <div className="h-8 w-36 bg-slate-100 rounded-md" />
+            <div className="h-8 w-36 bg-slate-100 rounded" />
           </div>
           <div className="grid grid-cols-12 gap-2.5 my-2.5">
             <div className="col-span-7 flex flex-col gap-2">
               <div className="grid grid-cols-2 gap-2">
-                <div className="h-20 bg-slate-100 rounded-lg" />
-                <div className="h-20 bg-slate-100 rounded-lg" />
+                <div className="h-20 bg-slate-100 rounded" />
+                <div className="h-20 bg-slate-100 rounded" />
               </div>
-              <div className="h-24 bg-slate-50 rounded-lg" />
+              <div className="h-24 bg-slate-50 rounded" />
             </div>
             <div className="col-span-5 flex flex-col gap-2">
-              <div className="h-28 bg-slate-100 rounded-lg" />
-              <div className="h-28 bg-slate-50 rounded-lg" />
+              <div className="h-28 bg-slate-100 rounded" />
+              <div className="h-28 bg-slate-50 rounded" />
             </div>
           </div>
           <div className="flex items-center justify-between pt-2.5 border-t-2 border-slate-100">
@@ -743,9 +743,9 @@ export default function AdminStickerPage() {
           </div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2 w-full max-w-2xl">
-          <div className="h-8 bg-[#870d4c]/20 rounded-lg animate-pulse" />
-          <div className="h-8 bg-slate-200 rounded-lg animate-pulse" />
-          <div className="col-span-2 md:col-span-1 h-8 bg-sky-100 rounded-lg animate-pulse" />
+          <div className="h-8 bg-[#870d4c]/20 rounded animate-pulse" />
+          <div className="h-8 bg-slate-200 rounded animate-pulse" />
+          <div className="col-span-2 md:col-span-1 h-8 bg-sky-100 rounded animate-pulse" />
         </div>
       </div>
     );
@@ -764,7 +764,7 @@ export default function AdminStickerPage() {
       "Failed to load sticker data from server.";
     return (
       <div className="min-h-screen bg-[#fcfafb] flex flex-col items-center justify-center p-6 text-center font-sans">
-        <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 border border-rose-200">
+        <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded flex items-center justify-center mx-auto mb-3 border border-rose-200">
           <AlertTriangle size={28} />
         </div>
         <h2 className="text-lg font-bold text-slate-800 mb-1">
@@ -778,14 +778,14 @@ export default function AdminStickerPage() {
               refetchOrders();
               refetchProducts();
             }}
-            className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
+            className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <RotateCw size={15} />
             <span>{t("common.retry") || "Retry"}</span>
           </button>
           <Link
             to="/admin/orders"
-            className="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+            className="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-4 py-2 rounded text-sm font-medium hover:bg-slate-50 transition-colors"
           >
             <ArrowLeft size={15} />
             <span>{t("order.goBack") || "Back to Orders"}</span>
@@ -805,7 +805,7 @@ export default function AdminStickerPage() {
         </p>
         <button
           onClick={() => navigate("/admin/orders")}
-          className="flex items-center gap-2 px-4 py-2 bg-white text-slate-700 hover:bg-slate-50 rounded-lg transition-colors font-medium text-sm shadow-sm border border-slate-200 cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2 bg-white text-slate-700 hover:bg-slate-50 rounded transition-colors font-medium text-sm shadow-sm border border-slate-200 cursor-pointer"
         >
           <ArrowLeft size={16} />
           <span>{t("order.goBack") || "Go Back"}</span>
@@ -975,7 +975,7 @@ export default function AdminStickerPage() {
           onClick={handlePrint}
           disabled={!isPrintReady}
           title={isPrintReady ? (t("order.printSticker") || "Print") : statusMessage}
-          className={`w-[104px] px-3 py-2 flex items-center justify-center rounded-lg shadow-sm transition-all cursor-pointer group ${
+          className={`w-[104px] px-3 py-2 flex items-center justify-center rounded shadow-sm transition-all cursor-pointer group ${
             isPrintReady
               ? "bg-[#0f1525] text-white hover:bg-slate-800 active:scale-95"
               : "bg-slate-300 text-slate-500 cursor-not-allowed opacity-70"
@@ -996,7 +996,7 @@ export default function AdminStickerPage() {
           onClick={handleSaveImage}
           disabled={loading === "img" || !isPrintReady}
           title={t("order.downloadImage") || "Download"}
-          className="w-[104px] px-3 py-2 flex items-center justify-center bg-white text-slate-500 border border-slate-200 rounded-lg hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
+          className="w-[104px] px-3 py-2 flex items-center justify-center bg-white text-slate-500 border border-slate-200 rounded hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
         >
           {loading === "img" ? (
             <Loader2 size={18} className="animate-spin" />
@@ -1013,7 +1013,7 @@ export default function AdminStickerPage() {
           onClick={handleShare}
           disabled={loading === "share" || !isPrintReady}
           title={t("order.share") || "Share"}
-          className="w-[104px] px-3 py-2 flex items-center justify-center bg-[#831843] text-white rounded-lg hover:bg-[#6c1236] active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
+          className="w-[104px] px-3 py-2 flex items-center justify-center bg-[#831843] text-white rounded hover:bg-[#6c1236] active:scale-95 transition-all cursor-pointer group shadow-sm disabled:opacity-60"
         >
           {loading === "share" ? (
             <Loader2 size={18} className="animate-spin" />
@@ -1030,7 +1030,7 @@ export default function AdminStickerPage() {
       {/* Original Customize Sticker Section (Only on Order Stickers, hidden in print) */}
       {!isProductMode && (
         <section
-          className="no-print w-full max-w-2xl mt-5 bg-white border border-slate-200 rounded-xl p-4 shadow-sm"
+          className="no-print w-full max-w-2xl mt-5 bg-white border border-slate-200 rounded p-4 shadow-sm"
           aria-label={labels.title}
         >
           <div className="flex items-center justify-between gap-2 mb-3">
@@ -1059,7 +1059,7 @@ export default function AdminStickerPage() {
                 onClick={() => updateDesign({ accent: color })}
                 aria-label={name}
                 aria-pressed={design.accent === color}
-                className={`h-7 w-7 rounded-full border-2 border-white shadow-sm cursor-pointer ${
+                className={`h-7 w-7 rounded border-2 border-white shadow-sm cursor-pointer ${
                   design.accent === color
                     ? "ring-2 ring-offset-1 ring-slate-500"
                     : "ring-1 ring-slate-200"
@@ -1113,7 +1113,7 @@ export default function AdminStickerPage() {
                 updateDesign({ footerText: event.target.value })
               }
               placeholder={t("order.thankYouSticker") || "Thank you for your order!"}
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#870d4c] focus:ring-1 focus:ring-[#870d4c]"
+              className="mt-1 block w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#870d4c] focus:ring-1 focus:ring-[#870d4c]"
             />
           </label>
           <p className="mt-2 text-xs text-slate-500">{labels.note}</p>

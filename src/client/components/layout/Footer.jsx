@@ -69,13 +69,13 @@ export default function Footer() {
               rel="noopener noreferrer"
               aria-label="Chomnenh Digital"
               title="Chomnenh Digital"
-              className="group inline-flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 pr-3 shadow-sm transition-all duration-200 hover:border-blue-200 hover:shadow-md hover:-translate-y-0.5"
+              className="group inline-flex items-center gap-2.5 rounded border border-slate-200 bg-white p-2.5 pr-3 shadow-sm transition-all duration-200 hover:border-blue-200 hover:shadow-md hover:-translate-y-0.5"
             >
               <img
                 src="/images/chomnenh.png"
                 alt="Chomnenh Digital logo"
                 loading="lazy"
-                className="w-10 h-10 rounded-lg object-cover shadow-sm ring-1 ring-slate-200"
+                className="w-10 h-10 rounded object-cover shadow-sm ring-1 ring-slate-200"
               />
 
               <span className="leading-tight">
@@ -172,14 +172,14 @@ export default function Footer() {
             </h4>
             <ul className="text-sm space-y-2 text-black">
               <li className="flex items-start gap-2.5">
-                <MapPin size={18} className="text-red-500 shrink-0 mt-0.5" />
+                <MapPin size={18} className="text-red-500 dark:text-[#5092D5] shrink-0 mt-0.5" />
                 <span>{settingData?.address || t("footer.phnomPenh")}</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone size={18} className="text-red-500 shrink-0" />
+                <Phone size={18} className="text-red-500 dark:text-[#5092D5] shrink-0" />
                 <a
                   href="tel:+855886677456"
-                  className="hover:text-red-900 transition-colors"
+                  className="hover:text-red-900 dark:hover:text-[#5092D5] transition-colors"
                 >
                   {settingData?.phone || "+855 88 667 7456"}
                 </a>
@@ -201,10 +201,10 @@ export default function Footer() {
                     src={shopLogoUrl}
                     alt={shopName}
                     onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    className="w-8 h-8 object-cover rounded-lg border-[1px] border-red-800 shadow-sm"
+                    className="w-8 h-8 object-cover rounded border-[1px] border-red-800 shadow-sm"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-lg bg-red-100 text-red-800 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded bg-red-100 text-red-800 flex items-center justify-center">
                     <Store size={16} />
                   </div>
                 )} */}
@@ -232,7 +232,7 @@ export default function Footer() {
                       rel="noopener noreferrer"
                       aria-label={social.title}
                       title={social.title}
-                      className="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center text-white transition-all duration-200 hover:bg-red-700 hover:shadow-md hover:shadow-red-900/20 active:scale-95"
+                      className="w-8 h-8 rounded bg-red-600 dark:bg-[#5092D5] flex items-center justify-center text-white transition-all duration-200 hover:bg-red-700 dark:hover:bg-[#3d7fc2] hover:shadow-md hover:shadow-red-900/20 active:scale-95"
                     >
                       {socialIconMap[social.icon] ?? (
                         <Globe size={16} className="text-white" />

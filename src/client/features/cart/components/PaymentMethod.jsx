@@ -9,9 +9,9 @@ export default function PaymentMethod() {
         {t('cart.paymentMethod', 'វិធីសាស្ត្រទូទាត់')}
       </h3>
       
-      <div className="border border-slate-200 rounded-xl p-2 flex items-center gap-4 bg-white hover:border-red-900 cursor-pointer transition-colors shadow-sm hover:shadow-md">
+      <div className="border border-slate-200 rounded p-2 flex items-center gap-4 bg-white hover:border-red-900 cursor-pointer transition-colors shadow-sm hover:shadow-md">
 
-        <div className="shrink-0 w-[52px] h-[52px] rounded-md overflow-hidden flex flex-col font-sans shadow-sm">
+        <div className="shrink-0 w-[52px] h-[52px] rounded overflow-hidden flex flex-col font-sans shadow-sm">
          <img src="/images/payment-abakhqr.webp" alt="ABA Logo" />
         </div>
         
