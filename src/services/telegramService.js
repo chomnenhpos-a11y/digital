@@ -169,7 +169,7 @@ const buildOrderMessage = (order, courier) => {
       : []
   const itemsText = items.length
     ? items
-      .map((item, index) => {
+      .map((item) => {
         const productName =
           item?.product?.name ||
           item?.productName ||
@@ -216,13 +216,6 @@ const buildOrderMessage = (order, courier) => {
     order?.address ||
     order?.customerAddress ||
     order?.customer_address ||
-    'N/A'
-
-  const payment =
-    order?.paymentMethod ||
-    order?.payment_method ||
-    order?.paymentStatus ||
-    order?.payment ||
     'N/A'
 
   const status =

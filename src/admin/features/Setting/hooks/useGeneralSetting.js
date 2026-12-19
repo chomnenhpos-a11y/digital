@@ -54,7 +54,7 @@ const parseSocialMedia = (data) => {
     try {
       const parsed = JSON.parse(data);
       return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   }

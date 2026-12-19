@@ -17,7 +17,7 @@ function isMobileDeviceScreen() {
   return Math.min(window.screen.width, window.screen.height) < 768;
 }
 
-export default function AdminHeader({ requestedViewMode, hideOnMobile = false }) {
+export default function AdminHeader({ hideOnMobile = false }) {
   const { t } = useTranslation();
   const { isDark } = useTheme();
   const [showViewportSwitch, setShowViewportSwitch] = useState(isMobileDeviceScreen);

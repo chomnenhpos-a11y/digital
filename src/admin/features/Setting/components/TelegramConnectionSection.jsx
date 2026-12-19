@@ -102,17 +102,42 @@ const TelegramConnectionSection = ({ settingData }) => {
       }
     } catch (err) {
       const rawMessage = err?.message || "";
-      const isLocalHandlerError = /local telegram api handler failed/i.test(rawMessage);
-      const errorMsg = isLocalHandlerError
-        ? t(
-            "settings.telegramVerifyFailed",
-            "Unable to verify Telegram group. Please check your connection or group username and try again."
-          )
-        : rawMessage ||
-          t(
-            "settings.verificationFailed",
-            "Verification failed"
-          );
+      let errorMsg;
+
+      if (/telegram bot token is not configured/i.test(rawMessage)) {
+        errorMsg = t(
+          "settings.telegramTokenNotConfigured",
+          "Telegram bot token is not configured on the server."
+        );
+      } else if (/valid telegram group/i.test(rawMessage)) {
+        errorMsg = t(
+          "settings.telegramInvalidGroup",
+          "A valid Telegram group username, link, or chat ID is required."
+        );
+      } else if (/too many requests/i.test(rawMessage)) {
+        errorMsg = t(
+          "settings.telegramRateLimit",
+          "Too many requests. Please try again shortly."
+        );
+      } else if (/chat not found/i.test(rawMessage)) {
+        errorMsg = t(
+          "settings.telegramChatNotFound",
+          "Telegram group not found. Please check the group username and make sure the bot is added as an Admin."
+        );
+      } else if (
+        /local telegram api handler failed|telegram verification request failed|failed to verify telegram group/i.test(
+          rawMessage
+        )
+      ) {
+        errorMsg = t(
+          "settings.telegramVerifyFailed",
+          "Unable to verify Telegram group. Please check your connection or group username and try again."
+        );
+      } else {
+        errorMsg =
+          rawMessage ||
+          t("settings.verificationFailed", "Verification failed");
+      }
 
       setVerifyStatus({
         loading: false,
@@ -124,6 +149,7 @@ const TelegramConnectionSection = ({ settingData }) => {
         icon: "error",
         title: t("common.error", "Error"),
         text: errorMsg,
+        confirmButtonText: t("common.ok", "OK"),
       });
     }
   };

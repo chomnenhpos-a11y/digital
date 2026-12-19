@@ -4,7 +4,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import GeneralSettings from '../components/GeneralSettings';
 import ProfileSettings from '../components/ProfileSettings';
 // import PermissionSettings from '../components/PermissionSettings';
-import { Store, User, ShieldCheck, Settings2 } from 'lucide-react';
+import { Store, User } from 'lucide-react';
 
 export default function AdminSettings() {
   const { t } = useTranslation();

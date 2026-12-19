@@ -170,7 +170,7 @@ export default function AdminSaleForm() {
   };
 
   return (
-    <div className="flex flex-col lg:h-[calc(100vh-8rem)] gap-4 h-auto">
+    <div className="keep-scrollbar flex flex-col lg:h-[calc(100vh-8rem)] gap-4 h-auto">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between flex-shrink-0 gap-4">
         <PageHeader
           title={t("sales.title")}

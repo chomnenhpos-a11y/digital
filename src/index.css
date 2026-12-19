@@ -119,42 +119,70 @@
     display: none;
   }
 
-  /* Sleek thin scrollbars matching sidebar */
+  /* Hide all visible scrollbars while preserving scrolling */
+  * {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
   *::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
 
-  *::-webkit-scrollbar-track {
-    background: transparent;
+  /* Keep sleek thin scrollbars on Sidebar and Sale Form page */
+  aside nav,
+  .keep-scrollbar,
+  .keep-scrollbar * {
+    scrollbar-width: thin !important;
+    -ms-overflow-style: auto !important;
+    scrollbar-color: rgba(135, 13, 76, 0.45) transparent !important;
   }
 
-  *::-webkit-scrollbar-thumb {
-    background-color: rgba(135, 13, 76, 0.45);
-    border-radius: 9999px;
+  aside nav::-webkit-scrollbar,
+  .keep-scrollbar::-webkit-scrollbar,
+  .keep-scrollbar *::-webkit-scrollbar {
+    display: block !important;
+    width: 6px !important;
+    height: 6px !important;
   }
 
-  *::-webkit-scrollbar-thumb:hover {
-    background-color: #870d4c;
+  aside nav::-webkit-scrollbar-track,
+  .keep-scrollbar::-webkit-scrollbar-track,
+  .keep-scrollbar *::-webkit-scrollbar-track {
+    background: transparent !important;
   }
 
-  html.dark *::-webkit-scrollbar-thumb {
-    background-color: rgba(80, 146, 213, 0.55);
+  aside nav::-webkit-scrollbar-thumb,
+  .keep-scrollbar::-webkit-scrollbar-thumb,
+  .keep-scrollbar *::-webkit-scrollbar-thumb {
+    background-color: rgba(135, 13, 76, 0.45) !important;
+    border-radius: 9999px !important;
   }
 
-  html.dark *::-webkit-scrollbar-thumb:hover {
-    background-color: #5092D5;
+  aside nav::-webkit-scrollbar-thumb:hover,
+  .keep-scrollbar::-webkit-scrollbar-thumb:hover,
+  .keep-scrollbar *::-webkit-scrollbar-thumb:hover {
+    background-color: #870d4c !important;
   }
 
-  @supports not selector(::-webkit-scrollbar) {
-    * {
-      scrollbar-width: thin;
-      scrollbar-color: rgba(135, 13, 76, 0.45) transparent;
-    }
+  html.dark aside nav,
+  html.dark .keep-scrollbar,
+  html.dark .keep-scrollbar * {
+    scrollbar-color: rgba(80, 146, 213, 0.55) transparent !important;
+  }
 
-    html.dark * {
-      scrollbar-color: rgba(80, 146, 213, 0.55) transparent;
-    }
+  html.dark aside nav::-webkit-scrollbar-thumb,
+  html.dark .keep-scrollbar::-webkit-scrollbar-thumb,
+  html.dark .keep-scrollbar *::-webkit-scrollbar-thumb {
+    background-color: rgba(80, 146, 213, 0.55) !important;
+  }
+
+  html.dark aside nav::-webkit-scrollbar-thumb:hover,
+  html.dark .keep-scrollbar::-webkit-scrollbar-thumb:hover,
+  html.dark .keep-scrollbar *::-webkit-scrollbar-thumb:hover {
+    background-color: #5092D5 !important;
   }
 }
 
@@ -393,18 +421,6 @@ html.dark .price-range-slider::-moz-range-thumb {
     border-color: rgba(80, 146, 213, 0.22) !important;
   }
 
-  html.dark aside nav {
-    scrollbar-color: rgba(80, 146, 213, 0.55) transparent !important;
-  }
-
-  html.dark aside nav::-webkit-scrollbar-thumb {
-    background-color: rgba(80, 146, 213, 0.55) !important;
-  }
-
-  html.dark aside nav::-webkit-scrollbar-thumb:hover {
-    background-color: #5092D5 !important;
-  }
-
   /* Solid primary buttons, active nav items, toggle switches (Admin + Client collaboration) */
   html.dark .bg-\[\#9d1159\]:not(#print-page-root *):not(#barcode-print-page-root *),
   html.dark .bg-\[\#870d4c\]:not(#print-page-root *):not(#barcode-print-page-root *),
@@ -421,11 +437,11 @@ html.dark .price-range-slider::-moz-range-thumb {
     background-color: #2A4E78 !important;
   }
 
-  /* Bright, crisp green/emerald prices in Dark Mode (skip solid green/emerald badges which use white text) */
-  html.dark .text-emerald-600:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.bg-green-50):not(.bg-green-100):not(.bg-emerald-50):not(.bg-emerald-100),
-  html.dark .text-green-600:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.bg-green-50):not(.bg-green-100):not(.bg-emerald-50):not(.bg-emerald-100),
-  html.dark .text-emerald-700:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.bg-green-50):not(.bg-green-100):not(.bg-emerald-50):not(.bg-emerald-100),
-  html.dark .text-green-700:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.bg-green-50):not(.bg-green-100):not(.bg-emerald-50):not(.bg-emerald-100) {
+  /* Bright, crisp green/emerald prices in Dark Mode (skip solid green/emerald badges & banners which use white text) */
+  html.dark .text-emerald-600:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.bg-green-50):not(.bg-green-100):not(.bg-emerald-50):not(.bg-emerald-100):not(.bg-green-50 *):not(.bg-green-100 *):not(.bg-emerald-50 *):not(.bg-emerald-100 *),
+  html.dark .text-green-600:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.bg-green-50):not(.bg-green-100):not(.bg-emerald-50):not(.bg-emerald-100):not(.bg-green-50 *):not(.bg-green-100 *):not(.bg-emerald-50 *):not(.bg-emerald-100 *),
+  html.dark .text-emerald-700:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.bg-green-50):not(.bg-green-100):not(.bg-emerald-50):not(.bg-emerald-100):not(.bg-green-50 *):not(.bg-green-100 *):not(.bg-emerald-50 *):not(.bg-emerald-100 *),
+  html.dark .text-green-700:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.bg-green-50):not(.bg-green-100):not(.bg-emerald-50):not(.bg-emerald-100):not(.bg-green-50 *):not(.bg-green-100 *):not(.bg-emerald-50 *):not(.bg-emerald-100 *) {
     color: #4ade80 !important;
   }
 
@@ -461,8 +477,8 @@ html.dark .price-range-slider::-moz-range-thumb {
   }
 
   /* Accent text & hover text (Admin magenta + Client red brand -> #6fb0f0 sky blue) */
-  html.dark .text-\[\#870d4c\]:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .text-\[\#9d1159\]:not(#print-page-root *):not(#barcode-print-page-root *),
+  html.dark .text-\[\#870d4c\]:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white),
+  html.dark .text-\[\#9d1159\]:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white),
   html.dark .text-\[\#5d0a35\]:not(#print-page-root *):not(#barcode-print-page-root *),
   html.dark .text-\[\#c92a7e\]:not(#print-page-root *):not(#barcode-print-page-root *),
   html.dark .text-red-900:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.dark\:\!text-\[\#0C1D31\]):not(.dark\:\!text-\[\#d30023\]),

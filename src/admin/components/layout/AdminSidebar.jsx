@@ -259,7 +259,7 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
       <aside
         className={`
           ${hideOnMobile ? "hidden md:flex" : "flex"} fixed md:relative z-50 h-full text-white flex-col
-          border-r border-[#870d4c]/30
+          border-r border-[#870d4c]/30 dark:border-[#5092D5]/30
           transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
           select-none shadow-2xl md:shadow-none
           will-change-[width,transform]
@@ -287,8 +287,8 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
           )}
         </button>
 
-        <Link to="/admin/settings" className="p-6 h-[76px] font-bold text-lg text-white border-b border-[#870d4c]/30 flex items-center overflow-hidden shrink-0">
-          <div className="w-12 h-12 shrink-0 rounded overflow-hidden flex items-center justify-center border border-[#870d4c]/50 bg-white/5 shadow-inner">
+        <Link to="/admin/settings" className="p-6 h-[76px] font-bold text-lg text-white border-b border-[#870d4c]/30 dark:border-[#5092D5]/30 flex items-center overflow-hidden shrink-0">
+          <div className="w-12 h-12 shrink-0 rounded overflow-hidden flex items-center justify-center border border-[#870d4c]/50 dark:border-[#5092D5]/40 bg-white/5 shadow-inner">
             {logoUrl && !imgError ? (
               <img
                 src={logoUrl}
@@ -409,7 +409,7 @@ export default function AdminSidebar({ sidebarState, setSidebarState, requestedV
           ))}
         </nav>
 
-        <div className="p-4 border-t border-[#870d4c]/30 shrink-0">
+        <div className="p-4 border-t border-[#870d4c]/30 dark:border-[#5092D5]/30 shrink-0">
           <button
             onClick={handleLogout}
             className={`w-full flex items-center ${isFull ? "px-4" : "justify-center"} py-3 rounded text-sm transition-all duration-150 relative group overflow-hidden hover:bg-red-500/20 hover:text-red-400 text-white/70`}

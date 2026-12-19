@@ -2,7 +2,7 @@ import React from 'react'
 import { FaBoxOpen } from "react-icons/fa";
 import { useTranslation } from 'react-i18next';
 
-export default function DataTable({ columns, data, keyField = 'id', onRowClick, emptyMessage }) {
+export default function DataTable({ columns, data, keyField = 'id', emptyMessage }) {
   const { t } = useTranslation();
   // Helper to handle column alignment (defaults to left)
   const getAlignmentClass = (align) => {

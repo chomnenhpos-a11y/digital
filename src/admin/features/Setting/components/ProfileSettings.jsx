@@ -3,11 +3,9 @@ import { User, ShieldAlert, ShieldCheck, Mail } from "lucide-react";
 import Button from "../../../components/common/Button";
 import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
 import { useProfileSetting } from "../hooks/useProfileSetting";
-import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 
 export default function ProfileSettings() {
-  const { user } = useAuth();
   const { t } = useTranslation();
   const {
     isLoading,
