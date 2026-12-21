@@ -10,6 +10,7 @@ import {
   Package,
   AlertTriangle,
   RotateCw,
+  SlidersHorizontal,
 } from "lucide-react";
 import { createCardPng } from "../../../../utils/createCardPng";
 import { useOrderQuery, useOrdersQuery } from "../../../../queries/orders/useOrderQueries";
@@ -20,6 +21,8 @@ import { useAuth } from "../../../../hooks/useAuth";
 import { usePrintReadyAssets } from "../../../../hooks/usePrintReadyAssets";
 import { useDynamicShopBranding } from "../../../../hooks/useDynamicShopBranding";
 import { getThermalReceiptPrintStyles } from "../../../../utils/thermalPrint";
+import { getPaperDimensions, getPrinterSettings } from "../../../../utils/printerSettings";
+import PrinterSetupModal from "../../../components/common/PrinterSetupModal";
 
 export default function AdminReceiptPage() {
   const { t } = useTranslation();
@@ -93,6 +96,21 @@ export default function AdminReceiptPage() {
   const printRef = useRef(null);
   const hasAutoPrintedRef = useRef(false);
   const [loading, setLoading] = useState(null);
+  const [printerSettings, setPrinterSettings] = useState(getPrinterSettings);
+  const [isPrinterModalOpen, setIsPrinterModalOpen] = useState(false);
+
+  useEffect(() => {
+    const syncPrinterSettings = (event) => {
+      setPrinterSettings(event.detail || getPrinterSettings());
+    };
+    window.addEventListener("admin-printer-settings-change", syncPrinterSettings);
+    return () => {
+      window.removeEventListener("admin-printer-settings-change", syncPrinterSettings);
+    };
+  }, []);
+
+  const { paperWidth, printableWidth } = getPaperDimensions(printerSettings.paperWidth);
+  const printCopies = Math.max(1, Number(printerSettings.copies) || 1);
 
   // Asset readiness verification
   const isInitialLoading =
@@ -111,11 +129,26 @@ export default function AdminReceiptPage() {
       return undefined;
     }
     hasAutoPrintedRef.current = true;
+
+    const handleAfterPrint = () => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          { type: "receipt-print-done", receiptNo: paramId },
+          window.location.origin
+        );
+      }
+    };
+
+    window.addEventListener("afterprint", handleAfterPrint);
     const frameId = requestAnimationFrame(() => {
+      window.focus();
       window.print();
     });
-    return () => cancelAnimationFrame(frameId);
-  }, [shouldAutoPrint, isPrintReady]);
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("afterprint", handleAfterPrint);
+    };
+  }, [shouldAutoPrint, isPrintReady, paramId]);
 
   // Direct window.print handler
   const handlePrint = () => {
@@ -310,8 +343,8 @@ export default function AdminReceiptPage() {
       id="print-page-root"
       className="h-screen overflow-hidden bg-[#fcfafb] flex flex-col items-center py-6 px-4 font-sans text-slate-800"
     >
-      {/* Native 80mm thermal print CSS (72mm printable width, pure black text & sharp borders) */}
-      <style>{getThermalReceiptPrintStyles()}</style>
+      {/* Native thermal/sheet print CSS driven by saved Printer Setup */}
+      <style>{getThermalReceiptPrintStyles({ paperWidth, printableWidth })}</style>
 
       {/* Action Buttons at Top */}
       <div className="no-print print-controls flex items-center justify-center gap-3 max-w-lg w-full mb-4 shrink-0">
@@ -319,7 +352,7 @@ export default function AdminReceiptPage() {
           onClick={handlePrint}
           disabled={!isPrintReady}
           title={isPrintReady ? (t("order.printReceipt") || "Print") : statusMessage}
-          className={`w-[104px] px-3 py-2 flex items-center justify-center rounded shadow-sm transition-all cursor-pointer group ${
+          className={`w-[104px] px-3 py-2 flex items-center justify-center gap-1.5 rounded shadow-sm transition-all cursor-pointer group ${
             isPrintReady
               ? "bg-[#0f1525] text-white hover:bg-slate-800 active:scale-95"
               : "bg-slate-300 text-slate-500 cursor-not-allowed opacity-70"
@@ -328,12 +361,27 @@ export default function AdminReceiptPage() {
           {!isPrintReady ? (
             <Loader2 size={18} className="animate-spin" />
           ) : (
-            <Printer
-              size={18}
-              strokeWidth={1.5}
-              className="transition-transform group-hover:scale-110"
-            />
+            <>
+              <Printer
+                size={18}
+                strokeWidth={1.5}
+                className="transition-transform group-hover:scale-110"
+              />
+              {printCopies > 1 && (
+                <span className="text-[11px] font-bold">{printCopies}x</span>
+              )}
+            </>
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsPrinterModalOpen(true)}
+          title={t("printer.setupTitle", "Printer Setup")}
+          className="px-3 py-2 flex items-center justify-center gap-1.5 bg-white text-slate-600 border border-slate-200 rounded hover:bg-slate-50 active:scale-95 transition-all cursor-pointer shadow-sm text-xs font-semibold"
+        >
+          <SlidersHorizontal size={15} />
+          <span>{printerSettings.paperWidth}</span>
         </button>
 
         <button
@@ -384,6 +432,27 @@ export default function AdminReceiptPage() {
           />
         </div>
       </div>
+
+      {/* Additional invoice copies (only rendered during printing when copies > 1) */}
+      {printCopies > 1 &&
+        Array.from({ length: printCopies - 1 }).map((_, idx) => (
+          <div
+            key={`print-copy-${idx + 2}`}
+            className="hidden print:flex justify-center break-before-page"
+          >
+            <ReceiptCard
+              order={order}
+              settings={settings}
+              settingsLoading={settingsLoading}
+            />
+          </div>
+        ))}
+
+      <PrinterSetupModal
+        isOpen={isPrinterModalOpen}
+        onClose={() => setIsPrinterModalOpen(false)}
+        onSaved={setPrinterSettings}
+      />
     </div>
   );
 }

@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { FaHome } from "react-icons/fa";
-import { MoreVertical, QrCode, X } from 'lucide-react'
+import { Globe, Monitor, MoreVertical, Printer, QrCode, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next';
 import NotificationDropdown from '@/admin/features/Notification/components/NotificationDropdown';
+import PrinterSetupModal from '@/admin/components/common/PrinterSetupModal';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useTheme } from '@/context/ThemeContext';
@@ -17,11 +18,17 @@ function isMobileDeviceScreen() {
   return Math.min(window.screen.width, window.screen.height) < 768;
 }
 
-export default function AdminHeader({ hideOnMobile = false }) {
+export default function AdminHeader({
+  hideOnMobile = false,
+  isSaleFormPage = false,
+  saleMode = "online",
+  setSaleMode,
+}) {
   const { t } = useTranslation();
   const { isDark } = useTheme();
   const [showViewportSwitch, setShowViewportSwitch] = useState(isMobileDeviceScreen);
   const [isMobileOptionsOpen, setIsMobileOptionsOpen] = useState(false);
+  const [isPrinterModalOpen, setIsPrinterModalOpen] = useState(false);
   const mobileOptionsRef = useRef(null);
 
   useEffect(() => {
@@ -66,6 +73,42 @@ export default function AdminHeader({ hideOnMobile = false }) {
     />
   ) : null;
 
+  const saleModeSwitch =
+    isSaleFormPage && typeof setSaleMode === "function" ? (
+      <div
+        role="group"
+        aria-label={t("sales.saleMode", "Sale Mode")}
+        className="inline-flex h-9 items-center gap-0.5 rounded border border-slate-200 dark:border-[#3A6899] bg-slate-100 dark:bg-[#0C1D31] p-0.5 shrink-0"
+      >
+        <button
+          type="button"
+          onClick={() => setSaleMode("online")}
+          aria-pressed={saleMode === "online"}
+          className={`inline-flex h-full items-center gap-1.5 rounded px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+            saleMode === "online"
+              ? "bg-[#9d1159] dark:bg-[#5092D5] text-white shadow-xs"
+              : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+          }`}
+        >
+          <Globe size={14} aria-hidden="true" />
+          <span>{t("sales.onlineSale", "Online")}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSaleMode("pos")}
+          aria-pressed={saleMode === "pos"}
+          className={`inline-flex h-full items-center gap-1.5 rounded px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+            saleMode === "pos"
+              ? "bg-[#9d1159] dark:bg-[#5092D5] text-white shadow-xs"
+              : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+          }`}
+        >
+          <Monitor size={14} aria-hidden="true" />
+          <span>{t("sales.posSale", "POS")}</span>
+        </button>
+      </div>
+    ) : null;
+
   return (
     <header className={`h-16 bg-white border-b border-slate-200 items-center justify-between px-4 shadow-xl shrink-0 ${hideOnMobile ? "hidden lg:flex" : "flex"}`}>
 
@@ -91,6 +134,16 @@ export default function AdminHeader({ hideOnMobile = false }) {
         <div className="hidden md:flex items-center gap-2">
           {viewportSwitch}
           <LanguageSwitcher />
+          {saleModeSwitch}
+          <button
+            type="button"
+            onClick={() => setIsPrinterModalOpen(true)}
+            aria-label={t('printer.setupTitle', 'Printer Setup')}
+            title={t('printer.setupTitle', 'Printer Setup')}
+            className="inline-flex items-center justify-center w-9 h-9 rounded border border-slate-200 bg-white text-slate-600 hover:bg-[#870d4c]/10 hover:text-[#9d1159] hover:border-[#870d4c]/30 transition-colors cursor-pointer shrink-0"
+          >
+            <Printer size={18} aria-hidden="true" />
+          </button>
           <ThemeToggle />
         </div>
 
@@ -135,6 +188,34 @@ export default function AdminHeader({ hideOnMobile = false }) {
               <LanguageSwitcher className="scale-90 origin-right" />
             </div>
 
+            {/* Sale Mode (Online / POS) — shown on Sale Form page */}
+            {saleModeSwitch && (
+              <div className="flex items-center justify-between gap-3 px-1 py-1 border-t border-slate-100 dark:border-[#224368] pt-2.5">
+                <span className="text-sm font-medium text-slate-700 leading-khmer">
+                  {t('sales.saleMode', 'Sale Mode')}
+                </span>
+                {saleModeSwitch}
+              </div>
+            )}
+
+            {/* Printer Setup */}
+            <div className="flex items-center justify-between gap-3 px-1 py-1 border-t border-slate-100 dark:border-[#224368] pt-2.5">
+              <span className="text-sm font-medium text-slate-700 leading-khmer">
+                {t('printer.setupTitle', 'Printer Setup')}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileOptionsOpen(false);
+                  setIsPrinterModalOpen(true);
+                }}
+                aria-label={t('printer.setupTitle', 'Printer Setup')}
+                className="inline-flex items-center justify-center w-8 h-8 rounded border border-slate-200 bg-white text-slate-600 hover:bg-[#870d4c]/10 hover:text-[#9d1159] transition-colors cursor-pointer shrink-0"
+              >
+                <Printer size={16} aria-hidden="true" />
+              </button>
+            </div>
+
             {/* Dark / Light Mode */}
             <div className="flex items-center justify-between gap-3 px-1 py-1 border-t border-slate-100 dark:border-[#224368] pt-2.5">
               <span className="text-sm font-medium text-slate-700 leading-khmer">
@@ -155,6 +236,10 @@ export default function AdminHeader({ hideOnMobile = false }) {
           </div>
         </div>
       </div>
+      <PrinterSetupModal
+        isOpen={isPrinterModalOpen}
+        onClose={() => setIsPrinterModalOpen(false)}
+      />
     </header>
   )
 }

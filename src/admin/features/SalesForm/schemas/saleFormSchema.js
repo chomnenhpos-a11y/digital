@@ -4,10 +4,10 @@ export const saleFormSchema = z.object({
   phone: z
     .string()
     .trim()
-    .transform((val) => val.replace(/\s+/g, '')) // Remove spaces just in case
-    .transform((val) => val.startsWith('0') ? val.slice(1) : val) // Remove leading 0 if any
+    .transform((val) => val.replace(/\s+/g, ""))
+    .transform((val) => (val.startsWith("0") ? val.slice(1) : val))
     .refine((val) => /^\d{8,9}$/.test(val), "common.invalidPhoneLength")
-    .transform((val) => `+855${val}`), // Transform to E.164 format
+    .transform((val) => `+855${val}`),
 
   address: z
     .string()
@@ -19,14 +19,19 @@ export const saleFormSchema = z.object({
     .number()
     .min(0, "validation.shippingFeeNegative")
     .optional(),
+
   deliveryProviderId: z
     .union([z.string(), z.number()])
     .nullable()
     .optional(),
+
   status: z.enum(["Pending", "Pickup", "Delivering", "Completed", "Cancelled"], {
     error: "validation.requiredStatus",
   }),
+
   paymentStatus: z.enum(["Unpaid", "Paid"], {
     error: "validation.requiredPaymentStatus",
   }),
 });
+
+export const posSaleFormSchema = z.object({});

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useOutletContext } from "react-router-dom";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PackageOpen, X, ShoppingCart, ScanBarcode } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { saleFormSchema } from "../schemas/saleFormSchema";
+import { saleFormSchema, posSaleFormSchema } from "../schemas/saleFormSchema";
 
 import OrderCartTable from "../../Order/components/OrderCartTable";
 import OrderFormFields from "../../Order/components/OrderFormFields";
@@ -20,10 +21,14 @@ import DataCardSkeletonGrid from "../../../components/common/DataCardSkeleton";
 
 import useSalesForm from "../hooks/useSalesForm";
 import { useBarcodeScanner } from "../../../../hooks/useBarcodeScanner";
+import { printReceiptInBackground } from "../../../../utils/printerSettings";
 import Swal from "../../../../lib/alert";
 
 export default function AdminSaleForm() {
   const { t } = useTranslation();
+  const { sidebarState, saleMode = "online" } = useOutletContext() || {};
+  const isSidebarCollapsed = sidebarState !== 2;
+  const isPosMode = saleMode === "pos";
 
   const {
     search,
@@ -61,6 +66,9 @@ export default function AdminSaleForm() {
     allowedInputRef: searchInputRef,
   });
 
+  const isPosModeRef = useRef(isPosMode);
+  isPosModeRef.current = isPosMode;
+
   const {
     register,
     handleSubmit,
@@ -68,10 +76,20 @@ export default function AdminSaleForm() {
     formState: { errors, isSubmitting },
     reset,
     setValue,
+    clearErrors,
   } = useForm({
-    resolver: zodResolver(saleFormSchema),
+    resolver: (values, context, options) =>
+      zodResolver(isPosModeRef.current ? posSaleFormSchema : saleFormSchema)(
+        values,
+        context,
+        options
+      ),
     defaultValues: INITIAL_CUSTOMER,
   });
+
+  useEffect(() => {
+    clearErrors();
+  }, [isPosMode, clearErrors]);
 
   const deliveryFee = watch("deliveryFee");
 
@@ -138,8 +156,19 @@ export default function AdminSaleForm() {
   }, [hasMoreProducts, isLoading, filterProducts.length]);
 
   const onCheckout = async (data) => {
+    const customerInfo = isPosMode
+      ? {
+          phone: "",
+          address: "",
+          deliveryFee: 0,
+          deliveryProviderId: null,
+          status: "Completed",
+          paymentStatus: "Paid",
+        }
+      : data;
+
     const result = await handleCheckout({
-      customerInfo: data,
+      customerInfo,
     });
     if (!result) {
       return;
@@ -161,7 +190,7 @@ export default function AdminSaleForm() {
       setIsCartOpen(false);
       
       const receiptNo = orderData.orderNo || orderData.orderNumber || orderData.id;
-      window.open(`/print/receipt/${receiptNo}?autoPrint=true`, '_blank', 'noopener,noreferrer');
+      printReceiptInBackground(receiptNo);
       return;
     }
 
@@ -170,52 +199,45 @@ export default function AdminSaleForm() {
   };
 
   return (
-    <div className="keep-scrollbar flex flex-col lg:h-[calc(100vh-8rem)] gap-4 h-auto">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between flex-shrink-0 gap-4">
-        <PageHeader
-          title={t("sales.title")}
-          description={t("sales.description")}
-        />
+    <div className="keep-scrollbar flex flex-col lg:h-[calc(100vh-7.5rem)] h-auto">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-0">
+        <div className="lg:col-span-8 flex flex-col min-h-0 gap-3 pb-24 lg:pb-0">
+          <div className="w-full flex flex-row items-center gap-2 lg:gap-3 bg-white p-2 rounded border border-slate-200 shadow-sm shrink-0">
+            <div className="flex-1 min-w-0">
+              <SearchBar
+                inputRef={searchInputRef}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t("sales.searchProduct")}
+                className="w-full"
+              />
+            </div>
 
-        <div className="w-full lg:w-[70%] flex flex-row items-center gap-2 lg:gap-3 lg:justify-end bg-white p-2 rounded border border-slate-200 shadow-sm">
-          <div className="flex-1 min-w-0">
-            <SearchBar
-              inputRef={searchInputRef}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("sales.searchProduct")}
-              className="w-full"
-            />
+            <div
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shrink-0"
+              title={t("sales.scannerReadyHint")}
+            >
+              <ScanBarcode size={16} className="shrink-0" />
+              <span className="hidden xl:inline">{t("sales.scannerReady")}</span>
+            </div>
+
+            <div className="flex-shrink-0">
+              <FilterBar
+                filters={filterOptions}
+                values={filters}
+                onChange={handleFilterChange}
+              />
+            </div>
           </div>
 
-          <div
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shrink-0"
-            title={t("sales.scannerReadyHint")}
-          >
-            <ScanBarcode size={16} className="shrink-0" />
-            <span className="hidden xl:inline">{t("sales.scannerReady")}</span>
-          </div>
-
-          <div className="flex-shrink-0">
-            <FilterBar
-              filters={filterOptions}
-              values={filters}
-              onChange={handleFilterChange}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-0">
-        <div className="lg:col-span-7 flex flex-col min-h-0 pb-24 lg:pb-0">
-          {isLoading ? (
-            <div className="flex-1 grid grid-cols-2 xl:grid-cols-3 gap-4 lg:overflow-y-auto pr-2 content-start auto-rows-max lg:will-change-scroll lg:overscroll-contain transform-gpu">
-              <DataCardSkeletonGrid count={6} />
+          {isLoading ? ( 
+            <div className={`flex-1 grid grid-cols-2 ${isSidebarCollapsed ? "xl:grid-cols-5" : "xl:grid-cols-4"} gap-3 lg:overflow-y-auto pr-2 content-start auto-rows-max lg:will-change-scroll lg:overscroll-contain transform-gpu`}>
+              <DataCardSkeletonGrid count={isSidebarCollapsed ? 10 : 8} />
             </div>
           ) : filterProducts.length > 0 ? (
             <div
               ref={productContainerRef}
-              className="flex-1 grid grid-cols-2 xl:grid-cols-4 gap-2 lg:overflow-y-auto pr-2 content-start auto-rows-max lg:will-change-scroll lg:overscroll-contain transform-gpu"
+              className={`flex-1 grid grid-cols-2 ${isSidebarCollapsed ? "xl:grid-cols-5" : "xl:grid-cols-4"} gap-2 lg:overflow-y-auto pr-2 content-start auto-rows-max lg:will-change-scroll lg:overscroll-contain transform-gpu`}
             >
               {visibleProducts.map((p) => (
                 <ProductSelectCard
@@ -228,7 +250,7 @@ export default function AdminSaleForm() {
               {hasMoreProducts && (
                 <div
                   ref={loadMoreRef}
-                  className="col-span-2 xl:col-span-4 flex justify-center items-center py-5"
+                  className={`col-span-2 ${isSidebarCollapsed ? "xl:col-span-5" : "xl:col-span-4"} flex justify-center items-center py-5`}
                 >
                   <div className="flex items-center gap-2 text-sm text-slate-400">
                     <span className="w-4 h-4 border-2 border-slate-300 border-t-[#9d1159] rounded animate-spin" />
@@ -259,7 +281,11 @@ export default function AdminSaleForm() {
           className={`
             fixed inset-0 z-10 bg-[#fcfafb] flex flex-col p-4 pb-8 overflow-y-auto transition-transform duration-300
             ${isCartOpen ? "translate-y-0 pointer-events-auto" : "translate-y-full pointer-events-none"}
-            lg:static lg:inset-auto lg:translate-y-0 lg:pointer-events-auto lg:z-auto lg:p-0 lg:pb-0 lg:bg-transparent lg:col-span-5 lg:flex lg:flex-col lg:gap-4 gap-2 lg:overflow-y-auto lg:will-change-scroll lg:overscroll-contain transform-gpu
+            lg:static lg:inset-auto lg:translate-y-0 lg:pointer-events-auto lg:z-auto lg:p-0 lg:pb-0 lg:bg-transparent lg:col-span-4 lg:flex lg:flex-col lg:h-full lg:min-h-0 ${
+              isPosMode
+                ? "lg:overflow-hidden"
+                : "lg:gap-4 gap-2 lg:overflow-y-auto lg:will-change-scroll lg:overscroll-contain transform-gpu"
+            }
           `}
         >
           <div className="lg:hidden flex items-center justify-between mb-4 bg-white p-3 rounded border border-slate-200 shadow-sm top-0 z-10 flex-shrink-0">
@@ -278,28 +304,52 @@ export default function AdminSaleForm() {
             </button>
           </div>
 
-          <div className="h-64 flex-shrink-0">
-            <OrderCartTable
-              cart={cart}
-              onUpdateQuantity={handleUpdateQuantity}
-              onRemoveItem={handleRemoveItem}
-              onSetSpecialDiscount={handleSetSpecialDiscount}
-            />
-          </div>
+          {isPosMode ? (
+            <div className="flex flex-col flex-1 min-h-0 bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+              <div className="flex-1 min-h-0">
+                <OrderCartTable
+                  cart={cart}
+                  onUpdateQuantity={handleUpdateQuantity}
+                  onRemoveItem={handleRemoveItem}
+                  onSetSpecialDiscount={handleSetSpecialDiscount}
+                  embedded
+                />
+              </div>
 
-          <OrderFormFields
-            register={register}
-            errors={errors}
-            setValue={setValue}
-            watch={watch}
-          />
+              <OrderSummaryBox
+                subtotal={subtotal}
+                delivery={0}
+                disabled={cart.length === 0 || isSubmitting || isCheckoutPending}
+                isSubmitting={isSubmitting || isCheckoutPending}
+                compact
+              />
+            </div>
+          ) : (
+            <>
+              <div className="h-64 flex-shrink-0">
+                <OrderCartTable
+                  cart={cart}
+                  onUpdateQuantity={handleUpdateQuantity}
+                  onRemoveItem={handleRemoveItem}
+                  onSetSpecialDiscount={handleSetSpecialDiscount}
+                />
+              </div>
 
-          <OrderSummaryBox
-            subtotal={subtotal}
-            delivery={watch("deliveryFee")}
-            disabled={cart.length === 0 || isSubmitting || isCheckoutPending}
-            isSubmitting={isSubmitting || isCheckoutPending}
-          />
+              <OrderFormFields
+                register={register}
+                errors={errors}
+                setValue={setValue}
+                watch={watch}
+              />
+
+              <OrderSummaryBox
+                subtotal={subtotal}
+                delivery={watch("deliveryFee")}
+                disabled={cart.length === 0 || isSubmitting || isCheckoutPending}
+                isSubmitting={isSubmitting || isCheckoutPending}
+              />
+            </>
+          )}
         </form>
       </div>
 

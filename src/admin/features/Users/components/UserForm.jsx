@@ -210,7 +210,7 @@ export default function UserForm({ onSubmit, initialData, isSubmitting: isSubmit
               size="sm"
               label={
                 isEditing
-                  ? t("products.updatingProduct", "Updating...")
+                  ? t("common.updating", "Updating...")
                   : t("common.saving", "Saving...")
               }
               className="flex-row gap-2"

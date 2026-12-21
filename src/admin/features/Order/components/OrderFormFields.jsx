@@ -5,6 +5,84 @@ import { useDeliveryProvidersQuery } from "../../../../queries/deliveryProviders
 
 import { useTranslation } from "react-i18next";
 
+function PaymentStatusIcon({ isPaid, isSelected }) {
+  const accentColor = isSelected
+    ? "#ffffff"
+    : isPaid
+    ? "#22c55e"
+    : "#ef4444";
+  const badgeStrokeColor = isSelected
+    ? isPaid
+      ? "#22c55e"
+      : "#ef4444"
+    : "#ffffff";
+
+  return (
+    <svg
+      viewBox="0 0 64 56"
+      className="w-11 h-10 shrink-0"
+      fill="none"
+      aria-hidden="true"
+    >
+      {/* Top motion / exclamation lines */}
+      <line x1="33" y1="6" x2="33" y2="12" stroke={accentColor} strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="33" cy="15.5" r="1.3" fill={accentColor} />
+      <line x1="39.5" y1="3.5" x2="39.5" y2="11" stroke={accentColor} strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="39.5" cy="14.5" r="1.3" fill={accentColor} />
+      <line x1="46" y1="6" x2="46" y2="12" stroke={accentColor} strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="46" cy="15.5" r="1.3" fill={accentColor} />
+
+      {/* Coin outer & inner ring */}
+      <circle cx="39.5" cy="27.5" r="10.5" stroke="currentColor" strokeWidth="2.5" />
+      <circle cx="39.5" cy="27.5" r="7.5" stroke="currentColor" strokeWidth="1.2" opacity="0.65" />
+
+      {/* Dollar sign */}
+      <text
+        x="39.5"
+        y="31.5"
+        textAnchor="middle"
+        fill="currentColor"
+        fontSize="12"
+        fontWeight="700"
+        fontFamily="system-ui, sans-serif"
+      >
+        $
+      </text>
+
+      {/* Status badge (Check for Paid / X for Unpaid) */}
+      <circle cx="27" cy="25.5" r="7.5" fill={accentColor} />
+      {isPaid ? (
+        <path
+          d="M23.8 25.6L26 27.8L30.4 23.2"
+          stroke={badgeStrokeColor}
+          strokeWidth="2.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M24.3 22.8L29.7 28.2M29.7 22.8L24.3 28.2"
+          stroke={badgeStrokeColor}
+          strokeWidth="2.3"
+          strokeLinecap="round"
+        />
+      )}
+
+      {/* Hand sleeve cuff */}
+      <path
+        d="M5 42.5L10.5 39.8L15.5 49.5L10 52.2Z"
+        fill={accentColor}
+      />
+
+      {/* Open hand palm */}
+      <path
+        d="M14.5 41.2C18.2 38.8 23.2 38.2 27.8 39.2L35.2 40.8C36.6 41.1 37.3 42.4 36.8 43.6C36.3 44.8 34.8 45.3 33.4 45L26.5 43.7L26.1 45.5L35 45.5L47.5 39.8C49 39.1 50.8 39.6 51.5 41C52.2 42.3 51.6 44 50.2 44.8L35.8 52.2C33.4 53.4 30.6 53.7 28 53L18.2 50.3L14.5 41.2Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 const DELIVERY_STATUS_OPTIONS = [
   {
     value: "Pending",
@@ -166,17 +244,17 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
                     shouldTouch: true,
                   });
                 }}
-                className={`relative min-w-0 flex flex-col items-center justify-center rounded border-[2px] cursor-pointer transition-all text-center p-1.5 min-h-[90px] ${
+                className={`relative min-w-0 flex flex-col items-center justify-center gap-1 rounded border-[2px] cursor-pointer transition-all text-center p-1.5 ${
                   isSelected
                     ? "border-red-600 bg-red-50 ring-1 ring-red-600 shadow-sm"
                     : "border-slate-200 bg-white hover:border-red-300 hover:bg-slate-50 hover:shadow-xs"
                 }`}
               >
                 {isSelected && (
-                  <div className="absolute top-1.5 right-1.5 bg-red-600 text-white  rounded shadow-sm">
+                  <div className="absolute top-0.5 right-0.5 bg-red-600 text-white rounded shadow-sm p-0.5">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      className="h-3 w-3"
+                      className="h-2.5 w-2.5"
                       viewBox="0 0 20 20"
                       fill="currentColor"
                     >
@@ -190,7 +268,7 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
                 )}
 
                 <div
-                  className={`w-11 h-11 flex flex-shrink-0 items-center justify-center bg-white rounded overflow-hidden border shadow-sm mb-1.5 transition-colors ${
+                  className={`w-7 h-7 flex flex-shrink-0 items-center justify-center bg-white rounded overflow-hidden border shadow-sm transition-colors ${
                     isSelected ? "border-red-200" : "border-slate-100"
                   }`}
                 >
@@ -202,7 +280,7 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
                 </div>
 
                 <span
-                  className={`text-[11px] font-semibold tracking-wide ${
+                  className={`text-[9px] leading-none font-semibold tracking-wide truncate max-w-full ${
                     isSelected ? "text-red-700" : "text-slate-500"
                   }`}
                 >
@@ -274,10 +352,10 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
           {t("common.paymentStatus")}
         </legend>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           {[
-            { value: "Unpaid", label: t("order.unpaid") },
             { value: "Paid", label: t("common.paid") },
+            { value: "Unpaid", label: t("order.unpaid") },
           ].map(({ value, label }) => {
             const isSelected = selectedPaymentStatus === value;
             const isPaid = value === "Paid";
@@ -296,27 +374,22 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
                 />
 
                 <span
-                  className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded border px-3 py-2 text-xs font-semibold text-slate-700 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-600 ${
+                  className={`flex min-h-[82px] flex-col items-center justify-center gap-1.5 rounded border-2 px-3 py-2.5 text-xs font-semibold transition-all duration-150 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${
+                    isPaid
+                      ? "peer-focus-visible:outline-green-500"
+                      : "peer-focus-visible:outline-red-500"
+                  } ${
                     isSelected
                       ? isPaid
-                        ? "border-emerald-400 bg-emerald-50"
-                        : "border-orange-500 bg-orange-50"
-                      : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                        ? "border-green-500 bg-green-500 text-white shadow-sm"
+                        : "border-red-500 bg-red-500 text-white shadow-sm"
+                      : isPaid
+                      ? "border-slate-200 bg-white text-slate-700 hover:border-green-500 dark:border-[#2A4E78] dark:bg-[#0C1D31] dark:text-slate-200 dark:hover:border-green-500"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-red-500 dark:border-[#2A4E78] dark:bg-[#0C1D31] dark:text-slate-200 dark:hover:border-red-500"
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-6 w-6 items-center justify-center rounded border-2 ${
-                      isSelected
-                        ? isPaid
-                          ? "border-emerald-600 bg-emerald-600 text-white"
-                          : "border-orange-500 bg-orange-500 text-white"
-                        : "border-slate-400 bg-white"
-                    }`}
-                  >
-                    {isSelected && <Check size={14} strokeWidth={3} />}
-                  </span>
-                  {label}
+                  <PaymentStatusIcon isPaid={isPaid} isSelected={isSelected} />
+                  <span>{label}</span>
                 </span>
               </label>
             );

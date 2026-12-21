@@ -244,7 +244,7 @@ export default function SlideForm({ onSubmit, initialData, isSubmitting: isSubmi
               size="sm"
               label={
                 isEditing
-                  ? t("products.updatingProduct", "Updating...")
+                  ? t("common.updating", "Updating...")
                   : t("common.saving", "Saving...")
               }
               className="flex-row gap-2"

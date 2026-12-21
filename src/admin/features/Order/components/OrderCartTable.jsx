@@ -300,11 +300,21 @@ const CartItem = memo(({ item, onUpdateQuantity, onRemoveItem, onSetSpecialDisco
 })
 
 // Main Cart Component
-export default function OrderCartTable({ cart, onUpdateQuantity, onRemoveItem, onSetSpecialDiscount }) {
+export default function OrderCartTable({
+  cart,
+  onUpdateQuantity,
+  onRemoveItem,
+  onSetSpecialDiscount,
+  embedded = false,
+}) {
   const { t } = useTranslation()
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0)
   return (
-    <div className="bg-white border border-slate-200 rounded shadow-sm overflow-hidden flex flex-col h-full">
+    <div
+      className={`bg-white overflow-hidden flex flex-col h-full ${
+        embedded ? "" : "border border-slate-200 rounded shadow-sm"
+      }`}
+    >
       {/* Upgraded Header with dynamic totals */}
       <div className="p-4 border-b border-slate-200 bg-white flex justify-between items-center z-10 shadow-xs">
         <h3 className="font-bold text-slate-800 flex items-center gap-2">

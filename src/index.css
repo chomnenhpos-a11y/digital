@@ -21,6 +21,19 @@
     @apply font-sans;
   }
 
+  /* Scale UI to 90% on desktop screens (matches 90% browser zoom cleanly via rem) */
+  @media (min-width: 1024px) {
+    html {
+      font-size: 90%;
+    }
+  }
+
+  @media print {
+    html {
+      font-size: 100% !important;
+    }
+  }
+
   body {
     line-height: 1.9;        /* Khmer needs extra space for stacked vowels */
     font-size: var(--app-font-size);
@@ -42,7 +55,7 @@
     --font-sans: 'Geist Variable', sans-serif;
   }
   :root {
-    --app-font-size: 16px;
+    --app-font-size: 1rem;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);

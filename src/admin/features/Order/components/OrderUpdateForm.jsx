@@ -340,7 +340,7 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
           {isSubmitting ? (
             <DotCircleWithLabelDemo
               size="sm"
-              label={t("products.updatingProduct", "Updating...")}
+              label={t("common.updating", "Updating...")}
               className="flex-row gap-2"
             />
           ) : (

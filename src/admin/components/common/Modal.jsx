@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 export default function Modal({ isOpen, onClose, title, children, size = "md" }) {
   const maxWidths = {
     sm: "max-w-sm",
+    compact: "max-w-[31rem]",
     md: "max-w-2xl",
     lg: "max-w-4xl",
   };
@@ -14,24 +15,30 @@ export default function Modal({ isOpen, onClose, title, children, size = "md" })
 
   useEffect(() => {
     let timer;
+    let raf1;
+    let raf2;
 
     if (isOpen) {
       setMounted(true);
       document.body.style.overflow = "hidden";
 
-      timer = setTimeout(() => {
-        setActive(true);
-      }, 30);
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setActive(true);
+        });
+      });
     } else {
       setActive(false);
 
       timer = setTimeout(() => {
         setMounted(false);
         document.body.style.overflow = "unset";
-      }, 500);
+      }, 240);
     }
 
     return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
       clearTimeout(timer);
       document.body.style.overflow = "unset";
     };
@@ -58,11 +65,11 @@ export default function Modal({ isOpen, onClose, title, children, size = "md" })
       role="dialog"
       aria-modal="true"
       className={`
-        fixed inset-0 z-[10]
+        fixed inset-0 z-[60]
         flex items-center justify-center
         p-4 overflow-y-auto
-        bg-slate-900/60 backdrop-blur-md
-        transition-all duration-500 ease-out
+        bg-slate-900/55 backdrop-blur-xs
+        transition-opacity duration-200 ease-out
         ${active ? "opacity-100" : "opacity-0 pointer-events-none"}
       `}
     >
@@ -77,13 +84,14 @@ export default function Modal({ isOpen, onClose, title, children, size = "md" })
           max-h-[88vh]
           overflow-hidden
           flex flex-col
-          transition-all
-          duration-500
-          [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]
+          will-change-[transform,opacity]
+          transition-[transform,opacity]
+          duration-250
+          ease-[cubic-bezier(0.22,1,0.36,1)]
           ${
             active
-              ? "opacity-100 translate-y-0 scale-100 blur-0"
-              : "opacity-0 -translate-y-24 scale-95 blur-[2px]"
+              ? "opacity-100 translate-y-0 scale-100"
+              : "opacity-0 translate-y-3 scale-95"
           }
         `}
       >
