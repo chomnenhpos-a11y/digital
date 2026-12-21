@@ -25,39 +25,39 @@ const GlobalNavbar = ({ lang, onToggleLang, t }) => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-white shadow-sm transition-all duration-300">
+    <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-100 shadow-sm transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16 sm:h-20">
+        <div className="flex justify-between items-center gap-4 h-16 sm:h-20">
           {/* Logo Brand */}
-          <a href="#" className="logo-wrapper flex items-center gap-3">
+          <a href="#" className="logo-wrapper flex items-center gap-2.5 shrink-0">
             <img
               src={logoImg}
               onError={(e) => {
                 e.target.src = "https://digital.muchtrading.com/logo.jpg";
               }}
               alt="Logo"
-              className="site-logo"
+              className="site-logo rounded shrink-0"
             />
-            <div className="logo-brand flex flex-col items-start gap-[-8px]">
-              <span className="brand-name flex items-center gap-1.5 leading-none">
+            <div className="logo-brand flex flex-col items-start">
+              <span className="brand-name flex items-center gap-1.5 leading-none whitespace-nowrap">
                 {t.brand_name}
                 <span className="highlight">{t.brand_highlight}</span>
               </span>
 
-              <span className="brand-tagline leading-none">
+              <span className="brand-tagline leading-none whitespace-nowrap">
                 {t.brand_tagline}
               </span>
             </div>
           </a>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center space-x-6 xl:space-x-8">
+          <div className="hidden xl:flex items-center justify-center gap-5 2xl:gap-4 min-w-0">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
-                className="text-gray-700 hover:text-[#8b2f67] font-medium text-[15px] transition-colors duration-200 py-1"
+                className="text-gray-700 hover:text-[#8b2f67] font-medium text-[15px] transition-colors duration-200 py-1 whitespace-nowrap shrink-0 leading-khmer"
               >
                 {link.name}
               </a>
@@ -65,24 +65,25 @@ const GlobalNavbar = ({ lang, onToggleLang, t }) => {
           </div>
 
           {/* Action Buttons & Language Switcher */}
-          <div className="hidden lg:flex items-center space-x-3">
+          <div className="hidden xl:flex items-center gap-2.5 shrink-0">
             <Link
               to="/login"
-              className="btn-outline-primary px-4 py-1.5 rounded font-medium text-sm transition-all inline-block text-center"
+              className="btn-outline-primary h-9 px-4 rounded font-medium text-sm transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0"
             >
               {t.nav_signin}
             </Link>
             <Link
               to="/register"
-              className="btn-primary px-4 py-1.5 rounded font-medium text-sm shadow-sm transition-all inline-block text-center"
+              className="btn-primary h-9 px-4 rounded font-medium text-sm shadow-sm transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0"
             >
               {t.nav_signup}
             </Link>
 
             {/* Language Switcher */}
             <button
+              type="button"
               onClick={onToggleLang}
-              className="lang-btn flex items-center justify-center gap-2 px-7 py-1.5 rounded bg-gray-100 hover:bg-gray-300 transition-colors ml-2"
+              className="lang-btn inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded bg-gray-100 hover:bg-gray-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               title="ប្តូរភាសា / Switch Language"
             >
               <img
@@ -92,19 +93,20 @@ const GlobalNavbar = ({ lang, onToggleLang, t }) => {
                     : "https://flagicons.lipis.dev/flags/4x3/gb.svg"
                 }
                 alt={lang === "km" ? "Khmer" : "English"}
-                className="flag-icon rounded"
+                className="flag-icon rounded shrink-0"
               />
-              <span className="font-semibold text-sm text-gray-700">
+              <span className="font-semibold text-xs text-gray-700">
                 {lang === "km" ? "ខ្មែរ" : "EN"}
               </span>
             </button>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="flex items-center space-x-2 lg:hidden">
+          {/* Mobile & Tablet menu button */}
+          <div className="flex items-center gap-2 xl:hidden shrink-0">
             <button
+              type="button"
               onClick={onToggleLang}
-              className="lang-btn flex items-center px-2 py-1"
+              className="lang-btn inline-flex items-center gap-1.5 h-9 px-2.5 rounded bg-gray-100 hover:bg-gray-200 transition-colors whitespace-nowrap cursor-pointer"
               title="ប្តូរភាសា / Switch Language"
             >
               <img
@@ -114,34 +116,43 @@ const GlobalNavbar = ({ lang, onToggleLang, t }) => {
                     : "https://flagicons.lipis.dev/flags/4x3/gb.svg"
                 }
                 alt="Language"
-                className="flag-icon !w-5 !h-5 rounded"
+                className="flag-icon !w-5 !h-4 rounded shrink-0"
               />
-              <span className="font-semibold text-xs ml-[2px] text-gray-700">
+              <span className="font-semibold text-xs text-gray-700">
                 {lang === "km" ? "ខ្មែរ" : "EN"}
               </span>
             </button>
 
             <button
+              type="button"
               onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="p-2 rounded text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none"
+              className="w-9 h-9 inline-flex items-center justify-center rounded border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none cursor-pointer transition-colors"
               aria-label="Toggle navigation"
+              aria-expanded={isMobileOpen}
             >
-              {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
+              {isMobileOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      {isMobileOpen && (
-        <div className="lg:hidden bg-white border-t border-gray-200 px-4 pt-3 pb-6 space-y-3 shadow-lg">
-          <div className="flex flex-col space-y-2">
+      {/* Mobile & Tablet Drawer Menu */}
+      <div
+        aria-hidden={!isMobileOpen}
+        className={`xl:hidden absolute top-full left-0 right-0 bg-white border-t border-gray-200 shadow-lg will-change-[transform,opacity] transition-[transform,opacity] duration-200 ease-out ${
+          isMobileOpen
+            ? "translate-y-0 opacity-100 pointer-events-auto"
+            : "-translate-y-2 opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-5 space-y-3">
+          <div className="flex flex-col space-y-1">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
-                className="text-gray-700 hover:text-[#8b2f67] font-medium py-2 px-2 text-base rounded hover:bg-gray-50"
+                className="text-gray-700 hover:text-[#8b2f67] font-medium py-2 px-3 text-sm rounded hover:bg-gray-50 transition-colors leading-khmer"
               >
                 {link.name}
               </a>
@@ -151,20 +162,20 @@ const GlobalNavbar = ({ lang, onToggleLang, t }) => {
             <Link
               to="/login"
               onClick={() => setIsMobileOpen(false)}
-              className="btn-outline-primary w-full py-2 rounded font-medium text-sm text-center block"
+              className="btn-outline-primary w-full h-10 rounded font-medium text-sm inline-flex items-center justify-center whitespace-nowrap"
             >
               {t.nav_signin}
             </Link>
             <Link
               to="/register"
               onClick={() => setIsMobileOpen(false)}
-              className="btn-primary w-full py-2 rounded font-medium text-sm text-center block"
+              className="btn-primary w-full h-10 rounded font-medium text-sm inline-flex items-center justify-center whitespace-nowrap"
             >
               {t.nav_signup}
             </Link>
           </div>
         </div>
-      )}
+      </div>
     </nav>
   );
 };

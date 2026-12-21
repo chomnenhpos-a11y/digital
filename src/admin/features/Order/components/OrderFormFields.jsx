@@ -374,7 +374,7 @@ export default function OrderFormFields({ register, errors, setValue, watch }) {
                 />
 
                 <span
-                  className={`flex min-h-[82px] flex-col items-center justify-center gap-1.5 rounded border-2 px-3 py-2.5 text-xs font-semibold transition-all duration-150 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${
+                  className={`flex min-h-[50px] flex-col items-center justify-center  rounded border-2 text-xs font-semibold transition-all duration-150 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${
                     isPaid
                       ? "peer-focus-visible:outline-green-500"
                       : "peer-focus-visible:outline-red-500"
