@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next';
 import NotificationDropdown from '@/admin/features/Notification/components/NotificationDropdown';
 import PrinterSetupModal from '@/admin/components/common/PrinterSetupModal';
+import AdminZoomControl from '@/admin/components/common/AdminZoomControl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useTheme } from '@/context/ThemeContext';
@@ -134,6 +135,7 @@ export default function AdminHeader({
         <div className="hidden md:flex items-center gap-2">
           {viewportSwitch}
           <LanguageSwitcher />
+          <AdminZoomControl />
           {saleModeSwitch}
           <button
             type="button"

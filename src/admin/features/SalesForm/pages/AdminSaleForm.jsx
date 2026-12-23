@@ -22,6 +22,10 @@ import DataCardSkeletonGrid from "../../../components/common/DataCardSkeleton";
 import useSalesForm from "../hooks/useSalesForm";
 import { useBarcodeScanner } from "../../../../hooks/useBarcodeScanner";
 import { printReceiptInBackground } from "../../../../utils/printerSettings";
+import {
+  ADMIN_ZOOM_CHANGE_EVENT,
+  getSavedAdminZoom,
+} from "../../../components/common/AdminZoomControl";
 
 export default function AdminSaleForm() {
   const { t } = useTranslation();
@@ -53,6 +57,23 @@ export default function AdminSaleForm() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(8);
   const [checkoutAction, setCheckoutAction] = useState(null);
+  const [adminZoom, setAdminZoom] = useState(getSavedAdminZoom);
+
+  useEffect(() => {
+    const handleZoomChange = (event) => {
+      const nextZoom = Number(event?.detail?.zoom);
+      if (Number.isFinite(nextZoom)) {
+        setAdminZoom(nextZoom);
+      }
+    };
+
+    window.addEventListener(ADMIN_ZOOM_CHANGE_EVENT, handleZoomChange);
+    return () => {
+      window.removeEventListener(ADMIN_ZOOM_CHANGE_EVENT, handleZoomChange);
+    };
+  }, []);
+
+  const useFiveColumns = isSidebarCollapsed && adminZoom < 105;
   
 
 
@@ -230,13 +251,13 @@ export default function AdminSaleForm() {
           </div>
 
           {isLoading ? ( 
-            <div className={`flex-1 grid grid-cols-2 ${isSidebarCollapsed ? "xl:grid-cols-5" : "xl:grid-cols-4"} gap-3 lg:overflow-y-auto pr-2 content-start auto-rows-max lg:will-change-scroll lg:overscroll-contain transform-gpu`}>
-              <DataCardSkeletonGrid count={isSidebarCollapsed ? 10 : 8} />
+            <div className={`flex-1 grid grid-cols-2 ${useFiveColumns ? "xl:grid-cols-5" : "xl:grid-cols-4"} gap-3 lg:overflow-y-auto pr-2 content-start auto-rows-max lg:will-change-scroll lg:overscroll-contain transform-gpu`}>
+              <DataCardSkeletonGrid count={useFiveColumns ? 10 : 8} />
             </div>
           ) : filterProducts.length > 0 ? (
             <div
               ref={productContainerRef}
-              className={`flex-1 grid grid-cols-2 ${isSidebarCollapsed ? "xl:grid-cols-5" : "xl:grid-cols-4"} gap-2 lg:overflow-y-auto pr-2 content-start auto-rows-max lg:will-change-scroll lg:overscroll-contain transform-gpu`}
+              className={`flex-1 grid grid-cols-2 ${useFiveColumns ? "xl:grid-cols-5" : "xl:grid-cols-4"} gap-2 lg:overflow-y-auto pr-2 content-start auto-rows-max lg:will-change-scroll lg:overscroll-contain transform-gpu`}
             >
               {visibleProducts.map((p) => (
                 <ProductSelectCard
@@ -249,7 +270,7 @@ export default function AdminSaleForm() {
               {hasMoreProducts && (
                 <div
                   ref={loadMoreRef}
-                  className={`col-span-2 ${isSidebarCollapsed ? "xl:col-span-5" : "xl:col-span-4"} flex justify-center items-center py-5`}
+                  className={`col-span-2 ${useFiveColumns ? "xl:col-span-5" : "xl:col-span-4"} flex justify-center items-center py-5`}
                 >
                   <div className="flex items-center gap-2 text-sm text-slate-400">
                     <span className="w-4 h-4 border-2 border-slate-300 border-t-[#9d1159] rounded animate-spin" />

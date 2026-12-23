@@ -45,6 +45,12 @@
           if (appleStatusMeta) {
             appleStatusMeta.setAttribute('content', isDark ? 'black' : 'default');
           }
+          if (firstSeg === 'admin' && !isLightOnly && window.innerWidth >= 768) {
+            var savedZoom = Number(localStorage.getItem('admin-ui-zoom'));
+            if (Number.isFinite(savedZoom) && savedZoom >= 80 && savedZoom <= 110) {
+              document.documentElement.style.fontSize = savedZoom + '%';
+            }
+          }
         } catch (e) {}
       })();
     </script>

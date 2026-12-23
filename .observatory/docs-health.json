@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-23T02:57:17.043Z",
+  "generated_at": "2026-12-23T03:34:21.115Z",
   "overall_score": 50,
   "checks": [
     {
@@ -8,7 +8,7 @@
       "description": "代码源文件中的 business_doc_id 标注覆盖率（多语言启发式）",
       "score": 0,
       "details": {
-        "total_modules": 264,
+        "total_modules": 265,
         "annotated_modules": 0,
         "missing": [
           "postcss.config.js",
@@ -18,9 +18,9 @@
           "api/render-html.js",
           "src/App.jsx",
           "src/main.jsx",
-          "api/telegram/send.js",
-          "api/telegram/verify.js",
-          "api/telegram/_security.js"
+          "src/api/axiosClient.js",
+          "src/api/endpoints.js",
+          "src/api/interceptors.js"
         ]
       }
     },
