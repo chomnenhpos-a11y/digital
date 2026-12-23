@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 const THEME_STORAGE_KEY = "theme";
+const LIGHT_THEME_COLOR = "#ffffff";
+const DARK_THEME_COLOR = "#122842";
 const GLOBAL_LIGHT_ONLY_SEGMENTS = new Set([
   "",
   "login",
@@ -60,6 +62,22 @@ export function ThemeProvider({ pathname = "", children }) {
     const root = document.documentElement;
     root.classList.toggle("dark", isDark);
     root.style.colorScheme = isDark ? "dark" : "light";
+
+    const themeColor = isDark ? DARK_THEME_COLOR : LIGHT_THEME_COLOR;
+    let themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (!themeColorMeta) {
+      themeColorMeta = document.createElement("meta");
+      themeColorMeta.name = "theme-color";
+      document.head.appendChild(themeColorMeta);
+    }
+    themeColorMeta.setAttribute("content", themeColor);
+
+    const appleStatusMeta = document.querySelector(
+      'meta[name="apple-mobile-web-app-status-bar-style"]'
+    );
+    if (appleStatusMeta) {
+      appleStatusMeta.setAttribute("content", isDark ? "black" : "default");
+    }
   }, [isDark]);
 
   useEffect(() => {

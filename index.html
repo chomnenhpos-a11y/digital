@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Chomnenh Digital" />
     <link rel="apple-touch-icon" href="/images/chomnenh.png" />
@@ -31,9 +32,18 @@
           var secondSeg = (segs[1] || '').toLowerCase();
           var lightOnly = ['', 'login', 'signin', 'register', 'signup', 'forgot-password', 'reset-password', 'print', 'print-receipt'];
           var isLightOnly = lightOnly.indexOf(firstSeg) !== -1 || (firstSeg === 'admin' && secondSeg.indexOf('print-') === 0);
-          if (localStorage.getItem('theme') === 'dark' && !isLightOnly) {
+          var isDark = localStorage.getItem('theme') === 'dark' && !isLightOnly;
+          if (isDark) {
             document.documentElement.classList.add('dark');
             document.documentElement.style.colorScheme = 'dark';
+          }
+          var themeColorMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeColorMeta) {
+            themeColorMeta.setAttribute('content', isDark ? '#122842' : '#ffffff');
+          }
+          var appleStatusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+          if (appleStatusMeta) {
+            appleStatusMeta.setAttribute('content', isDark ? 'black' : 'default');
           }
         } catch (e) {}
       })();

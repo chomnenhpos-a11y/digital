@@ -85,7 +85,7 @@ export function buildSiteManifest({
       scope: "/",
       display: "standalone",
       background_color: "#ffffff",
-      theme_color: "#44092e",
+      theme_color: "#ffffff",
       icons,
     };
   }
