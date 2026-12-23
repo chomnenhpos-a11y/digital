@@ -467,6 +467,7 @@
     "summary": "សេចក្តីសង្ខេបនៃការបញ្ជាទិញ",
     "discount": "បញ្ចុះតម្លៃ",
     "checkout": "បញ្ជាការទិញ",
+    "checkoutAndPrint": "បញ្ជាការទិញ & បោះពុម្ព",
     "checkingOut": "កំពុងបញ្ជាការទិញ...",
     "paymentProcessing": "កំពុងដំណើរការ...",
     "orderConfirmation": "បញ្ជាក់ការបញ្ជាទិញ",

@@ -22,7 +22,6 @@ import DataCardSkeletonGrid from "../../../components/common/DataCardSkeleton";
 import useSalesForm from "../hooks/useSalesForm";
 import { useBarcodeScanner } from "../../../../hooks/useBarcodeScanner";
 import { printReceiptInBackground } from "../../../../utils/printerSettings";
-import Swal from "../../../../lib/alert";
 
 export default function AdminSaleForm() {
   const { t } = useTranslation();
@@ -53,6 +52,7 @@ export default function AdminSaleForm() {
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(8);
+  const [checkoutAction, setCheckoutAction] = useState(null);
   
 
 
@@ -155,7 +155,7 @@ export default function AdminSaleForm() {
     };
   }, [hasMoreProducts, isLoading, filterProducts.length]);
 
-  const onCheckout = async (data) => {
+  const onCheckout = async (data, { shouldPrint = false } = {}) => {
     const customerInfo = isPosMode
       ? {
           phone: "",
@@ -167,35 +167,34 @@ export default function AdminSaleForm() {
         }
       : data;
 
-    const result = await handleCheckout({
-      customerInfo,
-    });
-    if (!result) {
-      return;
-    }
-    const orderData = result;
-    const printConfirm = await Swal.fire({
-      icon: "question",
-      title: t("cart.printReceiptQ"),
-      text: t("cart.doYouWantToPrintReceipt"),
-      showCancelButton: true,
-      confirmButtonText: t("cart.printReceiptBtn"),
-      cancelButtonText: t("cart.skip"),
-      confirmButtonColor: "#7f1d1d",
-      cancelButtonColor: "#64748b",
-    });
+    try {
+      const result = await handleCheckout({
+        customerInfo,
+      });
+      if (!result) {
+        return;
+      }
 
-    if (printConfirm.isConfirmed) {
       reset();
       setIsCartOpen(false);
-      
-      const receiptNo = orderData.orderNo || orderData.orderNumber || orderData.id;
-      printReceiptInBackground(receiptNo);
-      return;
-    }
 
-    reset();
-    setIsCartOpen(false);
+      if (shouldPrint) {
+        const receiptNo =
+          result.orderNo || result.orderNumber || result.id;
+        printReceiptInBackground(receiptNo);
+      }
+    } finally {
+      setCheckoutAction(null);
+    }
+  };
+
+  const triggerCheckout = (shouldPrint = false) => {
+    if (isSubmitting || isCheckoutPending) return;
+    setCheckoutAction(shouldPrint ? "checkoutAndPrint" : "checkout");
+    handleSubmit(
+      (data) => onCheckout(data, { shouldPrint }),
+      () => setCheckoutAction(null)
+    )();
   };
 
   return (
@@ -276,8 +275,7 @@ export default function AdminSaleForm() {
           )}
         </div>
 
-        <form
-          onSubmit={handleSubmit(onCheckout)}
+        <div
           className={`
             fixed inset-0 z-10 bg-[#fcfafb] flex flex-col p-4 pb-8 overflow-y-auto transition-transform duration-300
             ${isCartOpen ? "translate-y-0 pointer-events-auto" : "translate-y-full pointer-events-none"}
@@ -319,8 +317,11 @@ export default function AdminSaleForm() {
               <OrderSummaryBox
                 subtotal={subtotal}
                 delivery={0}
+                onCheckout={() => triggerCheckout(false)}
+                onCheckoutAndPrint={() => triggerCheckout(true)}
                 disabled={cart.length === 0 || isSubmitting || isCheckoutPending}
                 isSubmitting={isSubmitting || isCheckoutPending}
+                submittingAction={checkoutAction}
                 compact
               />
             </div>
@@ -345,12 +346,15 @@ export default function AdminSaleForm() {
               <OrderSummaryBox
                 subtotal={subtotal}
                 delivery={watch("deliveryFee")}
+                onCheckout={() => triggerCheckout(false)}
+                onCheckoutAndPrint={() => triggerCheckout(true)}
                 disabled={cart.length === 0 || isSubmitting || isCheckoutPending}
                 isSubmitting={isSubmitting || isCheckoutPending}
+                submittingAction={checkoutAction}
               />
             </>
           )}
-        </form>
+        </div>
       </div>
 
       <div className="lg:hidden fixed bottom-0 left-0 right-0 p-3 bg-white border-t border-slate-200 z-5">

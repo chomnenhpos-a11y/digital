@@ -40,7 +40,10 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
   const isValid = hasValue && amount <= basePrice;
 
   const handleApply = (e) => {
-    if (e) e.preventDefault();
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     if (!isValid) return;
     onApply(item.id, { type, value: numValue });
     setIsOpen(false);
@@ -268,6 +271,7 @@ const CartItem = memo(({ item, onUpdateQuantity, onRemoveItem, onSetSpecialDisco
       {/* Grouped Controls */}
       <div className="flex items-center gap-1 bg-[#fcfafb] rounded border border-slate-200 p-0.5 flex-shrink-0">
         <button 
+          type="button"
           onClick={handleDecrement} 
           className="w-7 h-7 flex items-center justify-center rounded text-slate-600 hover:bg-white hover:shadow-xs transition-all"
         >
@@ -275,6 +279,7 @@ const CartItem = memo(({ item, onUpdateQuantity, onRemoveItem, onSetSpecialDisco
         </button>
         <span className="text-sm font-bold w-6 text-center text-slate-700">{item.quantity}</span>
         <button 
+          type="button"
           onClick={handleIncrement} 
           className="w-7 h-7 flex items-center justify-center rounded text-slate-600 hover:bg-white hover:shadow-xs transition-all"
         >
@@ -288,6 +293,7 @@ const CartItem = memo(({ item, onUpdateQuantity, onRemoveItem, onSetSpecialDisco
           ${(unitPrice * item.quantity).toFixed(2)}
         </span>
         <button
+          type="button"
           onClick={handleRemove}
           className="text-slate-300 hover:text-red-500 transition-colors"
           title={t('order.deleteItem')}

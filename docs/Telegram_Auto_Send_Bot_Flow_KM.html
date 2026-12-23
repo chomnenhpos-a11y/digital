@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>លំហូរការងារ Auto-Send Telegram Bot — ភ្ជាប់ Group និង Channel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --accent: #7c3aed;
+      --accent-soft: #f3e8ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --tg-blue: #229ed9;
+      --tg-bg: #e7ebf0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 56px;
+      font-family: "Kantumruy Pro", "Khmer OS Siemreap", "Khmer OS Battambang", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 15px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0369a1 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 32px 34px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      color: #bae6fd;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 27px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 15px;
+      max-width: 780px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 22px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .hero-meta strong {
+      color: #ffffff;
+    }
+
+    /* Quick Nav */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+      background: var(--surface);
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .quick-nav a:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Section Card */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 26px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--primary-soft);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    ul, ol {
+      margin: 0 0 12px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+      border: 1px solid #e2e8f0;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 12.8px;
+      line-height: 1.55;
+      margin: 8px 0 14px;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* High-level Architecture Row */
+    .arch-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 16px;
+      margin: 14px 0;
+    }
+
+    .arch-node {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .arch-node.highlight {
+      border-color: var(--primary);
+      background: #f0f9ff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+    }
+
+    .arch-node .node-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .arch-node .node-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .arch-node .node-desc {
+      font-size: 12.2px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .arch-arrow {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    /* Vertical Stepper Flow */
+    .flow-steps {
+      position: relative;
+      margin: 16px 0 8px;
+      padding-left: 34px;
+    }
+
+    .flow-steps::before {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 100%);
+      border-radius: 999px;
+    }
+
+    .flow-step {
+      position: relative;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .flow-step:last-child {
+      margin-bottom: 0;
+    }
+
+    .flow-step-dot {
+      position: absolute;
+      left: -34px;
+      top: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+    }
+
+    .flow-step.auto .flow-step-dot {
+      background: var(--accent);
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35);
+    }
+
+    .flow-step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .flow-step-title {
+      font-weight: 700;
+      font-size: 15.5px;
+      color: var(--ink);
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .pill-blue { background: var(--primary-soft); color: var(--primary-dark); }
+    .pill-purple { background: var(--accent-soft); color: var(--accent); }
+    .pill-green { background: var(--success-soft); color: #15803d; }
+    .pill-amber { background: var(--warning-soft); color: #b45309; }
+
+    /* Callouts */
+    .callout {
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 14px 0;
+      border-left: 4px solid;
+      font-size: 14px;
+    }
+
+    .callout-danger {
+      background: #fef2f2;
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .callout-info {
+      background: #f0f9ff;
+      border-color: var(--primary);
+      color: #0c4a6e;
+    }
+
+    .callout-success {
+      background: #f0fdf4;
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .callout-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 14.5px;
+    }
+
+    /* Two Column Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .card h4 {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 6px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+    }
+
+    td {
+      border: 1px solid var(--border-soft);
+      padding: 10px 12px;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background: var(--surface-alt);
+    }
+
+    /* Telegram Message Preview */
+    .tg-preview-wrap {
+      background: var(--tg-bg);
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    .tg-bubble {
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 12px 12px 12px 2px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      font-size: 13.8px;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .tg-bot-name {
+      color: var(--tg-blue);
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .tg-time {
+      text-align: right;
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .checklist li {
+      position: relative;
+      padding-left: 26px;
+      margin-bottom: 8px;
+    }
+
+    .checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--success);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 780px) {
+      .arch-row {
+        grid-template-columns: 1fr;
+      }
+      .arch-arrow {
+        transform: rotate(90deg);
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 22px 20px;
+      }
+      .section {
+        padding: 20px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-badge">🤖 ឯកសារលំហូរការងារ Telegram Bot (ភាសាខ្មែរ)</div>
+      <h1>លំហូរការងារ Auto-Send Telegram Bot សម្រាប់ភ្ជាប់ Group និង Channel</h1>
+      <p>
+        ការពន្យល់លម្អិតជាជំហានៗអំពីដំណើរការភ្ជាប់ Bot ទៅ Telegram Group / Channel, ការផ្ទៀងផ្ទាត់ <code>chat_id</code>,
+        និងការផ្ញើសារជូនដំណឹងដោយស្វ័យប្រវត្តិ (Auto-Send) ដោយមានសុវត្ថិភាពខ្ពស់។
+      </p>
+      <div class="hero-meta">
+        <span><strong>ប្រព័ន្ធគោលដៅ៖</strong> Telegram Group &amp; Channel</span>
+        <span><strong>ពិធីការ៖</strong> Telegram Bot API (HTTPS)</span>
+        <span><strong>ទម្រង់សារ៖</strong> HTML (<code>parse_mode: "HTML"</code>)</span>
+      </div>
+    </header>
+
+    <!-- QUICK NAVIGATION -->
+    <nav class="quick-nav" aria-label="មាតិកា">
+      <a href="#overview">១. រូបភាពរួម</a>
+      <a href="#flow-connect">២. លំហូរភ្ជាប់ Bot (Connect)</a>
+      <a href="#flow-autosend">៣. លំហូរផ្ញើស្វ័យប្រវត្តិ (Auto-Send)</a>
+      <a href="#group-vs-channel">៤. Group vs Channel</a>
+      <a href="#api-mapping">៥. API &amp; ឯកសារក្នុងប្រព័ន្ធ</a>
+      <a href="#security">៦. សុវត្ថិភាព</a>
+      <a href="#troubleshooting">៧. ដោះស្រាយបញ្ហា</a>
+    </nav>
+
+    <!-- SECTION 1: OVERVIEW -->
+    <section id="overview" class="section">
+      <h2 class="section-title"><span class="section-num">១</span> ទិដ្ឋភាពទូទៅនៃស្ថាបត្យកម្ម (Architecture Flow)</h2>
+      <p>
+        ដើម្បីឱ្យកម្មវិធី Web / ERP របស់អ្នកអាចភ្ជាប់ទៅ <strong>Telegram Group ឬ Channel</strong> និងផ្ញើសារដោយស្វ័យប្រវត្តិ
+        (ឧ. ពេលមានការបញ្ជាទិញថ្មី) ដោយសុវត្ថិភាព ប្រព័ន្ធត្រូវបំបែកការងារជា <strong>៤ ផ្នែកសំខាន់ៗ</strong> ដូចខាងក្រោម៖
+      </p>
+
+      <div class="arch-row">
+        <div class="arch-node">
+          <div class="node-tag">Frontend</div>
+          <div class="node-title">Web UI (React)</div>
+          <div class="node-desc">ទំព័រ Settings ភ្ជាប់ Bot<br />និងទំព័រ Checkout បង្កើត Order</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node highlight">
+          <div class="node-tag">Backend Proxy</div>
+          <div class="node-title">Server API (<code>/api/telegram/*</code>)</div>
+          <div class="node-desc">រក្សា <code>TELEGRAM_BOT_TOKEN</code> ជាសម្ងាត់<br />ត្រួតពិនិត្យ Origin, Auth &amp; Rate Limit</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <div class="node-tag">External API</div>
+          <div class="node-title">Telegram Bot API</div>
+          <div class="node-desc"><code>/getChat</code> (ផ្ទៀងផ្ទាត់)<br /><code>/sendMessage</code> (ផ្ញើសារ)</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <div class="node-tag">គោលដៅ</div>
+          <div class="node-title">Group / Channel</div>
+          <div class="node-desc">ម្ចាស់ហាង &amp; ក្រុមការងារ<br />ទទួលសារភ្លាមៗដោយស្វ័យប្រវត្តិ</div>
+        </div>
+      </div>
+
+      <div class="callout callout-danger">
+        <span class="callout-title">⚠️ ច្បាប់សុវត្ថិភាពសំខាន់បំផុត៖ ហាមដាក់ Bot Token ក្នុង Frontend!</span>
+        កុំដាក់ <code>TELEGRAM_BOT_TOKEN</code> ក្នុងអថេរ <code>VITE_*</code> ឬហៅ <code>api.telegram.org</code> ដោយផ្ទាល់ពី Browser។
+        ត្រូវរក្សា Token ទុកតែក្នុង Server Environment Variable (<code>process.env.TELEGRAM_BOT_TOKEN</code>) ប៉ុណ្ណោះ។
+      </div>
+    </section>
+
+    <!-- SECTION 2: CONNECTION FLOW -->
+    <section id="flow-connect" class="section">
+      <h2 class="section-title"><span class="section-num">២</span> លំហូរទី ១៖ ការភ្ជាប់ Bot ទៅ Telegram Group / Channel</h2>
+      <p>
+        លំហូរនេះប្រើសម្រាប់ <strong>ម្ចាស់ហាង ឬ Admin</strong> ធ្វើការភ្ជាប់ Group ឬ Channel របស់ខ្លួនជាមួយប្រព័ន្ធតែម្តងគត់
+        ដើម្បីទទួលបាន <code>chat_id</code> ត្រឹមត្រូវ និងរក្សាទុកក្នុង Database។
+      </p>
+
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-step-dot">1</div>
+          <div class="flow-step-header">
+            <span class="flow-step-title">បង្កើត Bot តាមរយៈ @BotFather (ធ្វើតែម្តងសម្រាប់ប្រព័ន្ធទាំងមូល)</span>
+            <span class="pill pill-amber">Setup ដំបូង</span>
+          </div>
+          <ul>
+            <li>បើក Telegram → ស្វែងរក <code>@BotFather</code> → ផ្ញើពាក្យបញ្ជា <code>/newbot</code>។</li>
+            <li>កំណត់ឈ្មោះ Bot និង Username ដែលបញ្ចប់ដោយ <code>bot</code> (ឧ. <code>myshop_order_bot</code>)។</li>
+            <li>យក <strong>Bot Token</strong> ដាក់ក្នុង Backend <code>.env</code> ជា <code>TELEGRAM_BOT_TOKEN</code> និងដាក់ Username ក្នុង Frontend ជា <code>VITE_TELEGRAM_BOT_USERNAME</code>។</li>
+          </ul>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-dot">2</div>
+          <div class="flow-step-header">
+            <span class="flow-step-title">ម្ចាស់ហាងបន្ថែម Bot ចូល Group ឬ Channel តាម Deep Link</span>
+            <span class="pill pill-blue">Settings UI</span>
+          </div>
+          <p style="margin-bottom: 6px;">នៅទំព័រ <strong>General Settings</strong> ម្ចាស់ហាងចុចប៊ូតុងណាមួយក្នុងចំណោម ២ ខាងក្រោម៖</p>
+          <ul style="margin-bottom: 0;">
+            <li><strong>ភ្ជាប់ Group៖</strong> <code>https://t.me/&lt;BOT_USERNAME&gt;?startgroup=connect_shop</code></li>
+            <li><strong>ភ្ជាប់ Channel (ជាមួយសិទ្ធិ Admin)៖</strong> <code>https://t.me/&lt;BOT_USERNAME&gt;?startchannel&amp;admin=post_messages</code></li>
+          </ul>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-dot">3</div>
+          <div class="flow-step-header">
+            <span class="flow-step-title">បញ្ចូល Username, Link ឬ Chat ID រួចចុច «ផ្ទៀងផ្ទាត់ (Verify)»</span>
+            <span class="pill pill-blue">Frontend → Backend</span>
+          </div>
+          <p style="margin-bottom: 0;">
+            ម្ចាស់ហាងវាយ <code>@group_username</code>, <code>https://t.me/group_username</code>, ឬលេខ <code>-100...</code> →
+            Frontend (<code>telegramService.verifyGroup()</code>) ផ្ញើ <code>POST /api/telegram/verify</code> ភ្ជាប់ជាមួយ <code>Authorization: Bearer &lt;token&gt;</code>។
+          </p>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-dot">4</div>
+          <div class="flow-step-header">
+            <span class="flow-step-title">Backend ត្រួតពិនិត្យសុវត្ថិភាព និងហៅ Telegram <code>/getChat</code></span>
+            <span class="pill pill-purple">Backend API</span>
+          </div>
+          <ul style="margin-bottom: 0;">
+            <li>ពិនិត្យ Origin/Referer (<code>isAllowedOrigin</code>), ពិនិត្យ Bearer Token, និង Rate Limit (<strong>១៥ ដង/នាទី</strong>)។</li>
+            <li>បម្លែងទម្រង់ Input តាម <code>formatTelegramGroup()</code> (កាត់ <code>t.me/</code> ឬបន្ថែម <code>@</code> ស្វ័យប្រវត្តិ)។</li>
+            <li>ហៅ <code>GET https://api.telegram.org/bot&lt;TOKEN&gt;/getChat?chat_id=&lt;INPUT&gt;</code> ទៅ Telegram។</li>
+          </ul>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-dot">5</div>
+          <div class="flow-step-header">
+            <span class="flow-step-title">បង្ហាញស្ថានភាព «បានភ្ជាប់» និងរក្សាទុក <code>chat_id</code> ចូល Database</span>
+            <span class="pill pill-green">ជោគជ័យ</span>
+          </div>
+          <p style="margin-bottom: 0;">
+            Telegram ត្រឡប់ <code>{ chat_id, title, username, type }</code> → Frontend បំពេញ <code>chat_id</code> ចូល Form ដោយស្វ័យប្រវត្តិ។
+            ពេលម្ចាស់ហាងចុច <strong>«រក្សាទុកការផ្លាស់ប្តូរ»</strong> ប្រព័ន្ធនឹងរក្សាទុក <code>chat_id</code> ចូលក្នុងតារាង Settings របស់ហាង។
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: AUTO-SEND FLOW -->
+    <section id="flow-autosend" class="section">
+      <h2 class="section-title"><span class="section-num">៣</span> លំហូរទី ២៖ ការផ្ញើសារដោយស្វ័យប្រវត្តិ (Auto-Send Flow)</h2>
+      <p>
+        បន្ទាប់ពីហាងមាន <code>chat_id</code> ក្នុងប្រព័ន្ធហើយ គ្រប់ពេលមានព្រឹត្តិការណ៍កើតឡើង (ដូចជា <strong>ការបញ្ជាទិញថ្មី New Order</strong>
+        ឬ <strong>Order Sticker</strong>) Bot នឹងផ្ញើសារចូល Group/Channel ដោយស្វ័យប្រវត្តិ តាមលំដាប់ខាងក្រោម៖
+      </p>
+
+      <div class="flow-steps">
+        <div class="flow-step auto">
+          <div class="flow-step-dot">1</div>
+          <div class="flow-step-header">
+            <span class="flow-step-title">ព្រឹត្តិការណ៍កើតឡើង (Trigger) និងរក្សាទុកទិន្នន័យចូល Database ជាមុន</span>
+            <span class="pill pill-blue">Event / Order</span>
+          </div>
+          <p style="margin-bottom: 0;">
+            អតិថិជនចុចបញ្ជាទិញ → ប្រព័ន្ធបង្កើត និងរក្សាទុក Order ចូល Database ឱ្យជោគជ័យជាមុនសិន។
+            <strong>ចំណុចសំខាន់៖</strong> ត្រូវរុំការផ្ញើសារ Telegram ក្នុង <code>try/catch</code> (Non-Blocking) ដើម្បីកុំឱ្យបញ្ហា Telegram ធ្វើឱ្យការបញ្ជាទិញបរាជ័យ។
+          </p>
+        </div>
+
+        <div class="flow-step auto">
+          <div class="flow-step-dot">2</div>
+          <div class="flow-step-header">
+            <span class="flow-step-title">ស្វែងរក <code>chat_id</code> គោលដៅរបស់ហាង (<code>resolveChatId</code>)</span>
+            <span class="pill pill-purple">Lookup</span>
+          </div>
+          <ul style="margin-bottom: 0;">
+            <li><strong>ផ្លូវលឿន (Fast Path)៖</strong> បើ <code>order.chat_id</code> មានរួចហើយ (បញ្ជូនពី Cart/Storefront) ប្រើវាភ្លាមៗ ដោយមិនបាច់ហៅ API Settings ឡើងវិញ (ជៀសវាង 401 លើទំព័រសាធារណៈ)។</li>
+            <li><strong>ផ្លូវបម្រុង (Fallback)៖</strong> បើគ្មាន ប្រព័ន្ធប្រើ <code>order.shop_code</code> ហៅ <code>settingService.getByShopCode(shopCode)</code> ដើម្បីទាញយក <code>settings.chat_id</code>។</li>
+          </ul>
+        </div>
+
+        <div class="flow-step auto">
+          <div class="flow-step-dot">3</div>
+          <div class="flow-step-header">
+            <span class="flow-step-title">រៀបចំខ្លឹមសារសារជាទម្រង់ HTML និង Escape តួអក្សរពិសេស</span>
+            <span class="pill pill-purple">Format Message</span>
+          </div>
+          <p style="margin-bottom: 0;">
+            មុខងារ <code>buildOrderMessage(order, courier)</code> ឬ <code>buildStickerMessage(order, courier)</code> ផ្គុំព័ត៌មាន
+            លេខវិក្កយបត្រ ឈ្មោះអតិថិជន លេខទូរស័ព្ទ អាសយដ្ឋាន មុខទំនិញ និងតម្លៃសរុប ដោយឆ្លងកាត់ <code>escapeHtml()</code> គ្រប់ទិន្នន័យ
+            (បម្លែង <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>) ដើម្បីកុំឱ្យ Telegram ជួប Error ពេល Parse HTML។
+          </p>
+        </div>
+
+        <div class="flow-step auto">
+          <div class="flow-step-dot">4</div>
+          <div class="flow-step-header">
+            <span class="flow-step-title">ផ្ញើសំណើទៅ Backend Proxy <code>POST /api/telegram/send</code></span>
+            <span class="pill pill-blue">Frontend → Backend</span>
+          </div>
+          <p style="margin-bottom: 0;">
+            <code>telegramService.sendMessage(text, chatId)</code> ផ្ញើ JSON <code>{ chatId, text }</code> ទៅ Server។
+            Server ត្រួតពិនិត្យ <code>isAllowedOrigin</code>, Rate Limit (<strong>២០ ដង/នាទី</strong>), <code>isValidChatId</code> (<code>/^-?\d{5,20}$/</code>)
+            និងប្រវែងសារអតិបរមា <strong>៤,០៩៦ តួអក្សរ</strong>។
+          </p>
+        </div>
+
+        <div class="flow-step auto">
+          <div class="flow-step-dot">5</div>
+          <div class="flow-step-header">
+            <span class="flow-step-title">Backend ហៅ Telegram <code>/sendMessage</code> → សារលោតចូល Group / Channel ភ្លាមៗ</span>
+            <span class="pill pill-green">Auto-Sent ✓</span>
+          </div>
+          <p style="margin-bottom: 0;">
+            Server ហៅ <code>POST https://api.telegram.org/bot&lt;TOKEN&gt;/sendMessage</code> ដោយភ្ជាប់ <code>parse_mode: "HTML"</code>។
+            សារនឹងបង្ហាញភ្លាមៗក្នុង Telegram Group ឬ Channel របស់ហាង!
+          </p>
+        </div>
+      </div>
+
+      <h3>ឧទាហរណ៍ទម្រង់សារដែល Bot ផ្ញើចូល Telegram ដោយស្វ័យប្រវត្តិ</h3>
+      <div class="tg-preview-wrap">
+        <div class="tg-bubble">
+          <span class="tg-bot-name">🤖 Shop Order Bot</span>🛍 NEW ORDER
+
+🧾 <strong>វិក្កយបត្រ:</strong> ORD-2026-0018
+👤 <strong>អតិថិជន:</strong> សុខ ដារ៉ា
+📲 <strong>លេខទូរស័ព្ទ:</strong> 012 345 678
+📍 <strong>អាសយដ្ឋាន:</strong> ភ្នំពេញ (ខណ្ឌទួលគោក)
+📅 <strong>កាលបរិច្ឆេទ:</strong> 21/12/2026, 13:50
+🚚 <strong>សេវាដឹក:</strong> J&amp;T Express
+------------------------
+• កាហ្វេទឹកដោះគោទឹកកក × 2 — $2.50
+• នំប៉័ងសាច់ × 1 — $3.00
+------------------------
+🔹 <strong>Subtotal:</strong> $8.00
+🚚 <strong>Delivery:</strong> $1.50
+💰 <strong>Total:</strong> $9.50
+📊 <strong>Status:</strong> Pending
+          <div class="tg-time">13:50 ✓✓</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: GROUP VS CHANNEL -->
+    <section id="group-vs-channel" class="section">
+      <h2 class="section-title"><span class="section-num">៤</span> ភាពខុសគ្នារវាង Telegram Group និង Channel</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4>👥 Telegram Group <span class="pill pill-blue">ពិភាក្សាក្រុម</span></h4>
+          <ul>
+            <li><strong>ការបន្ថែម Bot៖</strong> Add Members ធម្មតា ឬប្រើ Deep Link <code>?startgroup=connect_shop</code>។</li>
+            <li><strong>សិទ្ធិ (Permission)៖</strong> អាចផ្ញើសារបានជាសមាជិកធម្មតា (តែបើ Group រឹតបន្តឹង ត្រូវដំឡើងជា <strong>Admin</strong>)។</li>
+            <li><strong>ទម្រង់ <code>chat_id</code>៖</strong> ជាលេខអវិជ្ជមាន (ឧ. <code>-4123456789</code> ឬ <code>-1001987654321</code> សម្រាប់ Supergroup)។</li>
+            <li><strong>សមស្របសម្រាប់៖</strong> ក្រុមការងារលក់ ឬក្រុមដឹកជញ្ជូន ដែលត្រូវឆ្លើយតប/ពិភាក្សាលើ Order ផ្ទាល់។</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>📢 Telegram Channel <span class="pill pill-purple">ផ្សព្វផ្សាយតែម្ខាង</span></h4>
+          <ul>
+            <li><strong>ការបន្ថែម Bot៖</strong> ត្រូវចូល Administrators → Add Admin ឬប្រើ <code>?startchannel&amp;admin=post_messages</code>។</li>
+            <li><strong>សិទ្ធិ (Permission)៖</strong> <strong>ចាំបាច់ត្រូវជា Administrator</strong> និងបើកសិទ្ធិ <code>Post Messages</code> ជាដាច់ខាត។</li>
+            <li><strong>ទម្រង់ <code>chat_id</code>៖</strong> លេខអវិជ្ជមានចាប់ផ្តើមដោយ <code>-100</code> ជានិច្ច (ឧ. <code>-1001987654321</code>)។</li>
+            <li><strong>សមស្របសម្រាប់៖</strong> កំណត់ត្រាការបញ្ជាទិញស្អាតៗ (Log) ដោយមិនឱ្យសមាជិកផ្សេងផ្ញើសាររំខាន។</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: API & FILE MAPPING -->
+    <section id="api-mapping" class="section">
+      <h2 class="section-title"><span class="section-num">៥</span> តារាងឯកសារ និង API Endpoints ក្នុងប្រព័ន្ធជាក់ស្តែង</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 26%;">ផ្នែក / ឯកសារ</th>
+              <th style="width: 24%;">Endpoint / មុខងារ</th>
+              <th style="width: 50%;">តួនាទីក្នុងលំហូរ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>TelegramConnectionSection.jsx</code></td>
+              <td>UI ទំព័រ Settings</td>
+              <td>បង្ហាញប៊ូតុង Deep Link (Group/Channel), ប្រអប់វាយ Username/ID, ហៅ <code>verifyGroup()</code> និងរក្សា <code>chat_id</code> ចូល Form។</td>
+            </tr>
+            <tr>
+              <td><code>src/services/telegramService.js</code></td>
+              <td><code>verifyGroup</code>, <code>resolveChatId</code>, <code>sendOrderToTelegram</code>, <code>sendStickerToTelegram</code></td>
+              <td>រៀបចំសារ HTML ដោយប្រើ <code>escapeHtml()</code>, រក <code>chat_id</code> និងហៅ Backend Proxy <code>/api/telegram/*</code>។</td>
+            </tr>
+            <tr>
+              <td><code>api/telegram/verify.js</code></td>
+              <td><code>POST /api/telegram/verify</code></td>
+              <td>ពិនិត្យ Origin + Bearer Auth + Rate Limit (15/នាទី) → ហៅ Telegram <code>/getChat</code> → ត្រឡប់ <code>chat_id, title, username, type</code>។</td>
+            </tr>
+            <tr>
+              <td><code>api/telegram/send.js</code></td>
+              <td><code>POST /api/telegram/send</code></td>
+              <td>ពិនិត្យ Origin + Rate Limit (20/នាទី) + Validation (<code>chatId</code> &amp; ប្រវែង ≤ 4096) → ហៅ Telegram <code>/sendMessage</code>។</td>
+            </tr>
+            <tr>
+              <td><code>api/telegram/_security.js</code></td>
+              <td><code>isAllowedOrigin</code>, <code>checkRateLimit</code>, <code>isValidChatId</code>, <code>formatTelegramGroup</code></td>
+              <td>មុខងារសុវត្ថិភាពរួម ការពារការហៅពីគេហទំព័រក្រៅ និងការពារ Spam។</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>ឧទាហរណ៍ Payload សម្រាប់ API ទាំង ២</h3>
+      <div class="grid-2">
+        <div>
+          <p style="margin-bottom: 4px;"><strong>1. ផ្ទៀងផ្ទាត់ (<code>POST /api/telegram/verify</code>)</strong></p>
+          <pre><code>// Request
+{ "group": "https://t.me/my_shop_orders" }
+
+// Response (200 OK)
+{
+  "success": true,
+  "data": {
+    "chat_id": "-1001987654321",
+    "title": "My Shop Orders",
+    "username": "my_shop_orders",
+    "type": "supergroup"
+  }
+}</code></pre>
+        </div>
+        <div>
+          <p style="margin-bottom: 4px;"><strong>2. ផ្ញើសារស្វ័យប្រវត្តិ (<code>POST /api/telegram/send</code>)</strong></p>
+          <pre><code>// Request
+{
+  "chatId": "-1001987654321",
+  "text": "&lt;b&gt;🛍 NEW ORDER&lt;/b&gt;\nវិក្កយបត្រ: ORD-0018"
+}
+
+// Response (200 OK)
+{
+  "success": true,
+  "data": { "ok": true, "result": { "message_id": 42 } }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: SECURITY -->
+    <section id="security" class="section">
+      <h2 class="section-title"><span class="section-num">៦</span> បញ្ជីត្រួតពិនិត្យសុវត្ថិភាព និងគុណភាព (Best Practices)</h2>
+      <ul class="checklist">
+        <li><strong>លាក់ Bot Token លើ Server៖</strong> រក្សា <code>TELEGRAM_BOT_TOKEN</code> ក្នុង Backend Environment Variable ប៉ុណ្ណោះ ហើយហាម Commit <code>.env</code> ចូល Git។</li>
+        <li><strong>ការពារ Origin &amp; Authentication៖</strong> កំណត់ <code>ALLOWED_ORIGINS</code> និងតម្រូវឱ្យមាន <code>Bearer Token</code> សម្រាប់ការ Verify Group/Channel។</li>
+        <li><strong>Validation តឹងរ៉ឹង៖</strong> ពិនិត្យ <code>chat_id</code> ដោយ Regex <code>/^-?\d{5,20}$/</code> និងកំណត់ប្រវែងសារមិនឱ្យលើស <strong>៤,០៩៦ តួអក្សរ</strong> (ដែនកំណត់របស់ Telegram)។</li>
+        <li><strong>ប្រើ <code>escapeHtml()</code> ជានិច្ច៖</strong> រាល់ឈ្មោះអតិថិជន ឈ្មោះទំនិញ ឬអាសយដ្ឋាន អាចមានសញ្ញា <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code> — ត្រូវ Escape មុនផ្ញើជានិច្ច។</li>
+        <li><strong>Non-Blocking Notification៖</strong> ការផ្ញើសារ Telegram មិនត្រូវរាំងស្ទះការបង្កើត Order ទេ (រុំក្នុង <code>try/catch</code> ហើយ Log Error ទុកជំនួសវិញ)។</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 7: TROUBLESHOOTING -->
+    <section id="troubleshooting" class="section">
+      <h2 class="section-title"><span class="section-num">៧</span> បញ្ហាដែលជួបញឹកញាប់ និងវិធីដោះស្រាយ</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%;">Error / បញ្ហា</th>
+              <th style="width: 34%;">មូលហេតុ</th>
+              <th style="width: 38%;">វិធីដោះស្រាយ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>400: chat not found</code></td>
+              <td>មិនទាន់បានបន្ថែម Bot ចូល Group/Channel ឬវាយ Username/ID ខុស (ឬ Group ជា Private តែវាយ Username)។</td>
+              <td>បន្ថែម Bot ចូល Group/Channel ជាមុនសិន (ដំឡើងជា Admin) រួច Verify ម្តងទៀត ឬប្រើលេខ <code>-100...</code> ផ្ទាល់។</td>
+            </tr>
+            <tr>
+              <td><code>403: need administrator rights</code></td>
+              <td>Bot នៅក្នុង Channel ប៉ុន្តែមិនមែនជា Admin ឬមិនបានបើកសិទ្ធិ Post Messages។</td>
+              <td>ចូល Channel → Administrators → ជ្រើស Bot → បើកសិទ្ធិ <strong>Post Messages</strong>។</td>
+            </tr>
+            <tr>
+              <td><code>400: can't parse entities</code></td>
+              <td>មានសញ្ញា <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code> មិនបាន Escape ក្នុងអត្ថបទ HTML (ឧ. <code>J&amp;T</code>)។</td>
+              <td>បញ្ជូនទិន្នន័យទាំងអស់តាមមុខងារ <code>escapeHtml()</code> មុនផ្គុំសារ។</td>
+            </tr>
+            <tr>
+              <td><code>403: Forbidden origin</code></td>
+              <td>Domain របស់ Frontend មិនដូច Host របស់ API ឬមិនទាន់ដាក់ក្នុង <code>ALLOWED_ORIGINS</code>។</td>
+              <td>បន្ថែម Domain របស់ Frontend ចូលក្នុង Environment Variable <code>ALLOWED_ORIGINS</code> លើ Server។</td>
+            </tr>
+            <tr>
+              <td><code>429: Too many requests</code></td>
+              <td>ផ្ញើសារលឿនពេក លើសដែនកំណត់ Rate Limit របស់ Backend ឬ Telegram។</td>
+              <td>ពន្យារពេលផ្ញើ (Retry) ឬប្រើ Queue ប្រសិនបើមានការផ្ញើសារច្រើនព្រមគ្នា។</td>
+            </tr>
+            <tr>
+              <td><code>500: Telegram bot token is not configured</code></td>
+              <td>មិនទាន់បានកំណត់ <code>TELEGRAM_BOT_TOKEN</code> លើ Server / Vercel។</td>
+              <td>បន្ថែម <code>TELEGRAM_BOT_TOKEN</code> ក្នុង Environment Variables ហើយ Redeploy / Restart Server។</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      ឯកសារលំហូរការងារ Auto-Send Telegram Bot (ភាសាខ្មែរ) • បើកមើលបានផ្ទាល់លើ Browser គ្រប់ប្រភេទ
+    </footer>
+  </div>
+</body>
+</html>

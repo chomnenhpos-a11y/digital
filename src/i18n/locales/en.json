@@ -466,6 +466,7 @@
     "summary": "Order Summary",
     "discount": "Discount",
     "checkout": "Checkout",
+    "checkoutAndPrint": "Checkout & Print",
     "checkingOut": "Checking out...",
     "paymentProcessing": "Processing...",
     "orderConfirmation": "Confirm Order",

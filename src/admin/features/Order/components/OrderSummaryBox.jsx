@@ -1,4 +1,5 @@
 import React from "react";
+import { Printer } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
 
@@ -7,8 +8,10 @@ export default function OrderSummaryBox({
   discount = 0,
   delivery = 0,
   onCheckout,
+  onCheckoutAndPrint,
   disabled,
   isSubmitting = false,
+  submittingAction = null,
   compact = false,
 }) {
   const { t } = useTranslation();
@@ -16,6 +19,61 @@ export default function OrderSummaryBox({
   const safeDiscount = Number(discount) || 0;
   const safeDelivery = Number(delivery) || 0;
   const total = safeSubtotal - safeDiscount + safeDelivery;
+
+  const isDisabled = disabled || isSubmitting;
+  const isCheckoutLoading =
+    isSubmitting && (!submittingAction || submittingAction === "checkout");
+  const isCheckoutAndPrintLoading =
+    isSubmitting && submittingAction === "checkoutAndPrint";
+
+  const actionButtons = (
+    <div className={onCheckoutAndPrint ? "grid grid-cols-2 gap-2" : "w-full"}>
+      <button
+        type="button"
+        onClick={onCheckout}
+        disabled={isDisabled}
+        className={`w-full flex items-center justify-center gap-1.5 py-3 px-3 font-bold text-sm rounded transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ${
+          onCheckoutAndPrint
+            ? "bg-green-500 border-green-500 text-white hover:bg-green-600"
+            : "bg-[#9d1159] hover:bg-[#850b4a] text-white"
+        }`}
+      >
+        {isCheckoutLoading ? (
+          <DotCircleWithLabelDemo
+            size="sm"
+            label={t("order.checkingOut", "Checking out...")}
+            className="flex-row gap-2"
+          />
+        ) : (
+          t('order.checkout')
+        )}
+      </button>
+
+      {onCheckoutAndPrint && (
+        <button
+          type="button"
+          onClick={onCheckoutAndPrint}
+          disabled={isDisabled}
+          className="w-full flex items-center justify-center gap-1.5 py-3 px-3 bg-[#9d1159] hover:bg-[#850b4a] text-white font-bold text-sm rounded transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+        >
+          {isCheckoutAndPrintLoading ? (
+            <DotCircleWithLabelDemo
+              size="sm"
+              label={t("order.checkingOut", "Checking out...")}
+              className="flex-row gap-2"
+            />
+          ) : (
+            <>
+              <Printer size={16} className="shrink-0" />
+              <span className="truncate">
+                {t('order.checkoutAndPrint', 'Checkout & Print')}
+              </span>
+            </>
+          )}
+        </button>
+      )}
+    </div>
+  );
 
   if (compact) {
     return (
@@ -38,21 +96,7 @@ export default function OrderSummaryBox({
           </span>
         </div>
 
-        <button
-          onClick={onCheckout}
-          disabled={disabled || isSubmitting}
-          className="w-full flex items-center justify-center gap-2 py-3 bg-[#9d1159] hover:bg-[#850b4a] text-white font-bold rounded transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-        >
-          {isSubmitting ? (
-            <DotCircleWithLabelDemo
-              size="sm"
-              label={t("order.checkingOut", "Checking out...")}
-              className="flex-row gap-2"
-            />
-          ) : (
-            t('order.checkout')
-          )}
-        </button>
+        {actionButtons}
       </div>
     );
   }
@@ -100,22 +144,8 @@ export default function OrderSummaryBox({
         </span>
       </div>
 
-      {/* Checkout Button */}
-      <button
-        onClick={onCheckout}
-        disabled={disabled || isSubmitting}
-        className="w-full flex items-center justify-center gap-2 py-3 bg-[#9d1159] hover:bg-[#850b4a] text-white font-bold rounded transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed mt-4"
-      >
-        {isSubmitting ? (
-          <DotCircleWithLabelDemo
-            size="sm"
-            label={t("order.checkingOut", "Checking out...")}
-            className="flex-row gap-2"
-          />
-        ) : (
-          t('order.checkout')
-        )}
-      </button>
+      {/* Checkout Buttons */}
+      <div className="mt-4">{actionButtons}</div>
     </div>
   );
 }
