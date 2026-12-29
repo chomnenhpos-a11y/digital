@@ -19,7 +19,20 @@ const TABS = [
     labelKey: "settings.tabShopIdentity",
     labelFallback: "Shop Identity",
     icon: Store,
-    fields: ["shop_name", "phone", "bio_shop", "address", "logo"],
+    fields: [
+      "shop_name",
+      "phone",
+      "bio_shop",
+      "address",
+      "logo",
+      "cover",
+      "open_time",
+      "close_time",
+      "currency_mode",
+      "primary_currency",
+      "secondary_currency",
+      "exchange_rate",
+    ],
   },
   {
     id: "telegram",
@@ -99,13 +112,16 @@ const GeneralSettings = () => {
     handleCancel,
     // Upload handlers
     handleLogoChange,
+    handleCoverChange,
     handleQrUploadChange,
     handleSupportChange,
     handleClearLogo,
+    handleClearCover,
     handleClearQr,
     handleClearSupport,
     // Previews
     logoPreview,
+    coverPreview,
     qrPreview,
     qrFileName,
     supportFileName,
@@ -313,6 +329,10 @@ const GeneralSettings = () => {
                       logoPreview={logoPreview}
                       handleLogoChange={handleLogoChange}
                       handleClearLogo={handleClearLogo}
+                      coverPreview={coverPreview}
+                      handleCoverChange={handleCoverChange}
+                      handleClearCover={handleClearCover}
+                      settingData={settingData}
                     />
                   )}
                   {index === 1 && (

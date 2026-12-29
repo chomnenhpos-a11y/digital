@@ -29,11 +29,13 @@ import { useBestSellers } from "../../../../hooks/useBestSellers";
 import RecommendedProducts from "../components/RecommendedProducts";
 import ProductMediaGuides from "../components/ProductMediaGuides.jsx";
 import { useTranslation } from "react-i18next";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 import { getCategoryDisplayName } from "../../../../admin/features/Categories/utils/categoryUtils";
 import { buildPreservedShopPath } from "../../cart/utils/staffReferral";
 
 export default function ProductDetail() {
   const { t, i18n } = useTranslation();
+  const { formatDual, formatPrimary, formatDualText } = useShopCurrency();
   const { shop_code, id } = useParams();
 
   const { addToCart, setIsCartOpen } = useCart();
@@ -412,14 +414,21 @@ export default function ProductDetail() {
                   {name}
                 </h1>
 
-                <div className="flex items-baseline gap-2">
-                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-500 font-black text-xl sm:text-2xl tracking-tight">
-                    ${displayPrice.toFixed(2)}
-                  </span>
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <span className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-500 font-black text-xl sm:text-2xl tracking-tight">
+                      {formatDual(displayPrice).primary}
+                    </span>
 
-                  {originalPrice && (
-                    <span className="text-slate-400 text-xs sm:text-sm line-through font-medium">
-                      ${originalPrice.toFixed(2)}
+                    {originalPrice && (
+                      <span className="text-slate-400 text-xs sm:text-sm line-through font-medium">
+                        {formatPrimary(originalPrice)}
+                      </span>
+                    )}
+                  </div>
+                  {formatDual(displayPrice).secondary && (
+                    <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+                      {formatDual(displayPrice).secondary}
                     </span>
                   )}
                 </div>
@@ -429,7 +438,7 @@ export default function ProductDetail() {
                     <Gift size={14} className="text-emerald-600 dark:!text-white" />
 
                     <span>
-                      {t('product.youSaved', { amount: Number(savingsAmount).toFixed(2) })}
+                      {t('product.youSaved', { amount: formatDualText(savingsAmount) })}
                     </span>
                   </div>
                 )}

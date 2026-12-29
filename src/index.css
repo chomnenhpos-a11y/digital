@@ -520,110 +520,115 @@ html.dark .price-range-slider::-moz-range-thumb {
     --tw-ring-color: #5092D5 !important;
   }
 
-  /* ─── Dark Mode Solid Status Badges & Status Selects (bg-*-500 + text-white) ─── */
-  html.dark .bg-red-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-red-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  /* ─── Solid Status Badges, Status Selects & Action Pills (bg-*-500 + text-white in Light & Dark Mode) ─── */
+  .bg-red-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-red-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #ef4444 !important;
     color: #ffffff !important;
     border-color: #ef4444 !important;
   }
 
-  html.dark .bg-rose-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-rose-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-rose-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-rose-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #f43f5e !important;
     color: #ffffff !important;
     border-color: #f43f5e !important;
   }
 
-  html.dark .bg-amber-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-amber-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-amber-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-amber-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #f59e0b !important;
     color: #ffffff !important;
     border-color: #f59e0b !important;
   }
 
-  html.dark .bg-yellow-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-yellow-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-yellow-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-yellow-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #eab308 !important;
     color: #ffffff !important;
     border-color: #eab308 !important;
   }
 
-  html.dark .bg-orange-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-orange-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-orange-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-orange-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #f97316 !important;
     color: #ffffff !important;
     border-color: #f97316 !important;
   }
 
-  html.dark .bg-green-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-green-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-green-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-green-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #22c55e !important;
     color: #ffffff !important;
     border-color: #22c55e !important;
   }
 
-  html.dark .bg-emerald-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-emerald-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-emerald-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-emerald-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #10b981 !important;
     color: #ffffff !important;
     border-color: #10b981 !important;
   }
 
-  html.dark .bg-teal-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-teal-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-teal-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-teal-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #14b8a6 !important;
     color: #ffffff !important;
     border-color: #14b8a6 !important;
   }
 
-  html.dark .bg-cyan-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-cyan-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-cyan-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-cyan-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #06b6d4 !important;
     color: #ffffff !important;
     border-color: #06b6d4 !important;
   }
 
-  html.dark .bg-sky-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-sky-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-sky-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-sky-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #0ea5e9 !important;
     color: #ffffff !important;
     border-color: #0ea5e9 !important;
   }
 
-  html.dark .bg-blue-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-blue-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-blue-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-blue-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #3b82f6 !important;
     color: #ffffff !important;
     border-color: #3b82f6 !important;
   }
 
-  html.dark .bg-indigo-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-indigo-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-indigo-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-indigo-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #6366f1 !important;
     color: #ffffff !important;
     border-color: #6366f1 !important;
   }
 
-  html.dark .bg-violet-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-violet-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-violet-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-violet-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #8b5cf6 !important;
     color: #ffffff !important;
     border-color: #8b5cf6 !important;
   }
 
-  html.dark .bg-purple-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-purple-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-purple-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-purple-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #a855f7 !important;
     color: #ffffff !important;
     border-color: #a855f7 !important;
   }
 
-  html.dark .bg-pink-100:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .bg-pink-50:not(#print-page-root *):not(#barcode-print-page-root *) {
+  .bg-pink-100:not(#print-page-root *):not(#barcode-print-page-root *),
+  .bg-pink-50:not(#print-page-root *):not(#barcode-print-page-root *) {
     background-color: #ec4899 !important;
     color: #ffffff !important;
     border-color: #ec4899 !important;
+  }
+
+  select.bg-\[\#870d4c\]\/10:not(#print-page-root *):not(#barcode-print-page-root *) {
+    background-color: #870d4c !important;
+    color: #ffffff !important;
   }
 
   html.dark select.bg-\[\#870d4c\]\/10:not(#print-page-root *):not(#barcode-print-page-root *) {
@@ -631,8 +636,8 @@ html.dark .price-range-slider::-moz-range-thumb {
     color: #ffffff !important;
   }
 
-  /* Ensure child icons/spans/paragraphs inside dark status badges & alert banners stay white */
-  html.dark :is(.bg-red-100, .bg-red-50, .bg-rose-100, .bg-rose-50, .bg-amber-100, .bg-amber-50, .bg-yellow-100, .bg-yellow-50, .bg-orange-100, .bg-orange-50, .bg-green-100, .bg-green-50, .bg-emerald-100, .bg-emerald-50, .bg-teal-100, .bg-teal-50, .bg-cyan-100, .bg-cyan-50, .bg-sky-100, .bg-sky-50, .bg-blue-100, .bg-blue-50, .bg-indigo-100, .bg-indigo-50, .bg-violet-100, .bg-violet-50, .bg-purple-100, .bg-purple-50, .bg-pink-100, .bg-pink-50):not(#print-page-root *):not(#barcode-print-page-root *) > :is(svg, span, p) {
+  /* Ensure child icons/spans/paragraphs inside solid status badges & alert banners stay white */
+  :is(.bg-red-100, .bg-red-50, .bg-rose-100, .bg-rose-50, .bg-amber-100, .bg-amber-50, .bg-yellow-100, .bg-yellow-50, .bg-orange-100, .bg-orange-50, .bg-green-100, .bg-green-50, .bg-emerald-100, .bg-emerald-50, .bg-teal-100, .bg-teal-50, .bg-cyan-100, .bg-cyan-50, .bg-sky-100, .bg-sky-50, .bg-blue-100, .bg-blue-50, .bg-indigo-100, .bg-indigo-50, .bg-violet-100, .bg-violet-50, .bg-purple-100, .bg-purple-50, .bg-pink-100, .bg-pink-50):not(#print-page-root *):not(#barcode-print-page-root *) > :is(svg, span, p) {
     color: #ffffff !important;
   }
 

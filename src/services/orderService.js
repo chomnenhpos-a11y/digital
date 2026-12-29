@@ -32,12 +32,67 @@ export const orderService = {
       throw error;
     }
   },
-  createPOSOrder: async (orderData) => {
-    try{
-      const response = await axiosClient.post(API_ENDPOINTS.POS.CREATE, orderData);
+  createPOSOrder: async (orderData, { idempotencyKey } = {}) => {
+    try {
+      const headers = {};
+      if (idempotencyKey) {
+        headers['Idempotency-Key'] = idempotencyKey;
+      }
+      const response = await axiosClient.post(API_ENDPOINTS.POS.CREATE, orderData, { headers });
       return response.data;
     } catch (error) {
       console.error('Order API Error [createPOSOrder]:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message,
+      });
+      throw error;
+    }
+  },
+  createOnlineOrder: async (orderData, { idempotencyKey } = {}) => {
+    try {
+      const headers = {};
+      if (idempotencyKey) {
+        headers['Idempotency-Key'] = idempotencyKey;
+      }
+      const response = await axiosClient.post(API_ENDPOINTS.ONLINE.CREATE, orderData, { headers });
+      return response.data;
+    } catch (error) {
+      console.error('Order API Error [createOnlineOrder]:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message,
+      });
+      throw error;
+    }
+  },
+  addOrderPayment: async (id, paymentData, { idempotencyKey } = {}) => {
+    try {
+      const headers = {};
+      if (idempotencyKey) {
+        headers['Idempotency-Key'] = idempotencyKey;
+      }
+      const response = await axiosClient.post(
+        API_ENDPOINTS.ORDERS.ADD_PAYMENT(id),
+        paymentData,
+        { headers }
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Order API Error [addOrderPayment]:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message,
+      });
+      throw error;
+    }
+  },
+  updateOrderStatus: async (id, status) => {
+    try {
+      const response = await axiosClient.patch(API_ENDPOINTS.ORDERS.UPDATE_STATUS(id), { status });
+      return response.data;
+    } catch (error) {
+      console.error('Order API Error [updateOrderStatus]:', {
         status: error.response?.status,
         data: error.response?.data,
         message: error.message,

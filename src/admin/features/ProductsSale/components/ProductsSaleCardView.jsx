@@ -1,10 +1,14 @@
 import React from "react";
 import { Package, Receipt, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { formatSaleDate, formatSaleAmount } from "../schemas/productsaleSchemas";
+import { formatSaleDate } from "../schemas/productsaleSchemas";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 function Card({ row }) {
   const { t } = useTranslation();
+  const { formatDual } = useShopCurrency();
+  const totalFmt = formatDual(row.total_price);
+  const priceFmt = formatDual(row.price);
 
   return (
     <div className="bg-white border border-slate-200 rounded p-4 shadow-xs hover:shadow-md transition-shadow">
@@ -22,9 +26,16 @@ function Card({ row }) {
             </p>
           </div>
         </div>
-        <span className="shrink-0 text-sm font-bold text-[#0d874c] dark:text-[#4ade80]">
-          {formatSaleAmount(row.total_price)}
-        </span>
+        <div className="shrink-0 text-right leading-tight">
+          <div className="text-sm font-bold text-[#0d874c] dark:text-[#4ade80]">
+            {totalFmt.primary}
+          </div>
+          {totalFmt.secondary && (
+            <div className="text-[11px] text-slate-400 mt-0.5">
+              {totalFmt.secondary}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
@@ -38,7 +49,10 @@ function Card({ row }) {
           <p className="text-slate-400 mb-0.5">
             {t("productsSale.price") || "Price"}
           </p>
-          <p className="font-semibold text-slate-700">{formatSaleAmount(row.price)}</p>
+          <p className="font-semibold text-slate-700 leading-tight">{priceFmt.primary}</p>
+          {priceFmt.secondary && (
+            <p className="text-[11px] text-slate-400">{priceFmt.secondary}</p>
+          )}
         </div>
         <div className="col-span-2 flex items-start gap-1.5">
           <Receipt size={13} className="text-slate-400 mt-0.5 shrink-0" />

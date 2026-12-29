@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Plus, Edit, SlidersHorizontal, Search, ImageOff, Trash } from 'lucide-react'
+import { Plus, Edit, SlidersHorizontal, Search, ImageOff, Trash, Layers } from 'lucide-react'
 import { useCategories } from '../hooks/useCategories'
 import CategoryForm from '../components/CategoryForm'
 import DataTable from '../../../components/common/DataTable'
@@ -165,6 +165,7 @@ export default function AdminCategories() {
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
+        icon={Layers}
         title={editingCategory ? t('category.editTitle') : t('category.addTitle')}
       >
         <CategoryForm

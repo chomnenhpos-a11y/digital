@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Settings, LayoutDashboard, ShoppingBag, Users } from 'lucide-react';
 import Button from '../../../components/common/Button';
 import { useTranslation } from 'react-i18next';
+import SectionHeader from './common/SectionHeader';
 
 export default function PermissionSettings() {
   const { t } = useTranslation();
@@ -18,10 +19,12 @@ export default function PermissionSettings() {
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
-      <div className="mb-6 pb-6 border-b border-slate-100">
-        <h3 className="text-lg font-bold text-slate-800">{t('settings.permissions')}</h3>
-        <p className="text-sm text-slate-500 mt-1">{t('settings.permissionsDesc')}</p>
-      </div>
+      <SectionHeader
+        icon={Settings}
+        title={t('settings.permissions')}
+        description={t('settings.permissionsDesc')}
+        className="mb-6 pb-6 border-b border-slate-100"
+      />
 
       {/* Global Maintenance Mode */}
       <div className="bg-red-50 border border-red-100 rounded p-6 flex items-center justify-between gap-4">

@@ -3,8 +3,11 @@ import { IoGift } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Image as ImageIcon, } from "lucide-react";
 import Badge from "../../../../client/components/common/Badge";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
+
 export default function ProductSelectCard({ product, onSelect }) {
   const { t } = useTranslation();
+  const { formatDual, formatPrimary, formatDualText } = useShopCurrency();
 
   const stock = Math.max(
     0,
@@ -97,15 +100,20 @@ export default function ProductSelectCard({ product, onSelect }) {
       <div className="my-1.5">
         <div className="flex items-center flex-wrap gap-1.5">
           <span className="font-bold text-green-600 text-xs sm:text-sm">
-            ${salePrice.toFixed(2)}
+            {formatDual(salePrice).primary}
           </span>
 
-          {price > 0 && (
+          {price > 0 && price > salePrice && (
             <span className="font-normal text-slate-400 text-[11px]">
-              <del>${price.toFixed(2)}</del>
+              <del>{formatPrimary(price)}</del>
             </span>
           )}
         </div>
+        {formatDual(salePrice).secondary && (
+          <div className="text-[10px] font-medium text-slate-500">
+            {formatDual(salePrice).secondary}
+          </div>
+        )}
 
         <div className="flex items-center gap-1 min-h-[20px]">
           {discountPrice > 0 && salePrice < price ? (
@@ -113,7 +121,7 @@ export default function ProductSelectCard({ product, onSelect }) {
               <IoGift size={13} className="text-[#870d4c] flex-shrink-0" />
 
               <span className="text-[10px] font-khmer text-[#870d4c] rounded line-clamp-1">
-                {t("sales.save")} ${discountPrice.toFixed(2)}
+                {t("sales.save")} {formatDualText(discountPrice)}
               </span>
             </>
           ) : null}

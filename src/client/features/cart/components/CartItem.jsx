@@ -1,9 +1,11 @@
 import { Minus, Plus, Trash2 } from "lucide-react"
 import { useCart } from "../../../../context/CartContext"
 import { useTranslation } from "react-i18next";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 export default function CartItem({ item }) {
   const { t } = useTranslation();
+  const { formatDual } = useShopCurrency();
   const {
     updateQuantity,
     removeFromCart,
@@ -11,6 +13,8 @@ export default function CartItem({ item }) {
 
   const unitPrice = Number(item.salePrice || item.price || 0)
   const itemTotal = unitPrice * item.quantity
+  const unitFormatted = formatDual(unitPrice)
+  const totalFormatted = formatDual(itemTotal)
 
   return (
     <div className="flex gap-3 p-3 bg-slate-50 rounded border border-slate-100 items-center">
@@ -35,9 +39,16 @@ export default function CartItem({ item }) {
           </button>
         </div>
 
-        <p className="text-red-700 font-bold text-sm mt-0.5">
-          ${unitPrice.toFixed(2)}
-        </p>
+        <div className="flex items-baseline gap-1.5 mt-0.5 flex-wrap">
+          <p className="text-red-700 font-bold text-sm">
+            {unitFormatted.primary}
+          </p>
+          {unitFormatted.secondary && (
+            <span className="text-[11px] text-slate-500">
+              ({unitFormatted.secondary})
+            </span>
+          )}
+        </div>
 
         <div className="flex items-center justify-between mt-2.5">
           <div className="flex items-center border border-slate-200 bg-white rounded overflow-hidden shadow-2xs">
@@ -70,9 +81,16 @@ export default function CartItem({ item }) {
             </button>
           </div>
 
-          <p className="font-bold text-sm text-slate-900">
-            ${itemTotal.toFixed(2)}
-          </p>
+          <div className="text-right">
+            <p className="font-bold text-sm text-slate-900">
+              {totalFormatted.primary}
+            </p>
+            {totalFormatted.secondary && (
+              <p className="text-[11px] text-slate-500">
+                {totalFormatted.secondary}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>

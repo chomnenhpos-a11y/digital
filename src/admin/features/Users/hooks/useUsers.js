@@ -82,17 +82,44 @@ export function useUsers() {
     setIsSubmitting(true);
 
     try {
-      const payload = {
-        name: data.name,
-        email: data.email || "",
-        role: data.role || "User",
-        status: data.status || "0",
-        token: "",
-      };
+      const hasFileUpload = data.profile instanceof File;
+      const shouldClearProfile = Boolean(data._profileCleared);
+
+      let payload;
+      if (hasFileUpload || shouldClearProfile) {
+        const formData = new FormData();
+        formData.append("name", data.name);
+        formData.append("email", data.email || "");
+        formData.append("role", data.role || "User");
+        formData.append("status", String(data.status ?? "0"));
+
+        if (hasFileUpload) {
+          formData.append("profile", data.profile);
+        } else if (shouldClearProfile) {
+          formData.append("profile", "");
+        }
+
+        if (data.password) {
+          formData.append("password", data.password);
+          formData.append("confirmPassword", data.confirmPassword || "");
+        }
+
+        payload = formData;
+      } else {
+        payload = {
+          name: data.name,
+          email: data.email || "",
+          role: data.role || "User",
+          status: Number(data.status ?? 0),
+        };
+
+        if (data.password) {
+          payload.password = data.password;
+          payload.confirmPassword = data.confirmPassword || "";
+        }
+      }
 
       if (editingUser) {
-        payload.id = editingUser.id;
-
         const res = await updateMutation.mutateAsync({ id: editingUser.id, data: payload });
 
         closeModal();
@@ -105,9 +132,6 @@ export function useUsers() {
           showConfirmButton: false,
         });
       } else {
-        payload.password = data.password;
-        payload.confirmPassword = data.confirmPassword;
-
         const res = await createMutation.mutateAsync(payload);
 
         closeModal();

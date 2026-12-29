@@ -6,6 +6,7 @@ import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { orderUpdateSchema } from "../schemas/orderUpdateSchema";
 import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 function SearchableProductSelect({ value, onChange, products, hasError }) {
   const { t } = useTranslation();
@@ -93,6 +94,14 @@ function SearchableProductSelect({ value, onChange, products, hasError }) {
 
 export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubmitting }) {
   const { t } = useTranslation();
+  const {
+    primarySymbol,
+    secondarySymbol,
+    hasSecondary,
+    exchangeRate,
+    formatDualText,
+  } = useShopCurrency();
+  const [deliveryCurrency, setDeliveryCurrency] = useState("primary");
   const { data: products = [] } = useProductsQuery();
 
   const { register, control, handleSubmit, watch, setValue, reset, formState: { errors } } = useForm({
@@ -118,6 +127,7 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
       const rawPhone = initialData.customerPhone || initialData.phone || "";
       const formattedPhone = rawPhone.startsWith("+855") ? rawPhone.slice(4) : rawPhone;
 
+      setDeliveryCurrency("primary");
       reset({
         status: initialData.status || "Pending",
         paymentStatus: initialData.paymentStatus || "Unpaid",
@@ -141,7 +151,23 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
   }, [initialData, products, reset]);
 
   const watchItems = watch("items") || [];
-  const deliveryFee = Number(watch("deliveryFee") || 0);
+  const rawDeliveryFee = Number(watch("deliveryFee") || 0);
+  const deliveryFee =
+    deliveryCurrency === "secondary" && hasSecondary && exchangeRate > 0
+      ? rawDeliveryFee / exchangeRate
+      : rawDeliveryFee;
+
+  const handleDeliveryCurrencyChange = (nextCurrency) => {
+    if (nextCurrency === deliveryCurrency) return;
+    if (hasSecondary && exchangeRate > 0 && rawDeliveryFee > 0) {
+      const converted =
+        nextCurrency === "secondary"
+          ? Number((rawDeliveryFee * exchangeRate).toFixed(0))
+          : Number((rawDeliveryFee / exchangeRate).toFixed(2));
+      setValue("deliveryFee", converted, { shouldValidate: true });
+    }
+    setDeliveryCurrency(nextCurrency);
+  };
 
   const calcSubtotal = watchItems.reduce((sum, item) => {
     return sum + (Number(item.price || 0) * Number(item.quantity || 0));
@@ -149,7 +175,11 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
   const calcTotal = calcSubtotal + deliveryFee;
 
   const onFormSubmit = (data) => {
-    onSubmit(data);
+    const normalizedFee =
+      deliveryCurrency === "secondary" && hasSecondary && exchangeRate > 0
+        ? Number((Number(data.deliveryFee || 0) / exchangeRate).toFixed(2))
+        : Number(data.deliveryFee || 0);
+    onSubmit({ ...data, deliveryFee: normalizedFee });
   };
 
   return (
@@ -185,6 +215,7 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
               className="w-full h-10 text-sm rounded border border-slate-300 hover:border-slate-400 px-3 bg-white text-slate-800 outline-none focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors"
             >
               <option value="Paid">{t('order.paidTitle')}</option>
+              <option value="Partial">{t('payment.partial', 'Partial')}</option>
               <option value="Unpaid">{t('order.unpaidTitle')}</option>
             </select>
             {errors.paymentStatus && <p className="text-red-500 text-xs mt-1">{errors.paymentStatus.message}</p>}
@@ -227,13 +258,31 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
             <label className="text-xs font-semibold text-slate-700">
               {t('order.deliveryFeeTitle')} <span className="text-red-500">*</span>
             </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium">$</span>
+            <div
+              className={`flex items-center w-full h-10 bg-white border rounded overflow-hidden focus-within:border-[#870d4c] focus-within:ring-2 focus-within:ring-[#870d4c]/20 transition-colors ${
+                errors.deliveryFee ? 'border-red-500' : 'border-slate-300 hover:border-slate-400'
+              }`}
+            >
+              {hasSecondary ? (
+                <select
+                  aria-label="Delivery fee currency"
+                  value={deliveryCurrency}
+                  onChange={(e) => handleDeliveryCurrencyChange(e.target.value)}
+                  className="h-full px-2.5 bg-slate-50 border-r border-slate-300 text-xs font-bold text-slate-700 outline-none cursor-pointer shrink-0"
+                >
+                  <option value="primary">{primarySymbol}</option>
+                  <option value="secondary">{secondarySymbol}</option>
+                </select>
+              ) : (
+                <span className="px-3 text-slate-500 text-sm font-semibold select-none flex items-center bg-slate-50 border-r border-slate-300 h-full shrink-0">
+                  {primarySymbol}
+                </span>
+              )}
               <input
                 type="number"
-                step="0.01"
+                step="any"
                 {...register("deliveryFee")}
-                className={`w-full h-10 pl-8 pr-3 text-sm bg-white text-slate-800 border rounded outline-none placeholder:text-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors ${errors.deliveryFee ? 'border-red-500' : 'border-slate-300 hover:border-slate-400'}`}
+                className="flex-1 h-full px-3 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 min-w-0"
               />
             </div>
             {errors.deliveryFee && <p className="text-red-500 text-xs mt-1">{errors.deliveryFee.message}</p>}
@@ -286,7 +335,7 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
                 </div>
                 <div className="flex items-center gap-2">
                   <input type="number" {...register(`items.${index}.quantity`)} className="w-16 h-10 px-2 text-sm bg-white text-slate-800 border border-slate-300 hover:border-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 outline-none rounded text-center transition-colors" />
-                  <div className="w-20 text-sm font-bold">${Number(currentItem.price || 0).toFixed(2)}</div>
+                  <div className="min-w-[5rem] text-sm font-bold text-right">{formatDualText(Number(currentItem.price || 0))}</div>
                   <button
                     type="button"
                     onClick={() => remove(index)}
@@ -312,15 +361,15 @@ export default function OrderUpdateForm({ onSubmit, initialData, onClose, isSubm
       <div className="bg-[#870d4c] text-white p-4 rounded space-y-2 shadow-sm">
         <div className="flex justify-between text-sm">
           <span className="text-white">{t('order.subtotalAmount')}</span>
-          <span className="font-semibold">${calcSubtotal.toFixed(2)}</span>
+          <span className="font-semibold">{formatDualText(calcSubtotal)}</span>
         </div>
         <div className="flex justify-between text-sm">
           <span className="text-white">{t('order.deliveryFeeAmount')}</span>
-          <span className="font-semibold">${deliveryFee.toFixed(2)}</span>
+          <span className="font-semibold">{formatDualText(deliveryFee)}</span>
         </div>
         <div className="flex justify-between items-center pt-2 border-t border-white/25">
           <span className="text-sm font-bold text-white">{t('order.grandTotalAmount')}</span>
-          <span className="text-lg font-black text-white">${calcTotal.toFixed(2)}</span>
+          <span className="text-lg font-black text-white">{formatDualText(calcTotal)}</span>
         </div>
       </div>
 

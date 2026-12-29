@@ -22,16 +22,10 @@ export const saleFormSchema = z.object({
 
   deliveryProviderId: z
     .union([z.string(), z.number()])
-    .nullable()
-    .optional(),
-
-  status: z.enum(["Pending", "Pickup", "Delivering", "Completed", "Cancelled"], {
-    error: "validation.requiredStatus",
-  }),
-
-  paymentStatus: z.enum(["Unpaid", "Paid"], {
-    error: "validation.requiredPaymentStatus",
-  }),
+    .refine(
+      (val) => val !== null && val !== undefined && String(val).trim() !== "" && Number(val) > 0,
+      "cart.pleaseSelectDeliveryProvider"
+    ),
 });
 
 export const posSaleFormSchema = z.object({});

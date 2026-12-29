@@ -1,19 +1,20 @@
 export const ADMIN_ROUTE_ACCESS = {
-  dashboard: ["admin", "superadmin"],
-  orders: ["admin", "superadmin", "user"],
-  productSales: ["admin", "superadmin"],
-  saleForm: ["admin", "superadmin", "user"],
-  qrCode: ["admin", "superadmin", "user"],
-  products: ["admin", "superadmin"],
-  users: ["admin", "superadmin"],
-  categories: ["admin", "superadmin"],
-  promotions: ["admin", "superadmin"],
-  deliveryProviders: ["admin", "superadmin"],
-  settings: ["admin", "superadmin"],
+  dashboard: ["System", "Admin"],
+  orders: ["System", "Admin", "User"],
+  productSales: ["System", "Admin"],
+  saleForm: ["System", "Admin", "User"],
+  qrCode: ["System", "Admin", "User"],
+  products: ["System", "Admin"],
+  stockTransactions: ["System", "Admin"],
+  users: ["System", "Admin"],
+  categories: ["System", "Admin"],
+  promotions: ["System", "Admin"],
+  deliveryProviders: ["System", "Admin"],
+  settings: ["System", "Admin", "User"],
 };
 
 export function normalizeRole(role) {
-  return (role ?? "").toString().toLowerCase().trim();
+  return (role ?? "").toString().trim();
 }
 
 export function canAccessAdminRoute(routeKey, role) {

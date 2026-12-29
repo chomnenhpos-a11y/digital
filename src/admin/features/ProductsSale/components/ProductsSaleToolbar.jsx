@@ -126,7 +126,7 @@ export default function ProductsSaleToolbar({
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full xl:w-auto">
               {/* From Date */}
               <div className="w-full sm:flex-1 xl:w-36 relative">
-                <label className="block xl:hidden text-[11px] font-medium text-slate-500 mb-1 pl-1">
+                <label className="block xl:hidden text-[11px] font-medium text-slate-500 mb-0.5 pl-1">
                   {labels?.from || t("productsSale.from") || t("order.fromDate") || "From"}
                 </label>
                 <input
@@ -143,7 +143,7 @@ export default function ProductsSaleToolbar({
 
               {/* To Date */}
               <div className="w-full sm:flex-1 xl:w-36 relative">
-                <label className="block xl:hidden text-[11px] font-medium text-slate-500 mb-1 pl-1">
+                <label className="block xl:hidden text-[11px] font-medium text-slate-500 mb-0.5 pl-1">
                   {labels?.to || t("productsSale.to") || t("order.toDate") || "To"}
                 </label>
                 <input

@@ -1,12 +1,14 @@
 import React from "react";
 import Barcode from "react-barcode";
 import { getProductBarcodeValue } from "../utils/productBarcode";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 export default function ProductBarcodeLabel({
   product,
   compact = false,
   className = "",
 }) {
+  const { formatDualText } = useShopCurrency();
   const barcodeValue = getProductBarcodeValue(product);
   const salePrice = Number(product?.salePrice ?? product?.price ?? 0);
 
@@ -33,7 +35,7 @@ export default function ProductBarcodeLabel({
           compact ? "text-xs mb-1" : "text-lg mt-0.5 mb-2"
         }`}
       >
-        ${salePrice.toFixed(2)}
+        {formatDualText(salePrice)}
       </p>
 
       <div className="w-full flex justify-center [&_svg]:block [&_svg]:max-w-full [&_svg]:h-auto">

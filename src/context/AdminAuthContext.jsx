@@ -49,8 +49,16 @@ export const AdminAuthProvider = ({ children }) => {
     }
   };
 
+  const updateUser = useCallback((partialUser) => {
+    setUser((prev) => {
+      const nextUser = { ...(prev || {}), ...(partialUser || {}) };
+      localStorage.setItem('user', JSON.stringify(nextUser));
+      return nextUser;
+    });
+  }, []);
+
   return (
-    <AdminAuthContext.Provider value={{ user, token, isInitializing, login, logout }}>
+    <AdminAuthContext.Provider value={{ user, token, isInitializing, login, logout, updateUser }}>
       {children}
     </AdminAuthContext.Provider>
   );

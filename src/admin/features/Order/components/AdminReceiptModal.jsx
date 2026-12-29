@@ -8,6 +8,12 @@ import {
   THERMAL_RECEIPT_FONT_STACK,
   getThermalReceiptPrintStyles,
 } from "../../../../utils/thermalPrint";
+import {
+  extractCurrencyConfig,
+  formatPrimaryPrice,
+  formatDualText,
+  formatSecondaryPrice,
+} from "../../../../utils/currency";
 
 export default function AdminReceiptModal({ isOpen, onClose, order }) {
   const { t } = useTranslation();
@@ -40,6 +46,11 @@ export default function AdminReceiptModal({ isOpen, onClose, order }) {
   const total = Number(order?.totalAmount) || 0;
   const subtotal = total - delivery;
   const orderItems = order?.orderDetails || order?.items || [];
+
+  const currencyConfig = extractCurrencyConfig(settings);
+  const formatPrimary = (val) => formatPrimaryPrice(val, currencyConfig);
+  const formatDual = (val) => formatDualText(val, currencyConfig);
+  const secondaryTotal = formatSecondaryPrice(total, currencyConfig);
 
   const shopName = settings?.shop_name || settings?.shopName || "Shop Name";
 
@@ -179,10 +190,10 @@ export default function AdminReceiptModal({ isOpen, onClose, order }) {
                               {qty}
                             </td>
                             <td className="py-1.5 text-right tabular-nums text-slate-600 align-top">
-                              ${price.toFixed(2)}
+                              {formatPrimary(price)}
                             </td>
                             <td className="py-1.5 text-right tabular-nums font-bold text-slate-900 align-top">
-                              ${(price * qty).toFixed(2)}
+                              {formatPrimary(price * qty)}
                             </td>
                           </tr>
                         );
@@ -202,20 +213,23 @@ export default function AdminReceiptModal({ isOpen, onClose, order }) {
                 <div className="flex justify-between items-center">
                   <span className="text-slate-900">{t("order.subtotalLabel")}</span>
                   <span className="tabular-nums font-medium text-slate-800">
-                    ${subtotal.toFixed(2)}
+                    {formatDual(subtotal)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-slate-900">{t("order.deliveryFeeLabel")}</span>
                   <span className="tabular-nums font-medium text-slate-800">
-                    ${delivery.toFixed(2)}
+                    {formatDual(delivery)}
                   </span>
                 </div>
-                <div className="flex justify-between items-center pt-1.5 border-t border-slate-800 text-sm font-bold text-slate-900">
+                <div className="flex justify-between items-start pt-1.5 border-t border-slate-800 text-sm font-bold text-slate-900">
                   <span>{t("order.totalLabel")}</span>
-                  <span className="tabular-nums font-black text-slate-950">
-                    ${total.toFixed(2)}
-                  </span>
+                  <div className="text-right tabular-nums">
+                    <div className="font-black text-slate-950">{formatPrimary(total)}</div>
+                    {secondaryTotal && (
+                      <div className="text-xs font-bold text-slate-700">{secondaryTotal}</div>
+                    )}
+                  </div>
                 </div>
               </div>
 

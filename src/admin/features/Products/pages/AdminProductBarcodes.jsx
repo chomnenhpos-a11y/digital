@@ -23,9 +23,11 @@ import SearchBar from "../../../components/common/SearchBar";
 import FilterBar from "../../../components/common/FilterBar";
 import Button from "../../../components/common/Button";
 import DataCardSkeletonGrid from "../../../components/common/DataCardSkeleton";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 export default function AdminProductBarcodes() {
   const { t, i18n } = useTranslation();
+  const { formatPrimary, formatDualText } = useShopCurrency();
 
   const {
     data: products = [],
@@ -357,14 +359,14 @@ export default function AdminProductBarcodes() {
 
                 {/* Card Footer: Price & Stock */}
                 <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
-                  <div className="flex items-baseline gap-1.5">
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
                     {hasDiscount && (
                       <span className="text-slate-400 line-through tabular-nums">
-                        ${price.toFixed(2)}
+                        {formatPrimary(price)}
                       </span>
                     )}
                     <span className="font-bold text-emerald-700 tabular-nums">
-                      ${salePrice.toFixed(2)}
+                      {formatDualText(salePrice)}
                     </span>
                   </div>
 

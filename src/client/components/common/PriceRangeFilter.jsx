@@ -6,14 +6,7 @@ import {
   isPriceRangeActive,
   normalizePriceRange,
 } from "../../../context/SearchContext";
-
-const QUICK_PRESETS = [
-  { key: "all", min: "", max: "", labelKey: "common.allPrices", fallback: "All Prices" },
-  { key: "under-20", min: "0", max: "20", labelKey: "common.under20", fallback: "Under $20" },
-  { key: "20-50", min: "20", max: "50", labelKey: "common.20to50", fallback: "$20 - $50" },
-  { key: "50-100", min: "50", max: "100", labelKey: "common.50to100", fallback: "$50 - $100" },
-  { key: "over-100", min: "100", max: "", labelKey: "common.over100", fallback: "Over $100" },
-];
+import { useShopCurrency } from "../../../hooks/useShopCurrency";
 
 export default function PriceRangeFilter({
   value = DEFAULT_PRICE_RANGE,
@@ -23,6 +16,7 @@ export default function PriceRangeFilter({
   align = "right",
 }) {
   const { t } = useTranslation();
+  const { primarySymbol, formatPrimary } = useShopCurrency();
   const containerRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -77,10 +71,10 @@ export default function PriceRangeFilter({
   const summaryLabel = useMemo(() => {
     if (!active) return t("common.allPrices", "All Prices");
     const { min, max } = normalizedValue;
-    if (min !== "" && max !== "") return `$${min} - $${max}`;
-    if (min !== "") return `≥ $${min}`;
-    return `≤ $${max}`;
-  }, [active, normalizedValue, t]);
+    if (min !== "" && max !== "") return `${formatPrimary(min)} - ${formatPrimary(max)}`;
+    if (min !== "") return `≥ ${formatPrimary(min)}`;
+    return `≤ ${formatPrimary(max)}`;
+  }, [active, normalizedValue, t, formatPrimary]);
 
   const handleApply = (e) => {
     if (e) e.preventDefault();
@@ -214,7 +208,7 @@ export default function PriceRangeFilter({
               </label>
               <div className="relative">
                 <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">
-                  $
+                  {primarySymbol}
                 </span>
                 <input
                   type="number"
@@ -235,7 +229,7 @@ export default function PriceRangeFilter({
               </label>
               <div className="relative">
                 <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">
-                  $
+                  {primarySymbol}
                 </span>
                 <input
                   type="number"
@@ -290,8 +284,8 @@ export default function PriceRangeFilter({
             </div>
 
             <div className="flex items-center justify-between text-[11px] font-medium text-slate-400 mt-1">
-              <span>$0</span>
-              <span>${sliderMax}+</span>
+              <span>{primarySymbol}0</span>
+              <span>{primarySymbol}{sliderMax}+</span>
             </div>
           </div>
 

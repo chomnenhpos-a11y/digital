@@ -2,9 +2,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Swal from "../../../../lib/alert";
 import { useTranslation } from "react-i18next";
 
-import { useCreatePOSOrderMutation } from "../../../../queries/orders/useOrderQueries";
+import {
+  useCreatePOSOrderMutation,
+  useCreateOnlineOrderMutation,
+} from "../../../../queries/orders/useOrderQueries";
 import { useProductsQuery } from "../../../../queries/products/useProductQueries";
 import { useCategoriesQuery } from "../../../../queries/categories/useCategoryQueries";
+import {
+  buildStaffOnlineOrderPayload,
+  buildStaffPosOrderPayload,
+} from "../../../../utils/paymentMath";
+import { generateIdempotencyKey } from "../../../../services/customerOrderService";
 
 import { useAuth } from "../../../../hooks/useAuth";
 import { getCategoryDisplayName } from "../../Categories/utils/categoryUtils";
@@ -14,12 +22,10 @@ import {
 } from "../../Products/utils/productBarcode";
 
 const INITIAL_CUSTOMER = {
-  name: "",
   phone: "",
   address: "",
-  deliveryFee: "",
-  status: "Pending",
-  paymentStatus: "Unpaid",
+  deliveryFee: 0,
+  deliveryProviderId: null,
 };
 
 export default function useSalesForm() {
@@ -44,9 +50,11 @@ export default function useSalesForm() {
   } = useCategoriesQuery();
 
   const createPOSOrderMutation = useCreatePOSOrderMutation();
+  const createOnlineOrderMutation = useCreateOnlineOrderMutation();
 
   const isLoading = isProductsLoading || isCategoriesLoading;
-  const isCheckoutPending = createPOSOrderMutation.isPending;
+  const isCheckoutPending =
+    createPOSOrderMutation.isPending || createOnlineOrderMutation.isPending;
 
   const [cart, setCart] = useState([]);
   const [search, setSearch] = useState("");
@@ -377,7 +385,12 @@ export default function useSalesForm() {
     i18n?.language,
   ]);
 
-  const handleCheckout = async ({ customerInfo }) => {
+  const handleCheckout = async ({
+    saleMode = "online",
+    customerInfo = {},
+    payment = { paidAmount: 0, paymentMethod: null },
+    idempotencyKey = null,
+  }) => {
     if (cart.length === 0) {
       await Swal.fire({
         icon: "warning",
@@ -392,23 +405,16 @@ export default function useSalesForm() {
 
     const invalidStockItem = cart.find((item) => {
       const stock = getStock(item);
-      const quantity =
-        Number(item?.quantity) || 0;
+      const quantity = Number(item?.quantity) || 0;
 
-      return (
-        stock <= 0 ||
-        quantity <= 0 ||
-        quantity > stock
-      );
+      return stock <= 0 || quantity <= 0 || quantity > stock;
     });
 
     if (invalidStockItem) {
       await Swal.fire({
         icon: "warning",
         title: t("sales.outOfStock"),
-        text: `${invalidStockItem.name} ${t(
-          "sales.stockChanged"
-        )}`,
+        text: `${invalidStockItem.name} ${t("sales.stockChanged")}`,
         confirmButtonColor: "#3b82f6",
         confirmButtonText: t("common.gotIt"),
       });
@@ -416,116 +422,76 @@ export default function useSalesForm() {
       return null;
     }
 
-    if (!shopCode) {
-      console.error(
-        "Shop code is missing from authenticated user:",
-        user
-      );
+    const effectiveIdempotencyKey =
+      idempotencyKey || generateIdempotencyKey(saleMode === "pos" ? "pos" : "online");
+
+    try {
+      let createdOrder;
+
+      if (saleMode === "pos") {
+        const payload = buildStaffPosOrderPayload({
+          items: cart,
+          paidAmount: payment?.paidAmount ?? 0,
+          paymentMethod: payment?.paymentMethod ?? null,
+          customerPhone: customerInfo?.phone || null,
+          customerName: customerInfo?.name || null,
+        });
+
+        createdOrder = await createPOSOrderMutation.mutateAsync({
+          payload,
+          idempotencyKey: effectiveIdempotencyKey,
+        });
+      } else {
+        const payload = buildStaffOnlineOrderPayload({
+          items: cart,
+          customerPhone: customerInfo?.phone,
+          customerAddress: customerInfo?.address,
+          customerName: customerInfo?.name || null,
+          deliveryProviderId: customerInfo?.deliveryProviderId,
+          paidAmount: payment?.paidAmount ?? 0,
+          paymentMethod: payment?.paymentMethod ?? null,
+        });
+
+        createdOrder = await createOnlineOrderMutation.mutateAsync({
+          payload,
+          idempotencyKey: effectiveIdempotencyKey,
+        });
+      }
+
+      if (!createdOrder?.id) {
+        throw new Error("Create-order API returned an invalid response.");
+      }
+
+      const newOrder = {
+        ...createdOrder,
+        shop_code: createdOrder?.shop_code || createdOrder?.shopCode || shopCode,
+      };
+
+      // Clear cart ONLY after confirmed server creation
+      setCart([]);
+      setSearch("");
+      setFilters({
+        category: "",
+      });
+
+      return newOrder;
+    } catch (error) {
+      console.error("Checkout could not be completed:", error);
 
       await Swal.fire({
         icon: "error",
         title: t("common.failed"),
         text:
-          "Shop information is missing. " +
-          "Please log in again.",
+          error?.response?.data?.message ||
+          error?.response?.data?.error ||
+          error?.message ||
+          t("sales.createOrderError"),
         confirmButtonColor: "#3b82f6",
         confirmButtonText: t("common.gotIt"),
       });
 
       return null;
     }
-
-    let newOrder;
-    let statusUpdateFailed = false;
-
-    try {
-      const mutationResponse =
-        await createPOSOrderMutation.mutateAsync({
-          shop_code: shopCode,
-          paymentStatus: customerInfo.paymentStatus,
-          items: cart,
-          subtotal,
-          delivery:
-            Number(customerInfo?.deliveryFee) || 0,
-          customerInfo,
-        });
-
-      const createdOrder =
-        mutationResponse?.data?.data ??
-        mutationResponse?.data ??
-        mutationResponse;
-
-      if (!createdOrder?.id) {
-        throw new Error(
-          "Create-order API returned an invalid response."
-        );
-      }
-
-      newOrder = {
-        ...createdOrder,
-        shop_code:
-          createdOrder?.shop_code ||
-          createdOrder?.shopCode ||
-          shopCode,
-      };
-
-      console.log(
-        "Created order:",
-        createdOrder
-      );
-
-      console.log(
-        "Order prepared for Telegram:",
-        newOrder
-      );
-    } catch (error) {
-      console.error(
-        "Checkout could not be completed:",
-        error
-      );
-
-      if (error.createdOrder?.id) {
-        newOrder = { ...error.createdOrder, shop_code: shopCode };
-        statusUpdateFailed = true;
-      } else {
-        await Swal.fire({
-          icon: "error",
-          title: t("common.failed"),
-          text:
-            error?.response?.data?.message ||
-            error?.response?.data?.error ||
-            error?.message ||
-            t("sales.createOrderError"),
-          confirmButtonColor: "#3b82f6",
-          confirmButtonText: t("common.gotIt"),
-        });
-
-        return null;
-      }
-    }
-
-    setCart([]);
-    setSearch("");
-    setFilters({
-      category: "",
-    });
-
-    if (statusUpdateFailed) {
-      await Swal.fire({
-        icon: "warning",
-        title: t("sales.orderCreatedStatusFailed"),
-        text: t("sales.orderCreatedStatusFailedMessage", {
-          orderNo: newOrder.orderNo || newOrder.orderNumber || newOrder.id,
-        }),
-        confirmButtonColor: "#3b82f6",
-        confirmButtonText: t("common.gotIt"),
-        showClass: {
-          popup: "animate__animated animate__fadeInDown",
-        },
-      });
-    }
-
-    return newOrder;
   };
 
   return {

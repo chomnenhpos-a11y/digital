@@ -98,7 +98,8 @@ export default defineConfig(({ mode }) => {
       allowedHosts: true,
       proxy: {
         '/api': {
-          target: env.VITE_API_URL,
+          // target: env.VITE_API_URL,
+          target: 'http://localhost:3000',
           changeOrigin: true,
           secure: true,
         }

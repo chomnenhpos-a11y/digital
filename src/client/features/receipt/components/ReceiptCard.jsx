@@ -5,6 +5,12 @@ import {
   DEFAULT_LOGO_THRESHOLD,
   THERMAL_RECEIPT_FONT_STACK,
 } from "../../../../utils/thermalPrint";
+import {
+  extractCurrencyConfig,
+  formatPrimaryPrice,
+  formatSecondaryPrice,
+  formatDualText,
+} from "../../../../utils/currency";
 
 export default function ReceiptCard({
   order,
@@ -35,7 +41,10 @@ export default function ReceiptCard({
 
   const orderItems = order?.orderDetails || order?.items || [];
 
-  const formatCurrency = (val) => `$${Number(val || 0).toFixed(2)}`;
+  const currencyConfig = extractCurrencyConfig(settings);
+  const formatCurrency = (val) => formatPrimaryPrice(val, currencyConfig);
+  const formatCurrencyDual = (val) => formatDualText(val, currencyConfig);
+  const secondaryTotal = formatSecondaryPrice(total, currencyConfig);
 
   const formatDateTime = (dateStr, timeStr) => {
     if (!dateStr && !timeStr) return "";
@@ -128,7 +137,9 @@ export default function ReceiptCard({
                 {t("order.seller")}:
               </td>
               <td className="py-1 font-mono text-slate-900 text-right align-middle">
-                {order?.seller?.name || order?.seller?.sellerName || "—"}
+                {order?.seller?.name ||
+                  order?.seller?.sellerName ||
+                  (order?.saleType === "online" ? "Online" : "—")}
               </td>
             </tr>
             {order?.customerName && (
@@ -224,7 +235,7 @@ export default function ReceiptCard({
                 {t("order.subtotalLabel")}
               </td>
               <td className="py-1 tabular-nums font-medium text-slate-900 text-right align-middle">
-                {formatCurrency(subtotal)}
+                {formatCurrencyDual(subtotal)}
               </td>
             </tr>
             <tr>
@@ -232,7 +243,7 @@ export default function ReceiptCard({
                 {t("order.deliveryFeeLabel")}
               </td>
               <td className="py-1 tabular-nums font-medium text-slate-900 text-right align-middle">
-                {formatCurrency(delivery)}
+                {formatCurrencyDual(delivery)}
               </td>
             </tr>
             {discount > 0 && (
@@ -241,7 +252,7 @@ export default function ReceiptCard({
                   {t("order.discountLabel") || "Discount"}
                 </td>
                 <td className="py-1 tabular-nums font-medium text-green-600 text-right align-middle">
-                  -{formatCurrency(discount)}
+                  -{formatCurrencyDual(discount)}
                 </td>
               </tr>
             )}
@@ -251,16 +262,21 @@ export default function ReceiptCard({
                   {t("order.taxLabel") || "Tax"}
                 </td>
                 <td className="py-1 tabular-nums font-medium text-slate-900 text-right align-middle">
-                  {formatCurrency(tax)}
+                  {formatCurrencyDual(tax)}
                 </td>
               </tr>
             )}
             <tr className="border-t border-slate-900">
-              <td className="pt-2 text-slate-900 font-black text-sm whitespace-nowrap text-left align-middle">
+              <td className="pt-2 text-slate-900 font-black text-sm whitespace-nowrap text-left align-top">
                 {t("order.totalLabel")}
               </td>
-              <td className="pt-2 tabular-nums font-black text-slate-950 text-base text-right align-middle">
-                {formatCurrency(total)}
+              <td className="pt-2 tabular-nums font-black text-slate-950 text-base text-right align-top">
+                <div>{formatCurrency(total)}</div>
+                {secondaryTotal && (
+                  <div className="text-xs font-bold text-slate-700 mt-0.5">
+                    {secondaryTotal}
+                  </div>
+                )}
               </td>
             </tr>
           </tbody>

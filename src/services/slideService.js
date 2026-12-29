@@ -1,6 +1,27 @@
 import axiosClient from '../api/axiosClient';
 import { API_ENDPOINTS } from '../api/endpoints';
 
+export const normalizeBannerImage = (value) => {
+  if (typeof value === 'string') {
+    return value.trim();
+  }
+  return '';
+};
+
+export const resolveBannerImageUrl = (image) => {
+  if (!image || typeof image !== 'string') return '';
+  if (
+    image.startsWith('http://') ||
+    image.startsWith('https://') ||
+    image.startsWith('blob:') ||
+    image.startsWith('data:')
+  ) {
+    return image;
+  }
+  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '';
+  return `${baseUrl}${image.startsWith('/') ? '' : '/'}${image}`;
+};
+
 export const slideService = {
   getSlides: async (params = {}) => {
     try {
@@ -14,6 +35,13 @@ export const slideService = {
       });
       throw error;
     }
+  },
+
+  uploadBannerImage: async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await axiosClient.post(API_ENDPOINTS.UPLOAD, formData);
+    return response.data;
   },
 
   updateSlide: async (id, slideData) => {

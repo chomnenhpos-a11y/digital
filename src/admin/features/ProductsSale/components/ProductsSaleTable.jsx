@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import DataTable from "../../../components/common/DataTable";
 import DataTableSkeleton from "../../../components/common/DataTableSkeleton";
 import Pagination from "../../../components/common/Pagination";
-import { formatSaleDate, formatSaleAmount } from "../schemas/productsaleSchemas";
+import { formatSaleDate } from "../schemas/productsaleSchemas";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 export default function ProductsSaleTable({
   rows = [],
@@ -14,6 +15,7 @@ export default function ProductsSaleTable({
   onPageChange,
 }) {
   const { t } = useTranslation();
+  const { formatDual } = useShopCurrency();
 
   if (isLoading) {
     return <DataTableSkeleton columns={8} rows={8} />;
@@ -55,17 +57,35 @@ export default function ProductsSaleTable({
       header: t("productsSale.price") || "Price",
       accessor: "price",
       align: "right",
-      render: (row) => formatSaleAmount(row.price),
+      render: (row) => {
+        const fmt = formatDual(row.price);
+        return (
+          <div className="leading-tight">
+            <div>{fmt.primary}</div>
+            {fmt.secondary && (
+              <div className="text-[11px] text-slate-400 mt-0.5">{fmt.secondary}</div>
+            )}
+          </div>
+        );
+      },
     },
     {
       header: t("productsSale.totalPrice") || "Total Price",
       accessor: "total_price",
       align: "right",
-      render: (row) => (
-        <span className="font-semibold text-[#0d874c] dark:text-[#4ade80]">
-          {formatSaleAmount(row.total_price)}
-        </span>
-      ),
+      render: (row) => {
+        const fmt = formatDual(row.total_price);
+        return (
+          <div className="leading-tight">
+            <div className="font-semibold text-[#0d874c] dark:text-[#4ade80]">
+              {fmt.primary}
+            </div>
+            {fmt.secondary && (
+              <div className="text-[11px] text-slate-400 mt-0.5">{fmt.secondary}</div>
+            )}
+          </div>
+        );
+      },
     },
     {
       header: t("productsSale.saleDate") || "Sale Date",

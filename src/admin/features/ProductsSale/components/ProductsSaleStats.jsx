@@ -3,19 +3,23 @@ import { TrendingUp, Package, User, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import StatsCard from "../../../components/common/StatsCard";
 import StatsCardSkeletonGrid from "../../../components/common/StatsCardSkeleton";
-import { formatSaleAmount } from "../schemas/productsaleSchemas";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 export default function ProductsSaleStats({ summary, isLoading, labels }) {
   const { t } = useTranslation();
+  const { formatDual, formatDualText } = useShopCurrency();
 
   if (isLoading) {
     return <StatsCardSkeletonGrid count={4} />;
   }
 
+  const totalSalesFmt = formatDual(summary?.totalSales || 0);
+
   const cards = [
     {
       title: labels?.totalSales || t("productsSale.totalSales") || "Total Sales",
-      value: formatSaleAmount(summary?.totalSales || 0),
+      value: totalSalesFmt.primary,
+      secondaryValue: totalSalesFmt.secondary,
       icon: TrendingUp,
       color: "emerald",
       note: `${summary?.totalQuantity || 0} ${
@@ -41,7 +45,7 @@ export default function ProductsSaleStats({ summary, isLoading, labels }) {
       icon: User,
       color: "purple",
       note: summary?.topSeller
-        ? `${formatSaleAmount(summary.topSeller.total)} ${
+        ? `${formatDualText(summary.topSeller.total)} ${
             labels?.ofSales || t("productsSale.ofSales") || "of sales"
           }`
         : labels?.noSellerData ||
@@ -56,7 +60,7 @@ export default function ProductsSaleStats({ summary, isLoading, labels }) {
       note: summary?.topProduct
         ? `${summary.topProduct.quantity} ${
             labels?.unitsSold || t("productsSale.unitsSold") || "units sold"
-          } · ${formatSaleAmount(summary.topProduct.total)}`
+          } · ${formatDualText(summary.topProduct.total)}`
         : labels?.noProductData ||
           t("productsSale.noProductData") ||
           "No product data in this window",

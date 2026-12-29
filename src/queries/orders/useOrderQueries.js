@@ -72,7 +72,56 @@ export function useCreateOrderMutation() {
 }
 
 export function useCreatePOSOrderMutation() {
-  return useOrderCreationMutation(orderService.createPOSOrder);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    retry: false,
+    mutationFn: async ({ payload, idempotencyKey }) => {
+      const response = await orderService.createPOSOrder(payload, { idempotencyKey });
+      return response?.data?.data ?? response?.data ?? response;
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: orderKeys.all }),
+        queryClient.invalidateQueries({ queryKey: productKeys.all }),
+      ]),
+  });
+}
+
+export function useCreateOnlineOrderMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    retry: false,
+    mutationFn: async ({ payload, idempotencyKey }) => {
+      const response = await orderService.createOnlineOrder(payload, { idempotencyKey });
+      return response?.data?.data ?? response?.data ?? response;
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: orderKeys.all }),
+        queryClient.invalidateQueries({ queryKey: productKeys.all }),
+      ]),
+  });
+}
+
+export function useAddOrderPaymentMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    retry: false,
+    mutationFn: async ({ orderId, payload, idempotencyKey }) => {
+      const response = await orderService.addOrderPayment(orderId, payload, { idempotencyKey });
+      return response?.data?.data ?? response?.data ?? response;
+    },
+    onSettled: (_data, _err, variables) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: orderKeys.all }),
+        ...(variables?.orderId
+          ? [queryClient.invalidateQueries({ queryKey: orderKeys.detail(variables.orderId) })]
+          : []),
+      ]),
+  });
 }
 
 function useOrderCreationMutation(createOrder) {
@@ -200,8 +249,36 @@ export function useUpdateOrderMutation() {
 
   return useMutation({
     mutationFn: async ({ orderId, formData }) => {
-      const response = await orderService.updateOrder(orderId, formData);
-      return response?.data || response;
+      const cachedOrders = queryClient.getQueryData(orderKeys.list({}));
+      const cachedOrder = Array.isArray(cachedOrders)
+        ? cachedOrders.find((o) => String(o.id) === String(orderId))
+        : null;
+      const isPos =
+        (formData?.saleType || formData?.sale_type || cachedOrder?.saleType || cachedOrder?.sale_type) === 'pos';
+
+      const updatePayload = {};
+      if (formData?.customerPhone !== undefined) updatePayload.customerPhone = formData.customerPhone;
+      if (!isPos && formData?.customerAddress !== undefined) updatePayload.customerAddress = formData.customerAddress;
+      if (formData?.customerName !== undefined) updatePayload.customerName = formData.customerName;
+      if (!isPos && formData?.deliveryProviderId !== undefined) updatePayload.deliveryProviderId = formData.deliveryProviderId;
+      if (formData?.viewed !== undefined) updatePayload.viewed = formData.viewed;
+      if (Array.isArray(formData?.items)) {
+        updatePayload.items = formData.items.map((item) => ({
+          productId: Number(item.productId ?? item.product_id),
+          quantity: Number(item.quantity),
+        }));
+      }
+
+      let latestResponse = null;
+      if (Object.keys(updatePayload).length > 0) {
+        latestResponse = await orderService.updateOrder(orderId, updatePayload);
+      }
+
+      if (formData?.status) {
+        latestResponse = await orderService.updateOrderStatus(orderId, formData.status);
+      }
+
+      return latestResponse?.data || latestResponse;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: orderKeys.lists() });
@@ -215,10 +292,7 @@ export function useUpdateOrderStatusMutation() {
 
   return useMutation({
     mutationFn: async ({ orderId, newStatus }) => {
-      const previousOrders = queryClient.getQueryData(orderKeys.list({}));
-      const orderToUpdate = previousOrders?.find(o => o.id === orderId) || {};
-
-      const response = await orderService.updateOrder(orderId, { ...orderToUpdate, status: newStatus });
+      const response = await orderService.updateOrderStatus(orderId, newStatus);
       return response;
     },
     onMutate: async ({ orderId, newStatus }) => {

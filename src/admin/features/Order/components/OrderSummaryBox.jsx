@@ -2,6 +2,7 @@ import React from "react";
 import { Printer } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 export default function OrderSummaryBox({
   subtotal = 0,
@@ -15,6 +16,7 @@ export default function OrderSummaryBox({
   compact = false,
 }) {
   const { t } = useTranslation();
+  const { formatDual, formatDualText } = useShopCurrency();
   const safeSubtotal = Number(subtotal) || 0;
   const safeDiscount = Number(discount) || 0;
   const safeDelivery = Number(delivery) || 0;
@@ -76,13 +78,14 @@ export default function OrderSummaryBox({
   );
 
   if (compact) {
+    const totalFmt = formatDual(total);
     return (
       <div className="bg-white border-t border-slate-200 p-4 flex flex-col gap-3 shrink-0">
         {safeDiscount > 0 && (
           <div className="flex justify-between text-sm text-slate-600 bg-red-50 p-1.5 rounded px-2">
             <span className="text-red-600 font-medium">{t('order.discount')}</span>
             <span className="font-bold text-red-600">
-              -${safeDiscount.toFixed(2)}
+              -{formatDualText(safeDiscount)}
             </span>
           </div>
         )}
@@ -91,15 +94,20 @@ export default function OrderSummaryBox({
           <span className="text-sm font-bold text-slate-700 uppercase">
             {t('order.grandTotal')}
           </span>
-          <span className="text-xl font-black text-green-600">
-            ${total.toFixed(2)}
-          </span>
+          <div className="text-right">
+            <div className="text-xl font-black text-green-600">{totalFmt.primary}</div>
+            {totalFmt.secondary && (
+              <div className="text-xs font-semibold text-slate-500">{totalFmt.secondary}</div>
+            )}
+          </div>
         </div>
 
         {actionButtons}
       </div>
     );
   }
+
+  const totalFmt = formatDual(total);
 
   return (
     <div className="bg-white border border-slate-200 rounded p-5 shadow-xs flex flex-col h-full">
@@ -111,7 +119,7 @@ export default function OrderSummaryBox({
         <div className="flex justify-between text-sm text-slate-600">
           <span>{t('order.itemPrice')}</span>
           <span className="font-semibold text-slate-800">
-            ${safeSubtotal.toFixed(2)}
+            {formatDualText(safeSubtotal)}
           </span>
         </div>
 
@@ -120,7 +128,7 @@ export default function OrderSummaryBox({
           <div className="flex justify-between text-sm text-slate-600 bg-red-50 p-1.5 -mx-1.5 rounded px-2">
             <span className="text-red-600 font-medium">{t('order.discount')}</span>
             <span className="font-bold text-red-600">
-              -${safeDiscount.toFixed(2)}
+              -{formatDualText(safeDiscount)}
             </span>
           </div>
         )}
@@ -129,7 +137,7 @@ export default function OrderSummaryBox({
         <div className="flex justify-between text-sm text-slate-600 pb-4 border-b border-slate-100">
           <span>{t('order.deliveryFeeLabel')}</span>
           <span className="font-semibold text-slate-800">
-            ${safeDelivery.toFixed(2)}
+            {formatDualText(safeDelivery)}
           </span>
         </div>
       </div>
@@ -139,9 +147,12 @@ export default function OrderSummaryBox({
         <span className="text-sm font-bold text-slate-700 uppercase">
           {t('order.grandTotal')}
         </span>
-        <span className="text-xl font-black text-green-600">
-          ${total.toFixed(2)}
-        </span>
+        <div className="text-right">
+          <div className="text-xl font-black text-green-600">{totalFmt.primary}</div>
+          {totalFmt.secondary && (
+            <div className="text-xs font-semibold text-slate-500">{totalFmt.secondary}</div>
+          )}
+        </div>
       </div>
 
       {/* Checkout Buttons */}

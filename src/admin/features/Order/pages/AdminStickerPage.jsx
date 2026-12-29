@@ -38,6 +38,7 @@ import { useOrderQuery, useOrdersQuery } from "../../../../queries/orders/useOrd
 import { useProductsQuery } from "../../../../queries/products/useProductQueries";
 import { useDeliveryProvidersQuery } from "../../../../queries/deliveryProviders/useDeliveryProviderQueries";
 import { useSettingsQuery } from "../../../../queries/settings/useSettingQueries";
+import { extractCurrencyConfig, formatDualText } from "../../../../utils/currency";
 import { useAuth } from "@/hooks/useAuth";
 import { usePrintReadyAssets } from "../../../../hooks/usePrintReadyAssets";
 import { useDynamicShopBranding } from "../../../../hooks/useDynamicShopBranding";
@@ -320,7 +321,7 @@ function AdminStickerCard({ order, courier, design }) {
                 <span className="whitespace-nowrap">{t("order.items") || "ទំនិញ:"}</span>
               </span>
               <span className="font-bold text-slate-800 shrink-0 whitespace-nowrap tabular-nums">
-                ${subtotal.toFixed(2)}
+                {formatDualText(subtotal, extractCurrencyConfig(settings))}
               </span>
             </div>
 
@@ -330,7 +331,7 @@ function AdminStickerCard({ order, courier, design }) {
                 <span className="whitespace-nowrap">{t("order.shipping") || "ដឹកជញ្ជូន:"}</span>
               </span>
               <span className="font-bold text-slate-800 shrink-0 whitespace-nowrap tabular-nums">
-                ${delivery.toFixed(2)}
+                {formatDualText(delivery, extractCurrencyConfig(settings))}
               </span>
             </div>
 
@@ -346,7 +347,7 @@ function AdminStickerCard({ order, courier, design }) {
                 <span className="whitespace-nowrap">{t("order.total") || "សរុប:"}</span>
               </span>
               <span className="text-sm font-black text-slate-950 shrink-0 whitespace-nowrap tabular-nums">
-                ${total.toFixed(2)}
+                {formatDualText(total, extractCurrencyConfig(settings))}
               </span>
             </div>
           </div>

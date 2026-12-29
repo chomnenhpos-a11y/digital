@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { deliveryProviderSchema } from "../schemas/delivery_providerSchema";
 import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
+import FormField from "../../../components/common/FormField";
 
 export default function DeliveryProviderForm({ onSubmit, initialData, isSubmitting: isSubmittingProp = false }) {
   const { t } = useTranslation();
@@ -67,63 +68,42 @@ export default function DeliveryProviderForm({ onSubmit, initialData, isSubmitti
     await onSubmit(data);
   };
 
-  const fieldInputClass =
-    "w-full h-10 px-3 text-sm bg-white text-slate-800 border border-slate-300 rounded outline-none placeholder:text-slate-400 hover:border-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors";
-
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-5">
       <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="text-xs font-semibold text-slate-700 flex items-center justify-between mb-1.5">
-            <span>{t('delivery.providerName')} *</span>
-            {errors.name && <span className="text-rose-500 text-xs font-medium">{t(errors.name.message)}</span>}
-          </label>
-          <input
-            type="text"
-            {...register("name")}
-            placeholder="J&T, Vireak Buntham..."
-            className={fieldInputClass}
-          />
-        </div>
+        <FormField
+          label={t("delivery.providerName")}
+          required
+          error={errors.name}
+          placeholder="J&T, Vireak Buntham..."
+          {...register("name")}
+        />
 
-        <div>
-          <label className="text-xs font-semibold text-slate-700 flex items-center justify-between mb-1.5">
-            <span>{t('delivery.phone')} *</span>
-            {errors.phone && <span className="text-rose-500 text-xs font-medium">{t(errors.phone.message)}</span>}
-          </label>
-          <input
-            type="text"
-            {...register("phone")}
-            placeholder="012345678"
-            className={fieldInputClass}
-          />
-        </div>
+        <FormField
+          label={t("delivery.phone")}
+          required
+          error={errors.phone}
+          placeholder="012345678"
+          {...register("phone")}
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="text-xs font-semibold text-slate-700 flex items-center justify-between mb-1.5">
-            <span>{t('delivery.shippingFee')}</span>
-            {errors.shipping_fee && <span className="text-rose-500 text-xs font-medium">{t(errors.shipping_fee.message)}</span>}
-          </label>
-          <input
-            type="number"
-            step="0.01"
-            {...register("shipping_fee")}
-             onKeyDown={(e) => {
-              if (["e", "E", "+", "-", "."].includes(e.key)) {
-                e.preventDefault();
-              }
-            }}
-            placeholder="2.50"
-            className={fieldInputClass}
-          />
-        </div>
+        <FormField
+          label={t("delivery.shippingFee")}
+          type="number"
+          step="0.01"
+          error={errors.shipping_fee}
+          placeholder="2.50"
+          onKeyDown={(e) => {
+            if (["e", "E", "+", "-", "."].includes(e.key)) {
+              e.preventDefault();
+            }
+          }}
+          {...register("shipping_fee")}
+        />
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-            {t('common.status')}
-          </label>
+        <FormField label={t("common.status")}>
           <div className="h-10 flex items-center">
             <label className="relative inline-flex items-center cursor-pointer select-none">
               <input
@@ -138,7 +118,7 @@ export default function DeliveryProviderForm({ onSubmit, initialData, isSubmitti
               </span>
             </label>
           </div>
-        </div>
+        </FormField>
       </div>
 
       <div className="space-y-1.5">

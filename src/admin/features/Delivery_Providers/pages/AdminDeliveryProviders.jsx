@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Plus, Edit, SlidersHorizontal, Ban, CheckCircle2, XCircle, Search } from 'lucide-react'
+import { Plus, Edit, SlidersHorizontal, Ban, Search, Truck } from 'lucide-react'
 import { useDeliveryProviders } from '../hooks/useDeliveryProviders'
 import DeliveryProviderForm from '../components/DeliveryProviderForm'
 import DataTable from '../../../components/common/DataTable'
@@ -7,13 +7,16 @@ import DataTableSkeleton from '../../../components/common/DataTableSkeleton'
 import SearchBar from '../../../components/common/SearchBar'
 import Button from '../../../components/common/Button'
 import Modal from '../../../components/common/Modal'
+import StatusBadge from '../../../components/common/StatusBadge'
 import PageHeader from '../../../components/common/PageHeader'
 import FilterBar from '../../../components/common/FilterBar'
 import Pagination from '../../../components/common/Pagination'
 import { useTranslation } from 'react-i18next'
+import { useShopCurrency } from '../../../../hooks/useShopCurrency'
 
 export default function AdminDeliveryProviders() {
   const { t } = useTranslation()
+  const { formatDualText } = useShopCurrency()
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
 
@@ -99,7 +102,7 @@ export default function AdminDeliveryProviders() {
       header: t('delivery.shippingFee'),
       render: (row) => (
         <span className="font-semibold text-[#870d4c] bg-[#870d4c]/5 px-2 py-1 rounded">
-          ${parseFloat(row.shipping_fee || 0).toFixed(2)}
+          {formatDualText(parseFloat(row.shipping_fee || 0))}
         </span>
       ),
     },
@@ -107,15 +110,7 @@ export default function AdminDeliveryProviders() {
       header: t('common.status'),
       render: (row) => (
         <div className="flex items-center">
-          {row.is_active == 1 ? (
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-emerald-50 text-emerald-600 border border-emerald-200">
-              <CheckCircle2 size={14} /> Active
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-red-50 text-red-600 border border-red-200">
-              <XCircle size={14} /> Inactive
-            </span>
-          )}
+          <StatusBadge active={row.is_active == 1} />
         </div>
       ),
     },
@@ -141,6 +136,7 @@ export default function AdminDeliveryProviders() {
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
+        icon={Truck}
         title={editingProvider ? t('delivery.editProvider') : t('delivery.addProviderTitle')}
       >
         <DeliveryProviderForm

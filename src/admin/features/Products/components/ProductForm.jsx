@@ -23,6 +23,7 @@ import {
   compressMultipleImages,
 } from "../../../../utils/imageCompressor";
 import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 export default function ProductsForm({
   onSubmit,
@@ -30,9 +31,22 @@ export default function ProductsForm({
   isSubmitting: isSubmittingProp,
 }) {
   const { t } = useTranslation();
+  const {
+    primarySymbol,
+    secondarySymbol,
+    hasSecondary,
+    exchangeRate,
+    formatPrimary,
+    formatSecondary,
+  } = useShopCurrency();
   const { data: categories = [] } = useCategoriesQuery();
 
   const [discountType, setDiscountType] = useState("amount"); // "amount" | "percent"
+  const [inputCurrency, setInputCurrency] = useState("primary"); // "primary" | "secondary"
+  const activeSymbol =
+    inputCurrency === "secondary" && hasSecondary
+      ? secondarySymbol
+      : primarySymbol;
   const fileInputRef = useRef(null);
   const replaceInputRef = useRef(null);
   const [replaceIndex, setReplaceIndex] = useState(null);
@@ -94,9 +108,11 @@ export default function ProductsForm({
       });
 
       setDiscountType("amount");
+      setInputCurrency("primary");
       return;
     }
 
+    setInputCurrency("primary");
     reset({
       name: initialData.name || "",
 
@@ -163,6 +179,40 @@ export default function ProductsForm({
       currentPrice - effectiveDiscountAmount,
     ).toFixed(2);
   }, [price, effectiveDiscountAmount]);
+
+  const handleInputCurrencyChange = (nextCurrency) => {
+    if (nextCurrency === inputCurrency || !hasSecondary || exchangeRate <= 0) {
+      return;
+    }
+    const factor = nextCurrency === "secondary" ? exchangeRate : 1 / exchangeRate;
+    const decimals = nextCurrency === "secondary" ? 0 : 2;
+
+    if (price !== "" && Number.isFinite(Number(price))) {
+      setValue("price", String(+((Number(price) * factor).toFixed(decimals))), {
+        shouldValidate: true,
+      });
+    }
+    if (
+      discountType === "amount" &&
+      discountPrice !== "" &&
+      Number.isFinite(Number(discountPrice))
+    ) {
+      setValue(
+        "discountPrice",
+        String(+((Number(discountPrice) * factor).toFixed(decimals))),
+        { shouldValidate: true }
+      );
+    }
+    setInputCurrency(nextCurrency);
+  };
+
+  const toPrimaryAmount = (val) => {
+    const num = Number(val) || 0;
+    if (inputCurrency === "secondary" && hasSecondary && exchangeRate > 0) {
+      return +(num / exchangeRate).toFixed(2);
+    }
+    return +num.toFixed(2);
+  };
 
   const handleDiscountTypeChange = (type) => {
     if (type === discountType) return;
@@ -314,26 +364,29 @@ export default function ProductsForm({
 
       payload.append("category_id", String(data.categoryId || ""));
 
-      payload.append("stock_quantity", String(data.stockQuantity || 0));
+      if (!isEditing) {
+        payload.append("stock_quantity", String(data.stockQuantity || 0));
+      }
 
-      payload.append("price", String(data.price || 0));
+      const rawPrice = Number(data.price) || 0;
+      const finalPrice = toPrimaryAmount(rawPrice);
+      payload.append("price", String(finalPrice));
 
       payload.append("status", String(data.status || "0"));
 
-      // Backend always stores the discount as a fixed amount, so convert
-      // a percentage discount back to a $$ value before submitting.
-      const finalDiscountPrice =
+      // Backend always stores the discount as a fixed primary-currency amount
+      const rawDiscountAmount =
         discountType === "percent"
-          ? +(
-              (Math.min(Math.max(Number(data.discountPercent) || 0, 0), 100) /
-                100) *
-              (Number(data.price) || 0)
-            ).toFixed(2)
+          ? (Math.min(Math.max(Number(data.discountPercent) || 0, 0), 100) /
+              100) *
+            rawPrice
           : Number(data.discountPrice) || 0;
+      const finalDiscountPrice = toPrimaryAmount(rawDiscountAmount);
+      const finalSalePrice = Math.max(0, +(finalPrice - finalDiscountPrice).toFixed(2));
 
       payload.append("discount_price", String(finalDiscountPrice));
 
-      payload.append("salePrice", String(data.salePrice || 0));
+      payload.append("salePrice", String(finalSalePrice));
 
       payload.append("description", data.description || "");
       payload.append("media", JSON.stringify(data.media || []));
@@ -371,7 +424,7 @@ export default function ProductsForm({
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 mb-0.5">
             {t("products.productNameLabel")} {!isEditing && "*"}
           </label>
 
@@ -389,7 +442,7 @@ export default function ProductsForm({
           )}
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 mb-0.5">
             {t("products.categoryLabel")} {!isEditing && "*"}
           </label>
 
@@ -413,7 +466,7 @@ export default function ProductsForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 mb-0.5">
             {t("products.stockLabel")}
           </label>
 
@@ -422,13 +475,22 @@ export default function ProductsForm({
             {...register("stockQuantity")}
             min="0"
             placeholder="0"
+            disabled={isEditing}
             onKeyDown={(e) => {
               if (["e", "E", "+", "-", "."].includes(e.key)) {
                 e.preventDefault();
               }
             }}
-            className={fieldInputClass}
+            className={`${fieldInputClass} ${
+              isEditing ? "bg-slate-100 text-slate-500 cursor-not-allowed" : ""
+            }`}
           />
+
+          {isEditing && (
+            <p className="text-[11px] text-slate-500 mt-1">
+              {t("stockTransactions.managedByStockTx")}
+            </p>
+          )}
 
           {errors.stockQuantity && (
             <p className="text-xs text-red-500 mt-1">
@@ -437,23 +499,61 @@ export default function ProductsForm({
           )}
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-            {t("products.originalPriceLabel")}
-          </label>
+          <div className="flex items-center justify-between min-h-[24px] mb-0.5 gap-2">
+            <label className="text-xs font-semibold text-slate-700">
+              {String(t("products.originalPriceLabel")).replace(/\(\$\)/g, `(${activeSymbol})`)}
+            </label>
+
+            {hasSecondary && (
+              <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 border border-slate-200 rounded">
+                <button
+                  type="button"
+                  onClick={() => handleInputCurrencyChange("primary")}
+                  className={`px-2 py-0.5 text-[11px] font-semibold rounded transition-colors cursor-pointer ${
+                    inputCurrency === "primary"
+                      ? "bg-white text-[#870d4c] shadow-sm"
+                      : "text-slate-500 hover:text-[#870d4c]"
+                  }`}
+                >
+                  {primarySymbol}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInputCurrencyChange("secondary")}
+                  className={`px-2 py-0.5 text-[11px] font-semibold rounded transition-colors cursor-pointer ${
+                    inputCurrency === "secondary"
+                      ? "bg-white text-[#870d4c] shadow-sm"
+                      : "text-slate-500 hover:text-[#870d4c]"
+                  }`}
+                >
+                  {secondarySymbol}
+                </button>
+              </div>
+            )}
+          </div>
 
           <input
             type="number"
             {...register("price")}
             min="0"
-            step="0.01"
+            step="any"
             placeholder="0.00"
             onKeyDown={(e) => {
-              if (["e", "E", "+", "-", "."].includes(e.key)) {
+              if (["e", "E", "+", "-"].includes(e.key)) {
                 e.preventDefault();
               }
             }}
             className={fieldInputClass}
           />
+
+          {hasSecondary && price !== "" && Number(price) > 0 && (
+            <p className="text-[11px] text-slate-500 mt-1">
+              ≈{" "}
+              {inputCurrency === "secondary"
+                ? formatPrimary(toPrimaryAmount(price))
+                : formatSecondary(Number(price))}
+            </p>
+          )}
 
           {errors.price && (
             <p className="text-xs text-red-500 mt-1">
@@ -465,7 +565,7 @@ export default function ProductsForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <div className="flex items-center justify-between min-h-[28px] mb-1.5">
+          <div className="flex items-center justify-between min-h-[28px] mb-0.5">
             <div className="flex items-center gap-2">
               <label className="text-xs font-semibold text-slate-700">
                 {t("products.discountLabel")}
@@ -499,7 +599,7 @@ export default function ProductsForm({
                     : "text-slate-500 hover:text-[#870d4c]"
                 }`}
               >
-                $
+                {activeSymbol}
               </button>
             </div>
           </div>
@@ -540,8 +640,10 @@ export default function ProductsForm({
 
             {discountType === "percent" && effectiveDiscountAmount > 0 && (
               <p className="text-[11px] text-slate-500 mt-1">
-                {t("products.discountEqualLabel", "Equal to")} ≈ $
-                {effectiveDiscountAmount.toFixed(2)}
+                {t("products.discountEqualLabel", "Equal to")} ≈{" "}
+                {inputCurrency === "secondary"
+                  ? `${Number(effectiveDiscountAmount).toLocaleString("en-US", { maximumFractionDigits: 0 })}${secondarySymbol}`
+                  : formatPrimary(effectiveDiscountAmount)}
               </p>
             )}
 
@@ -559,9 +661,9 @@ export default function ProductsForm({
           </div>
         </div>
         <div>
-          <div className="flex items-center min-h-[28px] mb-1.5">
+          <div className="flex items-center min-h-[28px] mb-0.5">
             <label className="block text-xs font-semibold text-slate-700">
-              {t("products.salePriceLabel")}
+              {String(t("products.salePriceLabel")).replace(/\(\$\)/g, `(${activeSymbol})`)}
             </label>
           </div>
 
@@ -572,13 +674,22 @@ export default function ProductsForm({
             readOnly
             className={readOnlyInputClass}
           />
+
+          {hasSecondary && calculatedSalePrice !== "" && Number(calculatedSalePrice) > 0 && (
+            <p className="text-[11px] text-slate-500 mt-1">
+              ≈{" "}
+              {inputCurrency === "secondary"
+                ? formatPrimary(toPrimaryAmount(calculatedSalePrice))
+                : formatSecondary(Number(calculatedSalePrice))}
+            </p>
+          )}
         </div>
 
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 mb-0.5">
             {t("products.status")}
           </label>
           <div className="h-10 flex items-center">
@@ -610,7 +721,7 @@ export default function ProductsForm({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+        <label className="block text-xs font-semibold text-slate-700 mb-0.5">
           {t("products.descriptionLabel")}
         </label>
 

@@ -9,8 +9,11 @@ import StatsCardSkeletonGrid from "@/admin/components/common/StatsCardSkeleton";
 import { Eye } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
+
 export default function AdminDashboard() {
   const { t } = useTranslation();
+  const { formatDual } = useShopCurrency();
   const { statsData, recentOrders, isLoading } = useDashboard();
 
   const statusConfig = {
@@ -37,7 +40,20 @@ export default function AdminDashboard() {
   };
   const columns = [
     { header: t('common.orderNo'), accessor: "orderNo" },
-    { header: t('common.total'), render: (row) => `$${row.totalAmount || 0}` },
+    {
+      header: t('common.total'),
+      render: (row) => {
+        const fmt = formatDual(Number(row.totalAmount || 0));
+        return (
+          <div className="leading-tight">
+            <div className="font-semibold text-slate-800">{fmt.primary}</div>
+            {fmt.secondary && (
+              <div className="text-[11px] text-slate-400 mt-0.5">{fmt.secondary}</div>
+            )}
+          </div>
+        );
+      },
+    },
     {
       header: t('common.paymentStatus'),
       render: (row) => {
@@ -126,6 +142,7 @@ export default function AdminDashboard() {
               key={stat.title || index}
               title={stat.title}
               value={stat.value}
+              secondaryValue={stat.secondaryValue}
               icon={stat.icon}
               trend={stat.trend}
               invertTrendColor={stat.invertTrendColor}

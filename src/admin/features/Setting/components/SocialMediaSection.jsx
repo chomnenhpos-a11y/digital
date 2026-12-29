@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import Select from "react-select";
 import SectionHeader from "./common/SectionHeader";
-import FormField from "./common/SettingFormField";
+import FormField from "../../../components/common/FormField";
 
 const getSocialIconOptions = (t) => [
   { value: "telegram",  label: t("settings.socialIconTelegram",  "Telegram"),       icon: Send,     color: "#229ED9" },
@@ -90,7 +90,7 @@ const SocialMediaSection = ({ fields, append, remove }) => {
                       const hasIconError = !!errors.social_media?.[index]?.icon;
                       return (
                         <div>
-                          <label className="block text-[10px] font-semibold text-slate-500 mb-2">
+                          <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
                             {t("settings.icon", "Icon")}
                             <span className="text-red-500 ml-1">*</span>
                           </label>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Edit, SlidersHorizontal, ImageOff, Trash, Loader2, Printer, ScanBarcode } from "lucide-react";
+import { Plus, Edit, SlidersHorizontal, ImageOff, Trash, Loader2, Printer, ScanBarcode, Package } from "lucide-react";
 import { useProducts, getStockStatus } from "../hooks/useProducts";
 import ProductsForm from "../components/ProductForm";
 import ProductMediaIcons from "../components/ProductMediaIcons.jsx";
@@ -9,15 +9,18 @@ import DataTableSkeleton from "../../../components/common/DataTableSkeleton";
 import SearchBar from "../../../components/common/SearchBar";
 import Button from "../../../components/common/Button";
 import Modal from "../../../components/common/Modal";
+import StatusBadge from "../../../components/common/StatusBadge";
 import PageHeader from "../../../components/common/PageHeader";
 import FilterBar from "../../../components/common/FilterBar";
 import Pagination from "../../../components/common/Pagination";
 import { useCategoriesQuery } from "../../../../queries/categories/useCategoryQueries";
 import { getCategoryDisplayName } from "../../Categories/utils/categoryUtils";
 import { useTranslation } from "react-i18next";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 export default function AdminProducts() {
   const { t, i18n } = useTranslation();
+  const { formatDualText } = useShopCurrency();
   const { data: categories = [], isPending: isCategoriesPending } = useCategoriesQuery();
 
   const {
@@ -96,8 +99,8 @@ export default function AdminProducts() {
     {
       header: t('products.originalPrice'),
       render: (row) => (
-        <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-[#fcfafb] text-slate-600">
-          ${Number(row.price).toFixed(2)}
+        <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium">
+          {formatDualText(Number(row.price || 0))}
         </span>
       ),
     },
@@ -105,8 +108,8 @@ export default function AdminProducts() {
       header: t('products.discount'),
       render: (row) =>
         Number(row.discountPrice) > 0 ? (
-          <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-red-100 text-red-700">
-            ${Number(row.discountPrice).toFixed(2)}
+          <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium text-red-600">
+            {formatDualText(Number(row.discountPrice))}
           </span>
         ) : (
           <span className="text-slate-400 text-sm">—</span>
@@ -116,8 +119,8 @@ export default function AdminProducts() {
     {
       header: t('products.salePrice'),
       render: (row) => (
-        <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-700">
-          ${Number(row.salePrice).toFixed(2)}
+        <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium text-green-600">
+          {formatDualText(Number(row.salePrice || 0))}
         </span>
       ),
     },
@@ -133,7 +136,7 @@ export default function AdminProducts() {
         const status = getStockStatus(row.stockQuantity);
 
         const styles = {
-          "In Stock": "bg-green-100 text-green-700",
+          "In Stock": "bg-blue-100 text-blue-700",
           "Low Stock": "bg-yellow-100 text-yellow-700",
           "Out of Stock": "bg-red-100 text-red-700",
         };
@@ -161,13 +164,11 @@ export default function AdminProducts() {
       render: (row) => {
         const isActive = String(row.status) === "0";
         return (
-          <span
-            className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-              isActive ? "bg-blue-100 text-blue-700" : "bg-red-200 text-red-700"
-            }`}
-          >
-            {isActive ? t('products.activeStatus') : t('products.inactiveStatus')}
-          </span>
+          <StatusBadge
+            active={isActive}
+            activeLabel={t('products.activeStatus')}
+            inactiveLabel={t('products.inactiveStatus')}
+          />
         );
       },
     },
@@ -273,6 +274,7 @@ export default function AdminProducts() {
       <Modal
         isOpen={isModalOpen}
         onClose={isSubmitting ? undefined : closeModal}
+        icon={Package}
         title={editingProduct ? t('products.editProduct') : t('products.addProductTitle')}
       >
         <ProductsForm

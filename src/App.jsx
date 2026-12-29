@@ -6,6 +6,7 @@ import { CartProvider } from "./context/CartContext";
 import { ProductShareProvider } from "./context/ProductShareContext";
 
 import { AdminAuthProvider } from "./context/AdminAuthContext";
+import { CustomerAuthProvider } from "./context/CustomerAuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { appRoutes } from "./routes/AppRouter";
 import ScrollToTop from "./client/components/common/ScrollToTop";
@@ -30,9 +31,11 @@ const RootLayout = () => {
           <SearchProvider>
             <CartProvider>
               <ScrollToTop />
-              <AdminAuthProvider>
-                <Outlet />
-              </AdminAuthProvider>
+              <CustomerAuthProvider>
+                <AdminAuthProvider>
+                  <Outlet />
+                </AdminAuthProvider>
+              </CustomerAuthProvider>
               <ProductShareBar />
             </CartProvider>
           </SearchProvider>

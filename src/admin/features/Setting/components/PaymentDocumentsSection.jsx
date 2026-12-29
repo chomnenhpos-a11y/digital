@@ -16,23 +16,15 @@ const PaymentDocumentsSection = ({
 
   return (
     <div className="space-y-5">
-      {/* Section header */}
-      <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded bg-[#fcfafb] flex items-center justify-center shrink-0">
-          <QrCode size={19} className="text-slate-700" aria-hidden="true" />
-        </div>
-        <div>
-          <h3 className="text-sm font-bold text-slate-900">
-            {t("settings.qrUpload", "KHQR Payment")}
-          </h3>
-          <p className="text-xs text-slate-500 mt-1 leading-5">
-            {t(
-              "settings.paymentDocumentsDesc",
-              "Upload your KHQR payment image and support documents."
-            )}
-          </p>
-        </div>
-      </div>
+      <SectionHeader
+        icon={QrCode}
+        title={t("settings.qrUpload", "KHQR Payment")}
+        description={t(
+          "settings.paymentDocumentsDesc",
+          "Upload your KHQR payment image and support documents."
+        )}
+        className=""
+      />
 
       {/* Two panels */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

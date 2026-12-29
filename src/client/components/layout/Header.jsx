@@ -25,6 +25,10 @@ import PriceRangeFilter from "../common/PriceRangeFilter";
 import { useTranslation } from "react-i18next";
 import { getCategoryDisplayName } from "../../../admin/features/Categories/utils/categoryUtils";
 import ViewModeSelector from "../common/ViewModeSelector";
+import CustomerAccountMenu from "../common/CustomerAccountMenu";
+import { useCustomerAuth } from "../../../context/CustomerAuthContext";
+import { saveLastShopPath } from "../../features/customer/utils/customerNavigation";
+import { useShopCurrency } from "../../../hooks/useShopCurrency";
 
 const VIEW_MODE_STORAGE_KEY = "client-view-mode";
 
@@ -49,15 +53,23 @@ export default function Header() {
   const { searchItem, setSearchItem, priceRange, setPriceRange } = useSearch();
   const { cartCount, setIsCartOpen } = useCart();
   const { isDark } = useTheme();
+  const { isAuthenticated } = useCustomerAuth();
   const { shop_code } = useParams();
 
   const { data: settingData, isLoading } = usePublicSettingsQuery(shop_code);
+  const { formatDual, formatPrimary } = useShopCurrency(settingData);
   const { data: products = [], isPending: isProductsPending } = useProductsQuery({ shop_code });
 
   const shopRoute = settingData?.shop_code || shop_code;
   const shopPath = shopRoute
     ? buildPreservedShopPath(`/${encodeURIComponent(shopRoute)}`, location.search)
     : "/";
+
+  useEffect(() => {
+    if (shopRoute) {
+      saveLastShopPath(shopPath);
+    }
+  }, [shopRoute, shopPath]);
   const [imgError, setImgError] = useState(false);
   const [requestedViewMode, setRequestedViewMode] = useState(getSavedViewMode);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -264,35 +276,37 @@ export default function Header() {
             : "opacity-0 scale-95 -translate-y-1.5 invisible pointer-events-none"
         }`}
       >
-        <div className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 pb-1.5 border-b border-slate-100">
+        <div className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 pb-1.5 border-b border-slate-100 dark:border-[#23456b]">
           {t('navigation.settings')}
         </div>
 
-        {/* Language */}
-        <div className="flex items-center justify-between gap-3 px-1 py-1">
-          <span className="text-sm font-medium text-slate-700 leading-khmer">
-            {t('language.label')}
-          </span>
-          <LanguageSwitcher className="scale-90 origin-right" />
-        </div>
-
-        {/* Dark / Light Mode */}
-        <div className="flex items-center justify-between gap-3 px-1 py-1 border-t border-slate-100 pt-2.5">
-          <span className="text-sm font-medium text-slate-700 leading-khmer">
-            {isDark ? t('common.darkMode') : t('common.lightMode')}
-          </span>
-          <ThemeToggle className="w-8 h-8" />
-        </div>
-
-        {/* Mobile / Desktop View Switch */}
-        {showViewportSwitch && (
-          <div className="flex items-center justify-between gap-3 px-1 py-1 border-t border-slate-100 pt-2.5">
-            <span className="text-sm font-medium text-slate-700 leading-khmer">
-              {t('viewMode.displayMode')}
+        <CustomerAccountMenu compact onActionComplete={() => setIsMobileOptionsOpen(false)}>
+          {/* Language */}
+          <div className="flex items-center justify-between gap-3 px-1 py-1">
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-200 leading-khmer">
+              {t('language.label')}
             </span>
-            {viewportSwitch}
+            <LanguageSwitcher className="scale-90 origin-right" />
           </div>
-        )}
+
+          {/* Dark / Light Mode */}
+          <div className="flex items-center justify-between gap-3 px-1 py-1 border-t border-slate-100 dark:border-[#23456b] pt-2.5">
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-200 leading-khmer">
+              {isDark ? t('common.darkMode') : t('common.lightMode')}
+            </span>
+            <ThemeToggle className="w-8 h-8" />
+          </div>
+
+          {/* Mobile / Desktop View Switch */}
+          {showViewportSwitch && (
+            <div className="flex items-center justify-between gap-3 px-1 py-1 border-t border-slate-100 dark:border-[#23456b] pt-2.5">
+              <span className="text-sm font-medium text-slate-700 dark:text-slate-200 leading-khmer">
+                {t('viewMode.displayMode')}
+              </span>
+              {viewportSwitch}
+            </div>
+          )}
+        </CustomerAccountMenu>
       </div>
     </div>
   );
@@ -380,11 +394,16 @@ export default function Header() {
                     <div className="text-right shrink-0 flex items-center gap-2">
                       <div>
                         <div className="text-xs sm:text-sm font-bold text-red-700">
-                          ${displayPrice.toFixed(2)}
+                          {formatDual(displayPrice).primary}
                         </div>
+                        {formatDual(displayPrice).secondary && (
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                            {formatDual(displayPrice).secondary}
+                          </div>
+                        )}
                         {originalPrice && (
                           <div className="text-[10px] text-slate-400 line-through">
-                            ${originalPrice.toFixed(2)}
+                            {formatPrimary(originalPrice)}
                           </div>
                         )}
                       </div>
@@ -519,29 +538,39 @@ export default function Header() {
 
           {/* ============ DESKTOP CONTROLS ============ */}
           <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-            <div className="h-10 px-2.5 rounded border border-slate-200 dark:border-[#3A6899] bg-slate-50/70 flex items-center">
-              <LanguageSwitcher className="scale-90" />
-            </div>
+            {!isAuthenticated && (
+              <>
+                <div className="h-10 px-2.5 rounded border border-slate-200 dark:border-[#3A6899] bg-slate-50/70 flex items-center">
+                  <LanguageSwitcher className="scale-90" />
+                </div>
 
-            {viewportSwitch}
+                {viewportSwitch}
 
-            <ThemeToggle className="w-10 h-10 border-slate-200 dark:border-[#3A6899]" />
+                <ThemeToggle className="w-10 h-10 border-slate-200 dark:border-[#3A6899]" />
 
-            <span className="h-6 w-px bg-slate-200 dark:bg-[#23456b] mx-0.5" aria-hidden="true" />
+                <span className="h-6 w-px bg-slate-200 dark:bg-[#23456b] mx-0.5" aria-hidden="true" />
+              </>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setIsCartOpen(true)}
-              aria-label="Open cart"
-              className="relative h-10 w-10 rounded border border-slate-200 dark:border-[#3A6899] bg-white text-slate-700 hover:border-red-700 hover:bg-red-50 hover:text-red-700 dark:hover:border-[#5092D5] dark:hover:bg-[#193554] dark:hover:text-[#7db9f5] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              <ShoppingBag size={19} />
-              {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-600 text-white text-[10px] font-bold flex items-center justify-center rounded shadow-sm ring-2 ring-white dark:ring-[#0C1D31]">
-                  {cartCount}
-                </span>
-              )}
-            </button>
+            {isAuthenticated && viewportSwitch}
+
+            {isAuthenticated && (
+              <button
+                type="button"
+                onClick={() => setIsCartOpen(true)}
+                aria-label="Open cart"
+                className="relative h-10 w-10 rounded border border-slate-200 dark:border-[#3A6899] bg-white text-slate-700 hover:border-red-700 hover:bg-red-50 hover:text-red-700 dark:hover:border-[#5092D5] dark:hover:bg-[#193554] dark:hover:text-[#7db9f5] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                <ShoppingBag size={19} />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-600 text-white text-[10px] font-bold flex items-center justify-center rounded shadow-sm ring-2 ring-white dark:ring-[#0C1D31]">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
+            )}
+
+            <CustomerAccountMenu />
           </div>
 
         </div>

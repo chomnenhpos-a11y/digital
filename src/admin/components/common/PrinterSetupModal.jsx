@@ -203,10 +203,10 @@ export default function PrinterSetupModal({ isOpen, onClose, onSaved }) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      icon={Printer}
       title={
-        <span className="inline-flex items-center gap-2 text-base">
-          <Printer size={16} className="text-[#9d1159] dark:text-[#6fb0f0]" />
-          <span className="leading-khmer">{t("printer.setupTitle", "Printer Setup")}</span>
+        <span className="leading-khmer">
+          {t("printer.setupTitle", "Printer Setup")}
         </span>
       }
       size="compact"
@@ -214,7 +214,7 @@ export default function PrinterSetupModal({ isOpen, onClose, onSaved }) {
       <form onSubmit={handleSubmit} className="space-y-3.5 -m-1">
         {/* 1. Connect Printer */}
         <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 leading-khmer">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-0.5 leading-khmer">
             {t("printer.connectPrinter", "Connect Printer")}
           </label>
           <div className="grid grid-cols-2 gap-1.5">
@@ -300,7 +300,7 @@ export default function PrinterSetupModal({ isOpen, onClose, onSaved }) {
 
         {/* 2. Paper Width (58mm / 80mm only) */}
         <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 leading-khmer">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-0.5 leading-khmer">
             {t("printer.paperWidth", "Paper Width")}
           </label>
           <div className="grid grid-cols-2 gap-1.5">
@@ -333,7 +333,7 @@ export default function PrinterSetupModal({ isOpen, onClose, onSaved }) {
 
         {/* 3. Printing Method */}
         <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 leading-khmer">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-0.5 leading-khmer">
             {t("printer.printingMethod", "Printing Method")}
           </label>
           <div className="grid grid-cols-2 gap-1.5">
@@ -362,7 +362,7 @@ export default function PrinterSetupModal({ isOpen, onClose, onSaved }) {
 
         {/* 4. Copies (Quantity of Invoice) */}
         <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 leading-khmer">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-0.5 leading-khmer">
             {t("printer.copiesLabel", "Copies (Quantity of Invoice)")}
           </label>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 dark:border-[#2A4E78] bg-slate-50/70 dark:bg-[#0C1D31] p-2">

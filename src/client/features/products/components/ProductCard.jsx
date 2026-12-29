@@ -16,6 +16,7 @@ import Badge from "../../../components/common/Badge";
 import ProductPrice from "./ProductPrice";
 import { useProductShareContext } from "../../../../context/ProductShareContext";
 import { useCart } from "../../../../context/CartContext";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 import { useTranslation } from "react-i18next";
 import { getCategoryDisplayName } from "../../../../admin/features/Categories/utils/categoryUtils";
 
@@ -46,6 +47,7 @@ export default function ProductCard({ product = {}, index = 0 }) {
   const { isSelected: checkIsSelected, toggleProduct } = useProductShareContext();
   const isSelected = checkIsSelected ? checkIsSelected(id) : false;
   const { addToCart } = useCart();
+  const { formatDualText } = useShopCurrency();
 
   const availableStock = stockQuantity ?? stock ?? 0;
 
@@ -256,7 +258,7 @@ export default function ProductCard({ product = {}, index = 0 }) {
               <div className="inline-flex items-center gap-1 sm:gap-1.5 bg-emerald-50/80 dark:bg-green-900 w-fit max-w-full px-1.5 sm:px-2 py-0.5 sm:py-1 rounded border border-emerald-100 dark:border-green-500 mt-1">
                 <Gift size={12} className="text-emerald-600 dark:!text-emerald-600 shrink-0" />
                 <span className="text-[9px] sm:text-[11px] text-emerald-700 dark:!text-white font-medium truncate">
-                  {t('product.save', { amount: Number(savingsAmount).toFixed(2) })}
+                  {t('product.save', { amount: formatDualText(savingsAmount) })}
                 </span>
               </div>
             ) : (

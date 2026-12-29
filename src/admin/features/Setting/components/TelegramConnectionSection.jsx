@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Send, Users, Radio, X } from "lucide-react";
+import { Send, Users, Radio } from "lucide-react";
 import Swal from "../../../../lib/alert";
 import { telegramService } from "../../../../services/telegramService";
+import TelegramScheduleSection from "./TelegramScheduleSection";
+import SectionHeader from "./common/SectionHeader";
+import Modal from "../../../components/common/Modal";
 
 const BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME;
 
@@ -179,34 +182,18 @@ const TelegramConnectionSection = ({ settingData }) => {
   return (
     <>
       <div className="space-y-5">
-        {/* =========================
-            HEADER
-        ========================= */}
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded bg-[#fcfafb] flex items-center justify-center shrink-0">
-            <Send
-              size={19}
-              className="text-slate-700"
-              aria-hidden="true"
-            />
-          </div>
-
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              {t(
-                "settings.telegramBotIntegration",
-                "Telegram Bot Integration"
-              )}
-            </h3>
-
-            <p className="text-xs text-slate-500 mt-1 leading-5">
-              {t(
-                "settings.telegramBotIntegrationDesc",
-                "Add the Telegram bot to a group or channel, then verify the username or link to get the Chat ID."
-              )}
-            </p>
-          </div>
-        </div>
+        <SectionHeader
+          icon={Send}
+          title={t(
+            "settings.telegramBotIntegration",
+            "Telegram Bot Integration"
+          )}
+          description={t(
+            "settings.telegramBotIntegrationDesc",
+            "Add the Telegram bot to a group or channel, then verify the username or link to get the Chat ID."
+          )}
+          className=""
+        />
 
         {/* =========================
             STEP 1 — ADD BOT
@@ -261,7 +248,7 @@ const TelegramConnectionSection = ({ settingData }) => {
 
           <label
             htmlFor="telegram-verify-input"
-            className="block text-xs font-semibold text-slate-700 mb-1.5"
+            className="block text-xs font-semibold text-slate-700 mb-0.5"
           >
             {t(
               "settings.verifyGroupUsername",
@@ -283,7 +270,7 @@ const TelegramConnectionSection = ({ settingData }) => {
                   handleVerifyTelegram();
                 }
               }}
-              placeholder="@shop_orders or https://t.me/shop_orders"
+              placeholder="@chomnenh_shop or https://t.me/chomnenhshop"
               className={inputClass}
             />
 
@@ -297,7 +284,8 @@ const TelegramConnectionSection = ({ settingData }) => {
               className="
                 h-10 px-4
                 rounded
-                bg-slate-800
+                bg-[#193554]/50
+                dark:bg-[#116ed8]
                 text-white
                 text-xs font-semibold
                 hover:bg-slate-700
@@ -406,228 +394,155 @@ const TelegramConnectionSection = ({ settingData }) => {
             </p>
           </div>
         )}
+
+        {/* =========================
+            AUTOMATED REPORT SCHEDULE
+        ========================= */}
+        <TelegramScheduleSection settingData={settingData} />
       </div>
 
       {/* =========================
           TELEGRAM MODAL
       ========================= */}
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="telegram-modal-title"
-        >
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={() => setIsModalOpen(false)}
-            aria-hidden="true"
-          />
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        size="sm"
+        icon={Send}
+        title={t("settings.addTelegramBot", "Add Telegram Bot")}
+      >
+        <p className="text-xs text-slate-500 mb-4">
+          {t(
+            "settings.addTelegramBotDesc",
+            "Choose where you want to add the bot."
+          )}
+        </p>
 
-          {/* Modal */}
-          <div
+        <div className="space-y-3">
+          {/* =========================
+              GROUP
+          ========================= */}
+          <a
+            id="telegram-add-group-btn"
+            href={GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleTelegramLinkClick}
             className="
-              relative
-              w-full max-w-sm
-              overflow-hidden
+              w-full
+              flex items-center gap-3.5
+              p-4
               rounded
-              bg-white
-              shadow-2xl
+              border border-slate-200 dark:border-[#23456b]
+              hover:border-[#870d4c]/40 dark:hover:border-[#5092D5]/70
+              hover:bg-[#870d4c]/[0.03] dark:hover:bg-[#5092D5]/15
+              transition-all
+              text-left
+              group
             "
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded bg-[#870d4c]/10 flex items-center justify-center">
-                  <Send
-                    size={15}
-                    className="text-[#870d4c]"
-                    aria-hidden="true"
-                  />
-                </div>
-
-                <h2
-                  id="telegram-modal-title"
-                  className="text-sm font-bold text-slate-900"
-                >
-                  {t(
-                    "settings.addTelegramBot",
-                    "Add Telegram Bot"
-                  )}
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                aria-label={t(
-                  "common.close",
-                  "Close"
-                )}
+            <div
+              className="
+                w-10 h-10
+                rounded
+                bg-slate-100 dark:bg-[#193554]
+                group-hover:bg-[#870d4c]/10 dark:group-hover:bg-[#5092D5]/25
+                flex items-center justify-center
+                shrink-0
+                transition-colors
+              "
+            >
+              <Users
+                size={18}
                 className="
-                  w-8 h-8
-                  rounded
-                  text-slate-400
-                  hover:bg-slate-100
-                  hover:text-slate-600
-                  transition
-                  flex items-center justify-center
+                  text-slate-500 dark:text-slate-300
+                  group-hover:text-[#870d4c] dark:group-hover:text-[#6fb0f0]
+                  transition-colors
                 "
-              >
-                <X
-                  size={16}
-                  aria-hidden="true"
-                />
-              </button>
+                aria-hidden="true"
+              />
             </div>
 
-            {/* Body */}
-            <div className="px-5 py-4">
-              <p className="text-xs text-slate-500 mb-4">
-                {t(
-                  "settings.addTelegramBotDesc",
-                  "Choose where you want to add the bot."
-                )}
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-[#870d4c] dark:group-hover:text-[#6fb0f0] transition-colors">
+                {t("settings.telegramGroup", "Telegram Group")}
               </p>
 
-              <div className="space-y-3">
-                {/* =========================
-                    GROUP
-                ========================= */}
-                <a
-                  id="telegram-add-group-btn"
-                  href={GROUP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleTelegramLinkClick}
-                  className="
-                    w-full
-                    flex items-center gap-3.5
-                    p-4
-                    rounded
-                    border border-slate-200
-                    hover:border-[#870d4c]/40
-                    hover:bg-[#870d4c]/[0.03]
-                    transition-all
-                    text-left
-                    group
-                  "
-                >
-                  <div
-                    className="
-                      w-10 h-10
-                      rounded
-                      bg-slate-100
-                      group-hover:bg-[#870d4c]/10
-                      flex items-center justify-center
-                      shrink-0
-                      transition-colors
-                    "
-                  >
-                    <Users
-                      size={18}
-                      className="
-                        text-slate-500
-                        group-hover:text-[#870d4c]
-                        transition-colors
-                      "
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 group-hover:text-[#870d4c] transition-colors">
-                      {t(
-                        "settings.telegramGroup",
-                        "Telegram Group"
-                      )}
-                    </p>
-
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      {t(
-                        "settings.telegramGroupDesc",
-                        "Add bot to a Telegram group."
-                      )}
-                    </p>
-                  </div>
-                </a>
-
-                {/* =========================
-                    CHANNEL
-                ========================= */}
-                <a
-                  id="telegram-add-channel-btn"
-                  href={CHANNEL_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleTelegramLinkClick}
-                  className="
-                    w-full
-                    flex items-center gap-3.5
-                    p-4
-                    rounded
-                    border border-slate-200
-                    hover:border-[#870d4c]/40
-                    hover:bg-[#870d4c]/[0.03]
-                    transition-all
-                    text-left
-                    group
-                  "
-                >
-                  <div
-                    className="
-                      w-10 h-10
-                      rounded
-                      bg-slate-100
-                      group-hover:bg-[#870d4c]/10
-                      flex items-center justify-center
-                      shrink-0
-                      transition-colors
-                    "
-                  >
-                    <Radio
-                      size={18}
-                      className="
-                        text-slate-500
-                        group-hover:text-[#870d4c]
-                        transition-colors
-                      "
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 group-hover:text-[#870d4c] transition-colors">
-                      {t(
-                        "settings.telegramChannel",
-                        "Telegram Channel"
-                      )}
-                    </p>
-
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      {t(
-                        "settings.telegramChannelDesc",
-                        "Add bot as a channel administrator."
-                      )}
-                    </p>
-                  </div>
-                </a>
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="px-5 pb-5">
-              <p className="text-[10px] text-slate-400 text-center leading-4">
+              <p className="text-xs text-slate-400 mt-0.5">
                 {t(
-                  "settings.addBotHint",
-                  "After adding the bot, come back and verify your group or channel username below."
+                  "settings.telegramGroupDesc",
+                  "Add bot to a Telegram group."
                 )}
               </p>
             </div>
-          </div>
+          </a>
+
+          {/* =========================
+              CHANNEL
+          ========================= */}
+          <a
+            id="telegram-add-channel-btn"
+            href={CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleTelegramLinkClick}
+            className="
+              w-full
+              flex items-center gap-3.5
+              p-4
+              rounded
+              border border-slate-200 dark:border-[#23456b]
+              hover:border-[#870d4c]/40 dark:hover:border-[#5092D5]/70
+              hover:bg-[#870d4c]/[0.03] dark:hover:bg-[#5092D5]/15
+              transition-all
+              text-left
+              group
+            "
+          >
+            <div
+              className="
+                w-10 h-10
+                rounded
+                bg-slate-100 dark:bg-[#193554]
+                group-hover:bg-[#870d4c]/10 dark:group-hover:bg-[#5092D5]/25
+                flex items-center justify-center
+                shrink-0
+                transition-colors
+              "
+            >
+              <Radio
+                size={18}
+                className="
+                  text-slate-500 dark:text-slate-300
+                  group-hover:text-[#870d4c] dark:group-hover:text-[#6fb0f0]
+                  transition-colors
+                "
+                aria-hidden="true"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-[#870d4c] dark:group-hover:text-[#6fb0f0] transition-colors">
+                {t("settings.telegramChannel", "Telegram Channel")}
+              </p>
+
+              <p className="text-xs text-slate-400 mt-0.5">
+                {t(
+                  "settings.telegramChannelDesc",
+                  "Add bot as a channel administrator."
+                )}
+              </p>
+            </div>
+          </a>
         </div>
-      )}
+
+        <p className="text-[10px] text-slate-400 text-center leading-4 mt-4">
+          {t(
+            "settings.addBotHint",
+            "After adding the bot, come back and verify your group or channel username below."
+          )}
+        </p>
+      </Modal>
     </>
   );
 };

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { productService } from '../../services/productService';
 import { productKeys } from './productKeys';
+import { stockTransactionKeys } from '../stockTransactions/stockTransactionKeys';
 import { useCategoriesQuery } from '../categories/useCategoryQueries';
 import { useMemo } from 'react';
 import { normalizeProductMedia } from '../../utils/productMedia.js';
@@ -84,6 +85,7 @@ export function useCreateProductMutation() {
     mutationFn: productService.createProduct,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.all });
+      queryClient.invalidateQueries({ queryKey: stockTransactionKeys.all });
     },
   });
 }
@@ -94,6 +96,7 @@ export function useUpdateProductMutation() {
     mutationFn: ({ id, data }) => productService.updateProduct(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.all });
+      queryClient.invalidateQueries({ queryKey: stockTransactionKeys.all });
     },
   });
 }

@@ -5,16 +5,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PackageOpen, X, ShoppingCart, ScanBarcode } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 import { saleFormSchema, posSaleFormSchema } from "../schemas/saleFormSchema";
 
 import OrderCartTable from "../../Order/components/OrderCartTable";
 import OrderFormFields from "../../Order/components/OrderFormFields";
 import OrderSummaryBox from "../../Order/components/OrderSummaryBox";
+import OrderPaymentDialog from "../../Order/components/OrderPaymentDialog";
 
 import ProductSelectCard from "../components/ProductSelectCard";
 
-import PageHeader from "../../../components/common/PageHeader";
 import SearchBar from "../../../components/common/SearchBar";
 import FilterBar from "../../../components/common/FilterBar";
 import DataCardSkeletonGrid from "../../../components/common/DataCardSkeleton";
@@ -22,6 +23,8 @@ import DataCardSkeletonGrid from "../../../components/common/DataCardSkeleton";
 import useSalesForm from "../hooks/useSalesForm";
 import { useBarcodeScanner } from "../../../../hooks/useBarcodeScanner";
 import { printReceiptInBackground } from "../../../../utils/printerSettings";
+import { generateIdempotencyKey } from "../../../../services/customerOrderService";
+import Swal from "../../../../lib/alert";
 import {
   ADMIN_ZOOM_CHANGE_EVENT,
   getSavedAdminZoom,
@@ -29,6 +32,7 @@ import {
 
 export default function AdminSaleForm() {
   const { t } = useTranslation();
+  const { formatDual } = useShopCurrency();
   const { sidebarState, saleMode = "online" } = useOutletContext() || {};
   const isSidebarCollapsed = sidebarState !== 2;
   const isPosMode = saleMode === "pos";
@@ -58,6 +62,8 @@ export default function AdminSaleForm() {
   const [visibleCount, setVisibleCount] = useState(8);
   const [checkoutAction, setCheckoutAction] = useState(null);
   const [adminZoom, setAdminZoom] = useState(getSavedAdminZoom);
+  const [pendingCheckout, setPendingCheckout] = useState(null);
+  const idempotencyKeyRef = useRef(null);
 
   useEffect(() => {
     const handleZoomChange = (event) => {
@@ -108,11 +114,20 @@ export default function AdminSaleForm() {
     defaultValues: INITIAL_CUSTOMER,
   });
 
+  // Clear irrelevant delivery values when switching modes (POS omits delivery fields)
   useEffect(() => {
     clearErrors();
-  }, [isPosMode, clearErrors]);
+    setPendingCheckout(null);
+    idempotencyKeyRef.current = null;
+    if (isPosMode) {
+      setValue("address", "");
+      setValue("deliveryProviderId", null);
+      setValue("deliveryFee", 0);
+    }
+  }, [isPosMode, clearErrors, setValue]);
 
-  const deliveryFee = watch("deliveryFee");
+  const deliveryFee = isPosMode ? 0 : Number(watch("deliveryFee") || 0);
+  const estimatedTotal = Number(subtotal || 0) + deliveryFee;
 
   useEffect(() => {
     if (isCartOpen) {
@@ -176,33 +191,70 @@ export default function AdminSaleForm() {
     };
   }, [hasMoreProducts, isLoading, filterProducts.length]);
 
-  const onCheckout = async (data, { shouldPrint = false } = {}) => {
-    const customerInfo = isPosMode
-      ? {
-          phone: "",
-          address: "",
-          deliveryFee: 0,
-          deliveryProviderId: null,
-          status: "Completed",
-          paymentStatus: "Paid",
-        }
-      : data;
+  const openPaymentDialog = (data, { shouldPrint = false } = {}) => {
+    idempotencyKeyRef.current = generateIdempotencyKey(isPosMode ? "pos" : "online");
+    setPendingCheckout({
+      saleMode: isPosMode ? "pos" : "online",
+      customerInfo: isPosMode
+        ? {
+            phone: data?.phone || "",
+            name: data?.name || "",
+          }
+        : {
+            phone: data?.phone || "",
+            address: data?.address || "",
+            deliveryProviderId: data?.deliveryProviderId,
+            deliveryFee: Number(data?.deliveryFee || 0),
+          },
+      shouldPrint,
+    });
+  };
+
+  const handleConfirmPayment = async (payment) => {
+    if (!pendingCheckout || isCheckoutPending) return;
+    setCheckoutAction(pendingCheckout.shouldPrint ? "checkoutAndPrint" : "checkout");
 
     try {
       const result = await handleCheckout({
-        customerInfo,
+        saleMode: pendingCheckout.saleMode,
+        customerInfo: pendingCheckout.customerInfo,
+        payment,
+        idempotencyKey: idempotencyKeyRef.current,
       });
+
       if (!result) {
         return;
       }
 
-      reset();
+      const shouldPrint = pendingCheckout.shouldPrint;
+      setPendingCheckout(null);
+      idempotencyKeyRef.current = null;
+      reset(INITIAL_CUSTOMER);
       setIsCartOpen(false);
 
       if (shouldPrint) {
-        const receiptNo =
-          result.orderNo || result.orderNumber || result.id;
-        printReceiptInBackground(receiptNo);
+        const receiptNo = result.orderNo || result.orderNumber || result.id;
+        try {
+          printReceiptInBackground(receiptNo);
+        } catch (printError) {
+          console.error("Receipt print failed:", printError);
+          const reprintChoice = await Swal.fire({
+            icon: "warning",
+            title: t("payment.printFailedTitle", "Order saved, but printing failed"),
+            text: t(
+              "payment.printFailedText",
+              "Order {{orderNo}} was saved. Would you like to reprint the receipt?",
+              { orderNo: receiptNo }
+            ),
+            showCancelButton: true,
+            confirmButtonText: t("payment.reprintBtn", "Reprint Receipt"),
+            cancelButtonText: t("common.close", "Close"),
+            confirmButtonColor: "#9d1159",
+          });
+          if (reprintChoice.isConfirmed) {
+            window.open(`/print/receipt/${receiptNo}`, "_blank", "noopener,noreferrer");
+          }
+        }
       }
     } finally {
       setCheckoutAction(null);
@@ -210,10 +262,9 @@ export default function AdminSaleForm() {
   };
 
   const triggerCheckout = (shouldPrint = false) => {
-    if (isSubmitting || isCheckoutPending) return;
-    setCheckoutAction(shouldPrint ? "checkoutAndPrint" : "checkout");
+    if (isSubmitting || isCheckoutPending || cart.length === 0) return;
     handleSubmit(
-      (data) => onCheckout(data, { shouldPrint }),
+      (data) => openPaymentDialog(data, { shouldPrint }),
       () => setCheckoutAction(null)
     )();
   };
@@ -378,25 +429,54 @@ export default function AdminSaleForm() {
         </div>
       </div>
 
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 p-3 bg-white border-t border-slate-200 z-5">
-        <button
-          type="button"
-          onClick={() => setIsCartOpen(true)}
-          className="w-full bg-[#9d1159] hover:bg-[#9d1159] active:bg-[#44092e] text-white rounded py-2 px-4 font-bold flex items-center justify-between transition-colors shadow-md"
-        >
-          <span className="bg-white/25 text-white px-2.5 py-0.5 rounded text-sm">
-            {cart.length} {t("sales.items")}
-          </span>
+      {cart.length > 0 && !isCartOpen && (
+        <div className="lg:hidden fixed bottom-3 left-0 right-0 z-40 px-4 max-w-5xl mx-auto pointer-events-none">
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            className="pointer-events-auto cursor-pointer flex items-center justify-between bg-[#9d1159] hover:bg-[#850b4a] active:bg-[#44092e] text-white rounded p-2 px-3 shadow-2xl transition-all duration-300 mx-auto w-full gap-2"
+          >
+            <div className="flex-1 flex items-center justify-start gap-2 min-w-0">
+              <span className="bg-white/20 px-2 py-1.5 rounded text-xs sm:text-sm font-semibold whitespace-nowrap">
+                {cart.length} {t("sales.items")}
+              </span>
+            </div>
 
-          <span className="text-lg font-semibold">
-            {t("sales.reviewOrder")}
-          </span>
+            <div className="shrink-0 text-center font-bold text-sm sm:text-base tracking-wide px-1">
+              {t("sales.reviewOrder")}
+            </div>
 
-          <span className=" bg-white/25 px-2.5 rounded">${subtotal.toFixed(2)}</span>
-        </button>
-      </div>
+            <div className="flex-1 flex items-center justify-end gap-2 min-w-0">
+              <span className="bg-white/20 px-2 py-1.5 rounded text-xs sm:text-sm font-semibold whitespace-nowrap truncate">
+                {(() => {
+                  const totalFmt = formatDual(subtotal);
+                  return `${totalFmt.primary}${totalFmt.secondary ? ` · ${totalFmt.secondary}` : ""}`;
+                })()}
+              </span>
+            </div>
+          </button>
+        </div>
+      )}
 
 
+      <OrderPaymentDialog
+        isOpen={Boolean(pendingCheckout)}
+        onClose={() => {
+          if (!isCheckoutPending) {
+            setPendingCheckout(null);
+          }
+        }}
+        onConfirm={handleConfirmPayment}
+        mode="checkout"
+        totalAmount={estimatedTotal}
+        allowUnpaid
+        isSubmitting={isCheckoutPending}
+        confirmButtonLabel={
+          pendingCheckout?.shouldPrint
+            ? t("order.checkoutAndPrint", "Checkout & Print")
+            : t("order.checkout", "Checkout")
+        }
+      />
     </div>
   );
 }

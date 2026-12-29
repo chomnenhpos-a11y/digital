@@ -4,9 +4,11 @@ import { Tag, ShoppingBag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getCategoryDisplayName } from "../../Categories/utils/categoryUtils";
 import { getProductBarcodeValue } from "../../Products/utils/productBarcode";
+import { extractCurrencyConfig, formatDualPrice, formatPrimaryPrice } from "../../../../utils/currency";
 
 export default function ProductStickerCard({ product, settings, design }) {
   const { i18n } = useTranslation();
+  const currencyConfig = extractCurrencyConfig(settings);
   const shopName = settings?.shop_name || settings?.shopName || "Store";
   const rawLogo = settings?.logo;
   const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
@@ -88,19 +90,26 @@ export default function ProductStickerCard({ product, settings, design }) {
             Price
           </span>
 
-          <div className="flex items-baseline justify-end gap-2">
-            {hasDiscount && (
-              <span className="text-xs font-semibold tabular-nums text-slate-400 line-through">
-                ${price.toFixed(2)}
+          <div className="flex flex-col items-end">
+            <div className="flex items-baseline justify-end gap-2">
+              {hasDiscount && (
+                <span className="text-xs font-semibold tabular-nums text-slate-400 line-through">
+                  {formatPrimaryPrice(price, currencyConfig)}
+                </span>
+              )}
+
+              <span
+                className="text-2xl font-black leading-none tabular-nums"
+                style={{ color: accentColor }}
+              >
+                {formatDualPrice(salePrice, currencyConfig).primary}
+              </span>
+            </div>
+            {formatDualPrice(salePrice, currencyConfig).secondary && (
+              <span className="text-xs font-bold tabular-nums text-slate-600 mt-0.5">
+                {formatDualPrice(salePrice, currencyConfig).secondary}
               </span>
             )}
-
-            <span
-              className="text-2xl font-black leading-none tabular-nums"
-              style={{ color: accentColor }}
-            >
-              ${salePrice.toFixed(2)}
-            </span>
           </div>
         </div>
       </div>

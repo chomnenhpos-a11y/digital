@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import Swal from "../../../../lib/alert";
 import { createCardPng } from "../../../../utils/createCardPng";
 import {
@@ -9,20 +9,23 @@ import {
   ArrowLeft,
   Loader2,
   Package,
+  LogIn,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { usePublicSettingsQuery } from "../../../../queries/settings/useSettingQueries";
-import { useOrderQuery, useOrdersQuery } from "../../../../queries/orders/useOrderQueries";
+import { useCustomerOrderDetailQuery } from "../../../../queries/customer/useCustomerOrderQueries";
+import { useCustomerAuth } from "../../../../context/CustomerAuthContext";
 import { useDynamicShopBranding } from "../../../../hooks/useDynamicShopBranding";
 import { usePrintReadyAssets } from "../../../../hooks/usePrintReadyAssets";
 import { getThermalReceiptPrintStyles } from "../../../../utils/thermalPrint";
+import { buildCustomerAuthPath } from "../../customer/utils/customerNavigation";
 
 import ReceiptCard from "../components/ReceiptCard";
 
 export default function Receipt() {
   const { t } = useTranslation();
-  const { orderId: orderNo } = useParams();
+  const { orderId: rawOrderId } = useParams();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const urlShopCode = searchParams.get("shop_code");
@@ -34,60 +37,33 @@ export default function Receipt() {
   const hasAutoPrintedRef = useRef(false);
   const [loading, setLoading] = useState(null);
 
-  const cachedOrder = useMemo(() => {
-    try {
-      if (!orderNo) return null;
-      const stored =
-        localStorage.getItem(`client_receipt_${orderNo}`) ||
-        sessionStorage.getItem(`client_order_${orderNo}`);
-      return stored ? JSON.parse(stored) : null;
-    } catch {
-      return null;
-    }
-  }, [orderNo]);
+  const { isLoading: isAuthLoading, isAuthenticated } = useCustomerAuth();
 
-  const initialOrder = location.state?.orderData ?? cachedOrder ?? null;
-  const isNumeric = /^\d+$/.test(String(orderNo || ""));
-  const orderId = location.state?.orderId || (isNumeric ? orderNo : initialOrder?.id);
+  const numericOrderId = /^\d+$/.test(String(rawOrderId || "")) ? rawOrderId : null;
 
-  const { data: orderResponse, isLoading: orderLoading } = useOrderQuery(
-    orderId,
-    initialOrder,
-  );
+  // Fetch receipt strictly from authorized customer endpoint (GET /api/customer/orders?id=<id>)
+  const {
+    data: order,
+    isLoading: orderLoading,
+  } = useCustomerOrderDetailQuery(numericOrderId);
 
-  const { data: orders = [], isLoading: ordersLoading } = useOrdersQuery(
-    urlShopCode ? { shop_code: urlShopCode } : {}
-  );
+  const isLoading = isAuthLoading || (isAuthenticated && orderLoading);
 
-  const order = useMemo(() => {
-    if (initialOrder) return initialOrder;
-    if (orderResponse?.data) return orderResponse.data;
-    if (orderResponse?.id) return orderResponse;
-    const foundOrder = orders.find(
-      (o) =>
-        String(o.orderNo) === String(orderNo) ||
-        String(o.orderNumber) === String(orderNo) ||
-        String(o.id) === String(orderNo)
-    );
-    return foundOrder || null;
-  }, [initialOrder, orderResponse, orders, orderNo]);
-
-  const isLoading = orderLoading || (ordersLoading && !order);
-
-  // Safe fallback chain — order is typically a flat object, but we handle all shapes
   const orderShopCode =
+    order?.shop?.shop_code ||
+    order?.shop?.shopCode ||
     order?.shop_code ||
     order?.shopCode ||
-    order?.data?.shop_code ||
-    order?.data?.shopCode;
+    urlShopCode ||
+    undefined;
 
   const { data: settingsData, isLoading: settingsLoading } =
     usePublicSettingsQuery(orderShopCode);
+
   const settings = useMemo(() => {
     if (Array.isArray(settingsData)) {
       return settingsData[0] || {};
     }
-
     return settingsData?.data ?? settingsData ?? {};
   }, [settingsData]);
 
@@ -118,7 +94,7 @@ export default function Receipt() {
       const dataUrl = await createCardPng(receiptRef.current, 4);
 
       const link = document.createElement("a");
-      link.download = `Receipt-${order?.orderNo || orderNo || "Order"}.png`;
+      link.download = `Receipt-${order?.orderNo || rawOrderId || "Order"}.png`;
       link.href = dataUrl;
       link.click();
     } catch (err) {
@@ -135,9 +111,7 @@ export default function Receipt() {
   };
 
   const handleShare = async () => {
-    if (!receiptRef.current) {
-      return;
-    }
+    if (!receiptRef.current) return;
 
     setLoading("share");
 
@@ -146,36 +120,32 @@ export default function Receipt() {
       const blob = await fetch(image).then((res) => res.blob());
       const file = new File(
         [blob],
-        `receipt-${order?.orderNo || orderNo || "order"}.png`,
-        {
-          type: "image/png",
-        },
+        `receipt-${order?.orderNo || rawOrderId || "order"}.png`,
+        { type: "image/png" }
       );
 
       if (
         navigator.share &&
         navigator.canShare &&
-        navigator.canShare({
-          files: [file],
-        })
+        navigator.canShare({ files: [file] })
       ) {
         await navigator.share({
-          title: `Receipt ${order?.orderNo || orderNo}`,
+          title: `Receipt ${order?.orderNo || rawOrderId}`,
           text: "Order Receipt",
           files: [file],
         });
       } else {
         const link = document.createElement("a");
         link.href = image;
-        link.download = `receipt-${order?.orderNo || orderNo || "order"}.png`;
+        link.download = `receipt-${order?.orderNo || rawOrderId || "order"}.png`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
 
         await Swal.fire({
           icon: "success",
-          title: t('order.successTitle'),
-          text: t('order.receiptDownloaded'),
+          title: t("order.successTitle"),
+          text: t("order.receiptDownloaded"),
           confirmButtonColor: "#0f172a",
         });
       }
@@ -185,8 +155,8 @@ export default function Receipt() {
       if (error?.name !== "AbortError") {
         await Swal.fire({
           icon: "error",
-          title: t('order.errorTitle'),
-          text: t('order.cannotShareReceipt'),
+          title: t("order.errorTitle"),
+          text: t("order.cannotShareReceipt"),
           confirmButtonColor: "#0f172a",
         });
       }
@@ -195,13 +165,42 @@ export default function Receipt() {
     }
   };
 
-  if (!initialOrder && isLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center">
         <Loader2 size={32} className="animate-spin text-slate-400 mb-4" />
         <p className="text-slate-500 font-medium text-sm">
-          {t('order.downloadingReceipt')}
+          {t("order.downloadingReceipt")}
         </p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    const loginUrl = buildCustomerAuthPath("/customer/login", {
+      returnTo: `${location.pathname}${location.search}`,
+    });
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-14 h-14 bg-slate-100 rounded flex items-center justify-center mx-auto mb-3 text-slate-500">
+          <LogIn size={26} />
+        </div>
+        <p className="text-base font-semibold text-slate-800 mb-1">
+          {t("customerAuth.loginRequiredReceipt", "Sign in to view your receipt")}
+        </p>
+        <p className="text-xs text-slate-500 mb-4 max-w-sm">
+          {t(
+            "customerAuth.loginRequiredReceiptDesc",
+            "Receipts are private to the customer account that placed the order."
+          )}
+        </p>
+        <Link
+          to={loginUrl}
+          className="inline-flex items-center gap-2 bg-red-800 hover:bg-red-900 text-white px-4 py-2 rounded text-sm font-semibold transition-colors"
+        >
+          <LogIn size={16} />
+          <span>{t("customerAuth.login", "Login")}</span>
+        </Link>
       </div>
     );
   }
@@ -216,11 +215,11 @@ export default function Receipt() {
           {t("order.receiptNotFound") || "Receipt not found"}
         </p>
         <p className="text-xs text-slate-400 mb-4">
-          {t("order.receiptId") || "Receipt ID"} #{orderNo}
+          {t("order.receiptId") || "Receipt ID"} #{rawOrderId}
         </p>
         <button
           onClick={() => window.history.back()}
-          className="flex items-center gap-2 text-slate-700 hover:text-slate-900 bg-white px-3 py-1 rounded shadow-xs border border-slate-200 text-sm font-medium transition-colors"
+          className="flex items-center gap-2 text-slate-700 hover:text-slate-900 bg-white px-3 py-1 rounded shadow-xs border border-slate-200 text-sm font-medium transition-colors cursor-pointer"
         >
           <ArrowLeft size={16} />
           <span>{t("order.goBack") || "Go Back"}</span>

@@ -1,14 +1,23 @@
 import React, { memo, useCallback, useEffect, useState } from 'react'
-import { Trash2, Plus, Minus, Image as ImageIcon, ShoppingCart, DollarSign , Percent } from 'lucide-react'
+import { Trash2, Plus, Minus, Image as ImageIcon, ShoppingCart, Tag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Modal from '../../../components/common/Modal'
+import { useShopCurrency } from '../../../../hooks/useShopCurrency'
 
 // Clicking the chip opens a centered portal modal, so the special-discount
 // form is never clipped or hidden by scroll containers / other elements.
 const SpecialDiscountControl = memo(({ item, onApply }) => {
   const { t } = useTranslation();
+  const {
+    primarySymbol,
+    secondarySymbol,
+    hasSecondary,
+    exchangeRate,
+    formatPrimary,
+    formatDualText,
+  } = useShopCurrency();
   const [isOpen, setIsOpen] = useState(false);
-  const [type, setType] = useState("percent"); // "percent" | "amount"
+  const [type, setType] = useState("percent"); // "percent" | "amount" | "secondary_amount"
   const [value, setValue] = useState("");
 
   const basePrice = Number(item?.salePrice ?? item?.price ?? 0) || 0;
@@ -35,7 +44,9 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
   const amount =
     type === "percent"
       ? (Math.min(numValue, 100) / 100) * basePrice
-      : numValue;
+      : type === "secondary_amount" && hasSecondary && exchangeRate > 0
+        ? numValue / exchangeRate
+        : numValue;
   const newPrice = Math.max(0, basePrice - amount);
   const isValid = hasValue && amount <= basePrice;
 
@@ -45,7 +56,11 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
       e.stopPropagation();
     }
     if (!isValid) return;
-    onApply(item.id, { type, value: numValue });
+    if (type === "secondary_amount" && hasSecondary && exchangeRate > 0) {
+      onApply(item.id, { type: "amount", value: Number((numValue / exchangeRate).toFixed(4)) });
+    } else {
+      onApply(item.id, { type, value: numValue });
+    }
     setIsOpen(false);
   };
 
@@ -74,7 +89,7 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
           <span>
             {item.specialDiscount.type === "percent"
               ? `-${item.specialDiscount.value}%`
-              : `-$${Number(item.specialDiscount.value).toFixed(2)}`}
+              : `-${formatPrimary(Number(item.specialDiscount.value))}`}
           </span>
         )}
       </button>
@@ -83,6 +98,7 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
       <Modal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
+        icon={Tag}
         title={t("sales.specialDiscount")}
         size="sm"
       >
@@ -95,7 +111,10 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
           <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 rounded w-fit">
             <button
               type="button"
-              onClick={() => setType("percent")}
+              onClick={() => {
+                setType("percent");
+                setValue("");
+              }}
               className={`px-3 py-1 text-xs font-semibold rounded transition-colors ${
                 type === "percent"
                   ? "bg-white text-[#870d4c] shadow-sm"
@@ -106,30 +125,55 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
             </button>
             <button
               type="button"
-              onClick={() => setType("amount")}
+              onClick={() => {
+                setType("amount");
+                setValue("");
+              }}
               className={`px-3 py-1 text-xs font-semibold rounded transition-colors ${
                 type === "amount"
                   ? "bg-white text-[#870d4c] shadow-sm"
                   : "text-slate-500 hover:text-[#870d4c]"
               }`}
             >
-              $
+              {primarySymbol}
             </button>
+            {hasSecondary && (
+              <button
+                type="button"
+                onClick={() => {
+                  setType("secondary_amount");
+                  setValue("");
+                }}
+                className={`px-3 py-1 text-xs font-semibold rounded transition-colors ${
+                  type === "secondary_amount"
+                    ? "bg-white text-[#870d4c] shadow-sm"
+                    : "text-slate-500 hover:text-[#870d4c]"
+                }`}
+              >
+                {secondarySymbol}
+              </button>
+            )}
           </div>
 
           {/* Input */}
           <div className="relative">
-            {type === "amount" && (
+            {type !== "percent" && (
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 font-semibold">
-                $
+                {type === "secondary_amount" ? secondarySymbol : primarySymbol}
               </span>
             )}
 
             <input
               type="number"
-              min={type === "amount" ? "0.01" : "1"}
-              max={type === "amount" ? basePrice.toFixed(2) : "100"}
-              step="0.01"
+              min={type === "percent" ? "1" : "0.01"}
+              max={
+                type === "percent"
+                  ? "100"
+                  : type === "secondary_amount" && hasSecondary
+                    ? (basePrice * exchangeRate).toFixed(2)
+                    : basePrice.toFixed(2)
+              }
+              step="any"
               value={value}
               onChange={(e) => setValue(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -140,7 +184,7 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
                   : "0.00"
               }
               className={`w-full h-10 text-sm rounded bg-[#fcfafb] border outline-none focus:ring-2 focus:ring-[#870d4c]/20 transition-shadow ${
-                type === "amount" ? "pl-7 pr-3" : "px-3 pr-8"
+                type !== "percent" ? "pl-8 pr-3" : "px-3 pr-8"
               } ${
                 hasValue && !isValid
                   ? "border-red-300"
@@ -180,7 +224,7 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
             <p className="text-xs text-slate-500">
               {t("sales.newPrice")}:{" "}
               <span className="font-bold text-[#870d4c] text-sm">
-                ${newPrice.toFixed(2)}
+                {formatDualText(newPrice)}
               </span>
             </p>
           )}
@@ -220,6 +264,7 @@ const SpecialDiscountControl = memo(({ item, onApply }) => {
 // 1. Extracted component to prevent the entire cart from re-rendering on a single click
 const CartItem = memo(({ item, onUpdateQuantity, onRemoveItem, onSetSpecialDiscount }) => {
   const { t } = useTranslation();
+  const { formatPrimary } = useShopCurrency();
   const handleIncrement = useCallback(() => onUpdateQuantity(item.id, item.quantity + 1), [item.id, item.quantity, onUpdateQuantity])
   const handleDecrement = useCallback(() => onUpdateQuantity(item.id, item.quantity - 1), [item.id, item.quantity, onUpdateQuantity])
   const handleRemove = useCallback(() => onRemoveItem(item.id), [item.id, onRemoveItem])
@@ -249,15 +294,15 @@ const CartItem = memo(({ item, onUpdateQuantity, onRemoveItem, onSetSpecialDisco
             {hasSpecialDiscount ? (
               <>
                 <del className="text-slate-400 font-normal">
-                  ${basePrice.toFixed(2)}
+                  {formatPrimary(basePrice)}
                 </del>{" "}
                 <span className="text-[#870d4c] font-bold">
-                  ${unitPrice.toFixed(2)}
+                  {formatPrimary(unitPrice)}
                 </span>
               </>
             ) : (
               <span className="text-slate-500">
-                ${basePrice.toFixed(2)}
+                {formatPrimary(basePrice)}
               </span>
             )}
           </p>
@@ -289,8 +334,8 @@ const CartItem = memo(({ item, onUpdateQuantity, onRemoveItem, onSetSpecialDisco
 
       {/* Total & Action */}
       <div className="flex flex-col items-end gap-1 ml-2 w-16 flex-shrink-0">
-        <span className={`font-bold text-sm ${hasSpecialDiscount ? "text-[#870d4c]" : "text-slate-800"}`}>
-          ${(unitPrice * item.quantity).toFixed(2)}
+        <span className={`font-bold text-sm text-right ${hasSpecialDiscount ? "text-[#870d4c]" : "text-slate-800"}`}>
+          {formatPrimary(unitPrice * item.quantity)}
         </span>
         <button
           type="button"

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Edit, Plus } from "lucide-react";
+import { Edit, Plus, Image } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Swal from "../../../../lib/alert"; // 1. Don't forget to import SweetAlert2!
 import { useSlides } from "../hooks/useSlides";
@@ -8,7 +8,12 @@ import PageHeader from "../../../components/common/PageHeader";
 import DataTable from "../../../components/common/DataTable";
 import DataTableSkeleton from "../../../components/common/DataTableSkeleton";
 import Modal from "../../../components/common/Modal";
+import StatusBadge from "../../../components/common/StatusBadge";
 import Pagination from "../../../components/common/Pagination";
+import {
+  normalizeBannerImage,
+  resolveBannerImageUrl,
+} from "../../../../services/slideService";
 
 export default function AdminSlides() {
   const { t } = useTranslation();
@@ -48,8 +53,22 @@ export default function AdminSlides() {
 
   const columns = [
     {
-      header: t("promotions.bgColor"),
+      header: t("promotions.bannerOrColor", "Banner / Color"),
       render: (row) => {
+        const bannerImage = normalizeBannerImage(row.banner_image);
+        if (bannerImage) {
+          const imageUrl = resolveBannerImageUrl(bannerImage);
+          return (
+            <div className="relative h-10 w-20 min-w-[2.5rem] rounded border border-slate-200 shadow-sm overflow-hidden bg-slate-100">
+              <img
+                src={imageUrl}
+                alt={row.title || "Banner"}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          );
+        }
+
         const background = row.backgroundColor?.trim();
 
         return (
@@ -100,17 +119,11 @@ export default function AdminSlides() {
     {
       header: t("promotions.status"),
       render: (row) => (
-        <span
-          className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-            row.status === "Active"
-              ? "bg-green-100 text-green-700"
-              : "bg-red-100 text-red-700"
-          }`}
-        >
-          {row.status === "Active"
-            ? t("promotions.active")
-            : t("promotions.inactive")}
-        </span>
+        <StatusBadge
+          active={row.status === "Active"}
+          activeLabel={t("promotions.active")}
+          inactiveLabel={t("promotions.inactive")}
+        />
       ),
     },
     {
@@ -151,6 +164,7 @@ export default function AdminSlides() {
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
+        icon={Image}
         title={
           editingSlide
             ? t("promotions.editPromotion")

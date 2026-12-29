@@ -349,7 +349,7 @@ export default function GradientPicker({ value, onChange }) {
       }
     >
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">
+        <label className="block text-xs font-semibold text-slate-600 mb-0.5">
           Gradient Type
         </label>
 
@@ -558,7 +558,7 @@ export default function GradientPicker({ value, onChange }) {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">
+        <label className="block text-xs font-semibold text-slate-600 mb-0.5">
           CSS Gradient
         </label>
 

@@ -9,6 +9,12 @@ import Home from "../client/features/home/pages/Home"
 import ProductDetail from "../client/features/products/pages/ProductDetail"
 
 import Receipt from "../client/features/receipt/pages/Receipt"
+import CustomerLoginPage from "../client/features/customer/pages/CustomerLoginPage"
+import CustomerRegisterPage from "../client/features/customer/pages/CustomerRegisterPage"
+import CustomerProfilePage from "../client/features/customer/pages/CustomerProfilePage"
+import CustomerOrdersPage from "../client/features/customer/pages/CustomerOrdersPage"
+import CustomerOrderDetailPage from "../client/features/customer/pages/CustomerOrderDetailPage"
+import CustomerChangePasswordPage from "../client/features/customer/pages/CustomerChangePasswordPage"
 import GlobalPage from "../global/feature/overview/GlobalPage"
 import GlobalLogin from "../global/feature/auth/GlobalLogin"
 import GlobalRegister from "../global/feature/auth/GlobalRegister"
@@ -24,6 +30,8 @@ import AdminOrders from '../admin/features/Order/pages/AdminOrders'
 import AdminProducts from '../admin/features/Products/pages/AdminProducts'
 import AdminProductBarcodes from '../admin/features/Products/pages/AdminProductBarcodes'
 import AdminProductBarcodePage from '../admin/features/Products/pages/AdminProductBarcodePage'
+import AdminStockTransactions from '../admin/features/StockTransactions/pages/AdminStockTransactions'
+import AdminStockTransactionDetail from '../admin/features/StockTransactions/pages/AdminStockTransactionDetail'
 import AdminSlides from '../admin/features/Slides/pages/AdminSlides'
 import AdminDashboard from '../admin/features/Dashboard/pages/AdminDashboard'
 import AdminUsers from '../admin/features/Users/pages/AdminUsers'
@@ -49,6 +57,14 @@ export const appRoutes = (
     <Route path="/forgot-password" element={<GlobalForgotPassword />} />
     <Route path="/reset-password" element={<GlobalResetPassword />} />
     <Route path="/signup" element={<Navigate to="/register" replace />} />
+
+    {/* Customer Global Account Routes (explicitly before /:shop_code to avoid collisions) */}
+    <Route path="/customer/login" element={<CustomerLoginPage />} />
+    <Route path="/customer/register" element={<CustomerRegisterPage />} />
+    <Route path="/customer/profile" element={<CustomerProfilePage />} />
+    <Route path="/customer/orders" element={<CustomerOrdersPage />} />
+    <Route path="/customer/orders/:orderId" element={<CustomerOrderDetailPage />} />
+    <Route path="/customer/change-password" element={<CustomerChangePasswordPage />} />
 
     {/* Existing Digital E-Commerce (Moved to /:shop_code with shop validation) */}
     <Route path="/:shop_code" element={<ShopRouteGuard />}>
@@ -118,6 +134,10 @@ export const appRoutes = (
         <Route element={<RoleRoute allowedRoles={ADMIN_ROUTE_ACCESS.products} fallback="/admin" />}>
           <Route path="products" element={<Safe name="products"><AdminProducts /></Safe>} />
           <Route path="products/barcodes" element={<Safe name="product-barcodes"><AdminProductBarcodes /></Safe>} />
+        </Route>
+        <Route element={<RoleRoute allowedRoles={ADMIN_ROUTE_ACCESS.stockTransactions} fallback="/admin" />}>
+          <Route path="stock-transactions" element={<Safe name="stock-transactions"><AdminStockTransactions /></Safe>} />
+          <Route path="stock-transactions/:id" element={<Safe name="stock-transaction-detail"><AdminStockTransactionDetail /></Safe>} />
         </Route>
         <Route element={<RoleRoute allowedRoles={ADMIN_ROUTE_ACCESS.users} fallback="/admin" />}>
           <Route path="users" element={<Safe name="users"><AdminUsers /></Safe>} />

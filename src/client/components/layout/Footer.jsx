@@ -14,13 +14,70 @@ import { useParams } from "react-router-dom";
 import { usePublicSettingsQuery } from "../../../queries/settings/useSettingQueries";
 import { useTranslation } from "react-i18next";
 
+function parseSocialMediaLinks(raw) {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+function parseTimeMinutes(value) {
+  if (!value || typeof value !== "string") return null;
+  const match = value.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+    return null;
+  }
+  return hours * 60 + minutes;
+}
+
+function formatShopTime(value) {
+  if (!value || typeof value !== "string") return "";
+  const match = value.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return value.trim();
+  const hours24 = Number(match[1]);
+  const minutes = match[2];
+  if (!Number.isFinite(hours24) || hours24 < 0 || hours24 > 23) {
+    return `${match[1]}:${minutes}`;
+  }
+  const period = hours24 >= 12 ? "PM" : "AM";
+  const hours12 = hours24 % 12 || 12;
+  return `${hours12}:${minutes} ${period}`;
+}
+
+function getIsShopOpenNow(openTime, closeTime) {
+  const openMin = parseTimeMinutes(openTime);
+  const closeMin = parseTimeMinutes(closeTime);
+  if (openMin === null && closeMin === null) return true; // 24 hours
+  if (openMin === null || closeMin === null) return null;
+  if (openMin === closeMin) return true;
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  if (closeMin > openMin) {
+    return nowMin >= openMin && nowMin < closeMin;
+  }
+  return nowMin >= openMin || nowMin < closeMin;
+}
+
 export default function Footer() {
   const { t } = useTranslation();
   const { shop_code } = useParams();
   const { data: settingData, isLoading } = usePublicSettingsQuery(shop_code);
   const shopName = settingData?.shop_name || "Shop";
   const bioShop = settingData?.bio_shop || "Welcome to our shop!";
-  const socialMediaLinks = settingData?.social_media || [];
+  const socialMediaLinks = parseSocialMediaLinks(settingData?.social_media);
+  const openTime = settingData?.open_time || "";
+  const closeTime = settingData?.close_time || "";
+  const is24Hours = !openTime && !closeTime;
+  const isShopOpenNow = getIsShopOpenNow(openTime, closeTime);
 
   const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
   const supportURL = baseUrl + settingData?.support || "#";
@@ -90,7 +147,7 @@ export default function Footer() {
               </span>
             </a>
 
-            {/* <div className="flex gap-4 text-xs text-slate-500">
+             <div className="flex gap-4 text-xs text-slate-500">
               <a
                 href="https://www.facebook.com/share/1CcNFUiYWy/?mibextid=wwXIfr"
                 className="hover:text-black transition-colors"
@@ -103,14 +160,45 @@ export default function Footer() {
               >
                 {t("footer.terms")}
               </a>
-            </div> */}
+            </div> 
           </div>
 
           <div className="w-full sm:w-[calc(50%-1rem)] lg:w-auto">
             <h4 className="font-semibold text-red-900 mb-3 text-sm uppercase tracking-wider">
+              {t("footer.contact")}
+            </h4>
+            <ul className="text-sm space-y-2 text-black">
+              <li className="flex items-start gap-2.5">
+                <MapPin size={18} className="text-red-500 dark:text-[#5092D5] shrink-0 mt-0.5" />
+                <span>{settingData?.address || t("footer.phnomPenh")}</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Phone size={18} className="text-red-500 dark:text-[#5092D5] shrink-0" />
+                <a
+                  href={settingData?.phone ? `tel:${settingData.phone}` : "tel:+855886677456"}
+                  className="hover:text-red-900 dark:hover:text-[#5092D5] transition-colors"
+                >
+                  {settingData?.phone || "+855 88 667 7456"}
+                </a>
+              </li>
+              <li className="flex items-center gap-2 pt-0.5">
+                <Clock size={16} className="text-red-500 dark:text-[#5092D5] shrink-0" />
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  <span>
+                    {is24Hours
+                      ? t("footer.open24Hours", "Open 24 Hours")
+                      : `Opening ${formatShopTime(openTime) || "--:--"} - ${formatShopTime(closeTime) || "--:--"}`}
+                  </span>
+                </span>
+              </li>
+            </ul>
+          </div>
+          
+          <div className="w-full sm:w-[calc(50%-1rem)] lg:w-auto">
+            <h4 className="font-semibold text-red-900 mb-3 text-sm uppercase tracking-wider">
               {t("footer.additionalInfo")}
             </h4>
-            <ul className="text-sm space-y-2">
+            <ul className="text-sm space-y-2 text-black">
               <li>
                 <a
                   href={supportURL || "#"}
@@ -133,81 +221,38 @@ export default function Footer() {
                   {t("footer.shippingPolicy")}
                 </a>
               </li>
-            </ul>
-          </div>
-
-          <div className="w-full sm:w-[calc(50%-1rem)] lg:w-auto">
-            <h4 className="font-semibold text-red-900 mb-3 text-sm uppercase tracking-wider">
-              {t("footer.customerService")}
-            </h4>
-            <ul className="text-sm space-y-2">
-              <li>
-                <a
-                  href={supportURL || "#"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download={false}
-                  className="text-black hover:text-red-900 transition-colors duration-150 block"
-                >
-                  {t("footer.privacyPolicy")}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={supportURL || "#"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download={false}
-                  className="text-black hover:text-red-900 transition-colors duration-150 block"
-                >
-                  {t("footer.termsOfService")}
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="w-full sm:w-[calc(50%-1rem)] lg:w-auto">
-            <h4 className="font-semibold text-red-900 mb-3 text-sm uppercase tracking-wider">
-              {t("footer.contact")}
-            </h4>
-            <ul className="text-sm space-y-2 text-black">
-              <li className="flex items-start gap-2.5">
-                <MapPin size={18} className="text-red-500 dark:text-[#5092D5] shrink-0 mt-0.5" />
-                <span>{settingData?.address || t("footer.phnomPenh")}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone size={18} className="text-red-500 dark:text-[#5092D5] shrink-0" />
-                <a
-                  href="tel:+855886677456"
-                  className="hover:text-red-900 dark:hover:text-[#5092D5] transition-colors"
-                >
-                  {settingData?.phone || "+855 88 667 7456"}
-                </a>
-              </li>
+                 {socialMediaLinks.length > 0 && (
+                <li className="flex flex-wrap items-center gap-2.5 pt-1">
+                  {socialMediaLinks.map((social, index) => (
+                    <a
+                      key={index}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.title}
+                      title={social.title}
+                      className="w-7 h-7 rounded bg-red-600 dark:bg-[#5092D5] flex items-center justify-center text-white transition-all duration-200 hover:bg-red-700 dark:hover:bg-[#3d7fc2] hover:shadow-md hover:shadow-red-900/20 active:scale-95"
+                    >
+                      {socialIconMap[social.icon] ?? (
+                        <Globe size={16} className="text-white" />
+                      )}
+                    </a>
+                  ))}
+                </li>
+              )}
+              
             </ul>
           </div>
         </div>
       </Container>
 
-      {/* ================= SHOP NAME + LOGO + SOCIAL MEDIA (moved from top grid) ================= */}
-      <div className="border-t border-slate-200 pt-4 pb-2">
+      {/* ================= SHOP NAME + BIO + COPYRIGHT ================= */}
+      <div className="border-t border-slate-200 pt-2 pb-1">
         <Container className="flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             {/* Shop identity */}
             <div className="flex flex-col items-center gap-2 sm:items-start">
               <div className="flex items-center gap-2.5">
-                {/* {shopLogoUrl ? (
-                  <img
-                    src={shopLogoUrl}
-                    alt={shopName}
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    className="w-8 h-8 object-cover rounded border-[1px] border-red-800 shadow-sm"
-                  />
-                ) : (
-                  <div className="w-8 h-8 rounded bg-red-100 text-red-800 flex items-center justify-center">
-                    <Store size={16} />
-                  </div>
-                )} */}
                 <span className="font-bold text-base text-red-900 leading-khmer">
                   {isLoading ? "..." : shopName}
                 </span>
@@ -217,35 +262,10 @@ export default function Footer() {
               </p>
             </div>
 
-            <p className="hidden md:block text-[11px] text-slate-400 text-center pt-14">
+            <p className="text-[11px] text-slate-400 text-center sm:text-right">
               {t("footer.copyright", { year: new Date().getFullYear() })}
             </p>
-            {/* Socials + legal links */}
-            <div className="flex flex-col items-center gap-3 sm:items-end">
-              <div className="flex items-center gap-2.5">
-                {socialMediaLinks.map((social, index) => {
-                  return (
-                    <a
-                      key={index}
-                      href={social.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={social.title}
-                      title={social.title}
-                      className="w-8 h-8 rounded bg-red-600 dark:bg-[#5092D5] flex items-center justify-center text-white transition-all duration-200 hover:bg-red-700 dark:hover:bg-[#3d7fc2] hover:shadow-md hover:shadow-red-900/20 active:scale-95"
-                    >
-                      {socialIconMap[social.icon] ?? (
-                        <Globe size={16} className="text-white" />
-                      )}
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
           </div>
-          <p className="md:hidden text-[11px] text-slate-400 text-center pt-2">
-            {t("footer.copyright", { year: new Date().getFullYear() })}
-          </p>
         </Container>
       </div>
     </footer>

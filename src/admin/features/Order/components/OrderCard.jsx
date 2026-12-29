@@ -8,24 +8,22 @@ import {
   Package,
   FileText,
   FileEdit,
-  Trash2
+  Trash2,
+  Wallet
 } from 'lucide-react'
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next'
-import { useUpdateOrderStatusMutation, useUpdateOrderPaymentStatusMutation } from '../../../../queries/orders/useOrderQueries'
+import { useUpdateOrderStatusMutation } from '../../../../queries/orders/useOrderQueries'
 import { canDeleteOrder } from '../../../../utils/orderRules.js'
+import { useShopCurrency } from '../../../../hooks/useShopCurrency'
 
-export default function OrderCard({ order, onEdit, onDelete, isDeleting = false }) {
+export default function OrderCard({ order, onEdit, onRecordPayment, onDelete, isDeleting = false }) {
   const { t } = useTranslation()
+  const { formatDualText, formatPrimary } = useShopCurrency()
   const updateOrderStatusMutation = useUpdateOrderStatusMutation();
-  const updatePaymentStatusMutation = useUpdateOrderPaymentStatusMutation()
 
   const updateOrderStatus = (orderId, newStatus) => {
     updateOrderStatusMutation.mutate({ orderId, newStatus })
-  }
-
-  const updatePaymentStatus = (orderId, newPaymentStatus) => {
-    updatePaymentStatusMutation.mutate({ orderId, newPaymentStatus })
   }
 
   const getStatusStyle = (status) => {
@@ -46,8 +44,7 @@ export default function OrderCard({ order, onEdit, onDelete, isDeleting = false 
   }
 
 
-  const formatCurrency = (amount) =>
-    typeof amount === 'number' ? amount.toFixed(2) : '0.00'
+  const formatCurrency = (amount) => formatDualText(Number(amount || 0))
 
   const totalAmount = Number(order?.totalAmount || order?.total || 0)
   const deliveryFee = Number(order?.deliveryFee || 0)
@@ -154,70 +151,81 @@ export default function OrderCard({ order, onEdit, onDelete, isDeleting = false 
       </div>
 
       {/* Pricing */}
-      <div className="border-y border-slate-200 bg-[#fcfafb] px-3 py-2.5">
-        <div className="flex justify-between items-center text-xs font-medium mb-1.5">
-          <span className="text-slate-500">{t('order.itemPrice')}</span>
-          <span className="font-semibold text-slate-800">
-            ${formatCurrency(subtotal)}
+      <div className="mt-auto border-y border-slate-200 bg-[#fcfafb] px-3 py-2.5">
+        <div className="flex justify-between items-center text-xs font-medium mb-1.5 gap-2">
+          <span className="text-slate-500 shrink-0">{t('order.itemPrice')}</span>
+          <span className="font-semibold text-slate-800 text-right truncate">
+            {formatCurrency(subtotal)}
           </span>
         </div>
 
-        <div className="flex justify-between items-center text-xs font-medium mb-2">
-          <span className="text-slate-500">{t('order.deliveryService')}</span>
-          <span className="font-semibold text-slate-800">
-            ${formatCurrency(deliveryFee)}
+        <div className="flex justify-between items-center text-xs font-medium mb-2 gap-2">
+          <span className="text-slate-500 shrink-0">{t('order.deliveryService')}</span>
+          <span className="font-semibold text-slate-800 text-right truncate">
+            {formatCurrency(deliveryFee)}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
-          <span className="text-xs text-slate-900 font-bold">
+          <span className="text-xs text-slate-900 font-bold shrink-0">
             {t('order.total')}
           </span>
 
           <span className="shrink-0 text-sm font-black text-[#870d4c]">
-            ${formatCurrency(totalAmount)}
+            {formatCurrency(totalAmount)}
           </span>
         </div>
       </div>
 
       {/* Payment */}
-      <div className="flex min-w-0 items-center gap-2 px-3 py-2.5">
-        <div className="relative min-w-0 flex-1">
-          <select
-            aria-label="Payment Status"
-            value={order?.paymentStatus || 'Unpaid'}
-            disabled={isDeleting}
-            onChange={(e) =>
-              updatePaymentStatus(order.id, e.target.value)
-            }
-            className={`h-8 w-full min-w-0 appearance-none rounded border pl-2.5 pr-7 text-xs font-bold outline-none transition-all cursor-pointer ${
+      <div className="px-3 py-2.5 space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={`inline-block rounded px-2 py-1 text-[11px] font-bold whitespace-nowrap ${
               order?.paymentStatus === 'Paid'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 focus:ring-2 focus:ring-emerald-100'
-                : 'border-rose-200 bg-rose-50 text-rose-700 focus:ring-2 focus:ring-rose-100'
+                ? 'bg-emerald-100 text-emerald-700'
+                : order?.paymentStatus === 'Partial'
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-rose-100 text-rose-700'
             }`}
           >
-            <option value="Unpaid">{t('order.unpaid')}</option>
-            <option value="Paid">{t('common.paid')}</option>
-          </select>
+            {order?.paymentStatus === 'Paid'
+              ? t('common.paid')
+              : order?.paymentStatus === 'Partial'
+              ? t('payment.partial', 'Partial')
+              : t('order.unpaid')}
+          </span>
 
-          <ChevronDown
-            className={`pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 dark:text-white ${
+          <button
+            type="button"
+            onClick={() => onRecordPayment?.(order)}
+            disabled={
+              !onRecordPayment ||
+              isDeleting ||
+              order?.status === 'Cancelled' ||
               order?.paymentStatus === 'Paid'
-                ? 'text-emerald-600'
-                : 'text-rose-600'
-            }`}
-          />
+            }
+            className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded border border-[#9d1159]/30 bg-[#9d1159]/5 px-2.5 py-1 text-[11px] font-semibold text-[#9d1159] hover:bg-[#9d1159] hover:text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <Wallet size={12} className="shrink-0" />
+            <span>{t('payment.payBtn', 'Pay')}</span>
+          </button>
         </div>
 
-        <span
-          className={`shrink-0 rounded px-2 py-1.5 text-[11px] font-bold ${
-            order?.paymentStatus === 'Paid'
-              ? 'bg-emerald-50 text-emerald-600'
-              : 'bg-rose-50 text-rose-600'
-          }`}
-        >
-          {order?.paymentStatus === 'Paid' ? t('common.paid') : t('order.unpaid')}
-        </span>
+        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 min-h-[16px]">
+          {order?.paidAmount !== null && order?.paidAmount !== undefined ? (
+            <>
+              <span className="truncate">
+                {t('common.paid')}: <strong className="text-slate-700 font-semibold">{formatPrimary(order.paidAmount)}</strong>
+              </span>
+              {order?.remainingAmount != null && Number(order.remainingAmount) > 0 && (
+                <span className="truncate text-rose-600 font-medium shrink-0">
+                  {t('payment.remaining', 'Rem')}: {formatPrimary(order.remainingAmount)}
+                </span>
+              )}
+            </>
+          ) : null}
+        </div>
       </div>
 
       {/* Actions */}
@@ -257,7 +265,7 @@ export default function OrderCard({ order, onEdit, onDelete, isDeleting = false 
         <button
           type="button"
           onClick={() => onDelete(order.id)}
-          disabled={!onDelete || !canDeleteOrder(order) || isDeleting || updateOrderStatusMutation.isPending || updatePaymentStatusMutation.isPending}
+          disabled={!onDelete || !canDeleteOrder(order) || isDeleting || updateOrderStatusMutation.isPending}
           className="flex min-w-0 items-center justify-center gap-1.5 bg-white px-2 py-2 text-xs font-semibold text-red-500 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
           title={canDeleteOrder(order) ? t('common.delete') : t('order.deleteNotAllowed')}
         >

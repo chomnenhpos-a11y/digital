@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { getCategorySchema, categorySchema } from "../schemas/categorySchema";
 import { useTranslation } from "react-i18next";
 import { DotCircleWithLabelDemo } from "../../../components/common/Loading.jsx";
+import FormField, { getFormInputClass } from "../../../components/common/FormField";
 
 export default function CategoryForm({ onSubmit, initialData, isSubmitting: isSubmittingProp = false }) {
   const { t } = useTranslation();
@@ -83,74 +84,41 @@ export default function CategoryForm({ onSubmit, initialData, isSubmitting: isSu
     await onSubmit(data);
   };
 
-  const fieldInputClass =
-    "w-full h-10 px-3 text-sm bg-white text-slate-800 border border-slate-300 rounded outline-none placeholder:text-slate-400 hover:border-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors";
-  const textareaInputClass =
-    "w-full px-3 py-2 text-sm bg-white text-slate-800 border border-slate-300 rounded outline-none resize-none placeholder:text-slate-400 hover:border-slate-400 focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20 transition-colors";
-
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-5">
       <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="text-xs font-semibold text-slate-700 flex items-center justify-between mb-1.5">
-            {t('category.nameLabel')} {!isEditing && "*"}
-          </label>
-          <input
-            type="text"
-            {...register("name")}
-            placeholder={t('category.namePlaceholder')}
-            className={fieldInputClass}
-          />
-          {errors.name && (
-            <p className="text-xs text-red-500 mt-1">{errors.name.message}</p>
-          )}
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 flex items-center justify-between mb-1.5">
-            {t('category.nameLocalLabel')} {!isEditing && "*"}
-          </label>
-          <input
-            type="text"
-            {...register("name_local")}
-            placeholder={t('category.name_localPlaceholder')}
-            className={fieldInputClass}
-          />
-          {errors.name_local && (
-            <p className="text-xs text-red-500 mt-1">{errors.name_local.message}</p>
-          )}
-        </div>
+        <FormField
+          label={t("category.nameLabel")}
+          required={!isEditing}
+          error={errors.name}
+          placeholder={t("category.namePlaceholder")}
+          {...register("name")}
+        />
+        <FormField
+          label={t("category.nameLocalLabel")}
+          required={!isEditing}
+          error={errors.name_local}
+          placeholder={t("category.name_localPlaceholder")}
+          {...register("name_local")}
+        />
       </div>
-      <div className="w-full">
-          <label className="text-xs font-semibold text-slate-700 flex items-center justify-between mb-1.5">
-            Slug {!isEditing && "*"}
-          </label>
-          <input
-            type="text"
-            {...register("slug")}
-            placeholder="slug"
-            className={fieldInputClass}
-          />
-          {errors.slug && (
-            <p className="text-xs text-red-500 mt-1">{errors.slug.message}</p>
-          )}
-        </div>
 
-      <div>
-        <label className="text-xs font-semibold text-slate-700 block mb-1.5">
-          {t('category.descLabel')}
-        </label>
+      <FormField
+        label="Slug"
+        required={!isEditing}
+        error={errors.slug}
+        placeholder="slug"
+        {...register("slug")}
+      />
+
+      <FormField label={t("category.descLabel")} error={errors.description}>
         <textarea
           {...register("description")}
           rows={3}
-          placeholder={t('category.descPlaceholder')}
-          className={textareaInputClass}
+          placeholder={t("category.descPlaceholder")}
+          className={getFormInputClass(errors.description, "h-auto py-2 resize-none")}
         />
-        {errors.description && (
-          <p className="text-xs text-red-500 mt-1">
-            {errors.description.message}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       <div className="space-y-1.5">
         <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">

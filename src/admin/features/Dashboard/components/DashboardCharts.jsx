@@ -32,6 +32,7 @@ import { useProductsQuery } from "../../../../queries/products/useProductQueries
 import { useCategoriesQuery } from "../../../../queries/categories/useCategoryQueries";
 import { getCategoryDisplayName } from "../../Categories/utils/categoryUtils";
 import { useTheme } from "@/context/ThemeContext";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 const EMPTY_DATA = [];
 const LIGHT_COLORS = [
@@ -51,14 +52,10 @@ const DARK_COLORS = [
   "#93C5FD",
 ];
 
-const moneyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-
 export default function DashboardCharts() {
   const { t, i18n } = useTranslation();
   const { isDark } = useTheme();
+  const { formatPrimary, formatDual } = useShopCurrency();
   const chartColors = isDark ? DARK_COLORS : LIGHT_COLORS;
   const { data: orders = EMPTY_DATA } = useOrdersQuery();
   const { data: products = EMPTY_DATA } = useProductsQuery();
@@ -195,7 +192,7 @@ export default function DashboardCharts() {
               <YAxis
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(value) => `$${value}`}
+                tickFormatter={(value) => formatPrimary(value)}
               />
 
               <ChartTooltip
@@ -218,15 +215,22 @@ export default function DashboardCharts() {
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between gap-6">
+                          <div className="flex items-start justify-between gap-6">
                             <span className="text-muted-foreground">
                               {t("dashboard.totalMoney", {
                                 defaultValue: "Total money",
                               })}
                             </span>
-                            <span className="font-mono font-medium tabular-nums">
-                              {moneyFormatter.format(monthData.total)}
-                            </span>
+                            <div className="text-right font-mono tabular-nums">
+                              <div className="font-medium">
+                                {formatDual(monthData.total).primary}
+                              </div>
+                              {formatDual(monthData.total).secondary && (
+                                <div className="text-[11px] text-muted-foreground">
+                                  {formatDual(monthData.total).secondary}
+                                </div>
+                              )}
+                            </div>
                           </div>
                         </div>
                       );

@@ -123,7 +123,7 @@ export default function AdminQRCode() {
       }
     };
     image.onerror = () => {
-      if (!cancelled) setRoundLogoUrl("");
+      if (!cancelled) setRoundLogoUrl(logoShopUrl);
     };
     image.src = logoShopUrl;
     return () => {
@@ -315,7 +315,7 @@ export default function AdminQRCode() {
                 checked={design.showLogo}
                 disabled={!logoShopUrl}
                 onChange={(event) => updateDesign("showLogo", event.target.checked)}
-                className="h-4 w-4 accent-[#870d4c]"
+                className="h-4 w-4 accent-[#870d4c] dark:!accent-[#237fe8]"
               />
               {label("Show shop logo", "បង្ហាញឡូហ្គោហាង")}
             </label>

@@ -14,6 +14,7 @@
     "test:shop-validation": "node --test src/routes/ShopRouteGuard.test.js",
     "test:product-media": "node --test src/utils/productMedia.test.js",
     "test:best-sellers": "node --test src/utils/bestSellers.test.ts",
+    "test:customer": "node --test src/api/customerAxiosClient.test.js src/utils/paymentMath.test.js src/client/features/customer/customerFlows.test.js",
     "typecheck:best-sellers": "tsc --project tsconfig.best-sellers.json"
   },
   "dependencies": {

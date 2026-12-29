@@ -62,46 +62,71 @@ export default function OrderFilterBar({
             
             <div className="flex flex-col sm:flex-row gap-3 w-full xl:w-auto">
               {/* Payment Dropdown */}
-              <div className="w-full sm:flex-1 xl:w-36 flex-shrink-0 relative">
+              <div className="w-full sm:flex-1 xl:w-44 flex-shrink-0 relative">
                 <select
-                value={paymentFilter}
-                onChange={onPaymentChange}
-                className="appearance-none block w-full pl-3 pr-8 py-2.5 border border-slate-200 rounded bg-[#fcfafb] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm cursor-pointer transition-all"
+                  value={paymentFilter}
+                  onChange={onPaymentChange}
+                  className="appearance-none block w-full pl-3 pr-8 py-2.5 border border-slate-200 dark:border-[#3A6899] rounded bg-[#fcfafb] dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 dark:focus:ring-[#5092D5]/40 text-xs sm:text-sm cursor-pointer transition-all"
                 >
-                  <option value="" disabled>{t('order.selectPayment')}</option>
-                  <option value="All">{t('order.all')}</option>
-                  <option value="Paid">{t('common.paid')}</option>
-                  <option value="Unpaid">{t('order.unpaid')}</option>
+                  <option value="" disabled className="bg-slate-100 dark:bg-[#193554] text-slate-500 dark:text-slate-300">
+                    {t('order.selectPayment')}
+                  </option>
+                  <option value="All" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t('order.all')}
+                  </option>
+                  <option value="Paid" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t('common.paid')}
+                  </option>
+                  <option value="Partial" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t('payment.partial', 'Partial')}
+                  </option>
+                  <option value="Unpaid" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t('order.unpaid')}
+                  </option>
                 </select>
                 <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
-                  <ChevronDown className="h-4 w-4 text-slate-400" />
+                  <ChevronDown className="h-4 w-4 text-slate-400 dark:text-slate-300" />
                 </div>
               </div>
 
               {/* Status Dropdown */}
-              <div className="w-full sm:flex-1 xl:w-36 flex-shrink-0 relative">
+              <div className="w-full sm:flex-1 xl:w-44 flex-shrink-0 relative">
                 <select
                   value={statusFilter}
                   onChange={onStatusChange}
-                  className="appearance-none block w-full pl-3 pr-8 py-2.5 border border-slate-200 rounded bg-[#fcfafb] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 text-xs sm:text-sm cursor-pointer transition-all"
+                  className="appearance-none block w-full pl-3 pr-8 py-2.5 border border-slate-200 dark:border-[#3A6899] rounded bg-[#fcfafb] dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#870d4c]/30 dark:focus:ring-[#5092D5]/40 text-xs sm:text-sm cursor-pointer transition-all"
                 >
-                  <option value="" disabled>{t('order.selectStatus')}</option>
-                  <option value="All">{t('order.all')}</option>
-                  <option value="Pending">{t('dashboard.statusPending')}</option>
-                  <option value="Pickup">{t('dashboard.statusPickedUp')}</option>
-                  <option value="Delivering">{t('dashboard.statusDelivering')}</option>
-                  <option value="Completed">{t('dashboard.statusCompleted')}</option>
-                  <option value="Cancelled">{t('dashboard.statusCancelled')}</option>
+                  <option value="" disabled className="bg-slate-100 dark:bg-[#193554] text-slate-500 dark:text-slate-300">
+                    {t('order.selectStatus')}
+                  </option>
+                  <option value="All" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t('order.all')}
+                  </option>
+                  <option value="Pending" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t('dashboard.statusPending')}
+                  </option>
+                  <option value="Pickup" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t('dashboard.statusPickedUp')}
+                  </option>
+                  <option value="Delivering" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t('dashboard.statusDelivering')}
+                  </option>
+                  <option value="Completed" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t('dashboard.statusCompleted')}
+                  </option>
+                  <option value="Cancelled" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t('dashboard.statusCancelled')}
+                  </option>
                 </select>
                 <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
-                  <ChevronDown className="h-4 w-4 text-slate-400" />
+                  <ChevronDown className="h-4 w-4 text-slate-400 dark:text-slate-300" />
                 </div>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full xl:w-auto">
               <div className="w-full sm:flex-1 xl:w-32 relative">
-                <label className="block xl:hidden text-[11px] font-medium text-slate-500 mb-1 pl-1">
+                <label className="block xl:hidden text-[11px] font-medium text-slate-500 mb-0.5 pl-1">
                   {t('order.fromDate')}
                 </label>
                 <input
@@ -114,7 +139,7 @@ export default function OrderFilterBar({
               </div>
 
               <div className="w-full sm:flex-1 xl:w-32 relative">
-                <label className="block xl:hidden text-[11px] font-medium text-slate-500 mb-1 pl-1">
+                <label className="block xl:hidden text-[11px] font-medium text-slate-500 mb-0.5 pl-1">
                   {t('order.toDate')}
                 </label>
                 <input

@@ -3,6 +3,7 @@ import { useLowStockProductsQuery, useProductsQuery } from '../../../../queries/
 import { useOrdersQuery, useOrderStats } from '../../../../queries/orders/useOrderQueries'
 import { PackageX, TrendingUp, Package, ClipboardList } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useShopCurrency } from '../../../../hooks/useShopCurrency'
 
 function getOrderDate(order) {
     if (!order) return null
@@ -22,6 +23,7 @@ function calculatePercentageChange(current, previous) {
 
 export default function useDashboard() {
     const { t } = useTranslation()
+    const { formatDual } = useShopCurrency()
     const { totalLowStockProducts, isPending: isLowStockPending } = useLowStockProductsQuery()
     const { data: products = [], isPending: isProductsPending } = useProductsQuery()
     const { data: orders = [], isPending: isOrdersPending } = useOrdersQuery()
@@ -106,10 +108,13 @@ export default function useDashboard() {
 
         const lowStockTrend = calculatePercentageChange(currentLowStock, prevLowStock)
 
+        const revenueFmt = formatDual(Number(totalRevenue || 0))
+
         return [
             {
                 title: t('dashboard.totalRevenue'),
-                value: `$${Number(totalRevenue || 0).toFixed(2)}`,
+                value: revenueFmt.primary,
+                secondaryValue: revenueFmt.secondary,
                 icon: TrendingUp,
                 trend: revenueTrend,
                 color: "emerald",
@@ -144,7 +149,7 @@ export default function useDashboard() {
                 link: "/admin/products",
             },
         ]
-    }, [orders, products, totalRevenue, topSellingProducts, totalLowStockProducts, t])
+    }, [orders, products, totalRevenue, topSellingProducts, totalLowStockProducts, t, formatDual])
 
     const recentOrders = useMemo(() => {
         return [...orders]

@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
 import Swal from '../../../../lib/alert'
-import { slideService } from '../../../../services/slideService'
+import {
+  slideService,
+  normalizeBannerImage,
+} from '../../../../services/slideService'
 import { useTranslation } from 'react-i18next'
 
 const ITEMS_PER_PAGE = 5
@@ -25,7 +28,14 @@ export function useSlides(settingId = null, shopCode = null) {
         params.shop_code = shopCode
       }
       const response = await slideService.getSlides(params)
-      setSlides(response.data || response || [])
+      const list = response.data || response || []
+      const normalized = Array.isArray(list)
+        ? list.map((slide) => ({
+            ...slide,
+            banner_image: normalizeBannerImage(slide.banner_image),
+          }))
+        : []
+      setSlides(normalized)
     } catch (error) {
       console.error('Error fetching slides:', error)
     } finally {
@@ -87,14 +97,43 @@ export function useSlides(settingId = null, shopCode = null) {
   const handleSubmit = async (data) => {
     setIsSubmitting(true)
     try {
+      const backgroundType =
+        data.backgroundType === 'image' ? 'image' : 'color'
+
       const payload = {
-        tag: data.tag,
-        title: data.title,
+        tag: data.tag || '',
+        title: data.title || '',
         description: data.description || '',
-        discountPercentage: Number(data.discountPercentage ?? 0),
+        discountPercentage:
+          data.discountPercentage === '' ||
+          data.discountPercentage === undefined ||
+          data.discountPercentage === null
+            ? 0
+            : Number(data.discountPercentage),
         ctaText: data.ctaText || '',
-        backgroundColor: data.backgroundColor || 'radial-gradient(circle, #FF5733 0%, #FFC300 100%)',
+        backgroundType,
         status: data.status || 'Active',
+      }
+
+      if (backgroundType === 'image') {
+        let bannerImageUrl = ''
+        const item = data.banner_image
+        if (item && typeof item === 'object' && item.file instanceof File) {
+          const uploadRes = await slideService.uploadBannerImage(item.file)
+          bannerImageUrl = uploadRes?.url || uploadRes?.data?.url || ''
+        } else if (typeof item === 'string' && item.trim()) {
+          bannerImageUrl = item.trim()
+        } else if (
+          item &&
+          typeof item === 'object' &&
+          typeof item.url === 'string' &&
+          item.url.trim()
+        ) {
+          bannerImageUrl = item.url.trim()
+        }
+        payload.banner_image = bannerImageUrl
+      } else {
+        payload.backgroundColor = data.backgroundColor || ''
       }
 
       if (settingId) {

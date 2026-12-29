@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
-export default function Modal({ isOpen, onClose, title, children, size = "md" }) {
+export default function Modal({ isOpen, onClose, title, icon: Icon, children, size = "md" }) {
   const maxWidths = {
     sm: "max-w-sm",
     compact: "max-w-[31rem]",
@@ -97,9 +97,16 @@ export default function Modal({ isOpen, onClose, title, children, size = "md" })
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white sticky top-0 z-10">
-          <h3 className="font-bold text-slate-800 text-lg">
-            {title}
-          </h3>
+          <div className="flex items-center gap-2.5 min-w-0">
+            {Icon && (
+              <div className="w-8 h-8 rounded bg-[#870d4c]/10 flex items-center justify-center shrink-0">
+                <Icon size={16} className="text-[#870d4c]" aria-hidden="true" />
+              </div>
+            )}
+            <h3 className="font-bold text-slate-800 text-lg truncate">
+              {title}
+            </h3>
+          </div>
 
           <button
             type="button"

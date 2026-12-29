@@ -1,23 +1,31 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import PageHeader from '../../../components/common/PageHeader'
 import OrderFilterBar from '../components/OrderFilterBar'
 import OrderCard from '../components/OrderCard'
 import OrderList from '../components/OrderList'
 import OrderUpdateForm from '../components/OrderUpdateForm'
+import OrderPaymentDialog from '../components/OrderPaymentDialog'
 import Modal from '../../../components/common/Modal'
 import Pagination from '../../../components/common/Pagination'
 import DataTableSkeleton from '../../../components/common/DataTableSkeleton'
 import DataCardSkeletonGrid from '../../../components/common/DataCardSkeleton'
-import { PackageOpen, LayoutGrid, List, PackageX } from 'lucide-react'
+import { LayoutGrid, List, PackageX, ShoppingBag } from 'lucide-react'
 import OrderExportActions from '../components/OrderExportActions'
 import OrderStatsCards from '../components/OrderStatsCards'
+import Swal from '../../../../lib/alert'
+import { useAddOrderPaymentMutation } from '../../../../queries/orders/useOrderQueries'
+import { buildAdditionalPaymentPayload } from '../../../../utils/paymentMath'
+import { generateIdempotencyKey } from '../../../../services/customerOrderService'
 
 import { useOrders } from '../hooks/useOrders'
 
 export default function AdminOrders() {
   const { t } = useTranslation()
   const [viewMode, setViewMode] = useState('list')
+  const [paymentOrder, setPaymentOrder] = useState(null)
+  const paymentIdempotencyKeyRef = useRef(null)
+  const addOrderPaymentMutation = useAddOrderPaymentMutation()
   const {
     orders,
     allOrders,
@@ -46,11 +54,74 @@ export default function AdminOrders() {
     handleDeleteOrder
   } = useOrders(viewMode)
 
+  const openPaymentModal = (order) => {
+    if (!order || order.status === 'Cancelled' || order.paymentStatus === 'Paid') return
+    paymentIdempotencyKeyRef.current = generateIdempotencyKey(`pay-${order.id}`)
+    setPaymentOrder(order)
+  }
+
+  const closePaymentModal = () => {
+    if (addOrderPaymentMutation.isPending) return
+    setPaymentOrder(null)
+    paymentIdempotencyKeyRef.current = null
+  }
+
+  const handleConfirmAdditionalPayment = async (payment) => {
+    if (!paymentOrder || addOrderPaymentMutation.isPending) return
+    try {
+      const payload = buildAdditionalPaymentPayload({
+        paymentMethod: payment.paymentMethod,
+        amount: payment.amount,
+      })
+
+      await addOrderPaymentMutation.mutateAsync({
+        orderId: paymentOrder.id,
+        payload,
+        idempotencyKey: paymentIdempotencyKeyRef.current,
+      })
+
+      setPaymentOrder(null)
+      paymentIdempotencyKeyRef.current = null
+
+      await Swal.fire({
+        icon: 'success',
+        title: t('common.success'),
+        text: t('payment.paymentRecordedSuccess', 'Payment recorded successfully.'),
+        timer: 1500,
+        showConfirmButton: false,
+      })
+    } catch (error) {
+      await Swal.fire({
+        icon: 'error',
+        title: t('common.failed'),
+        text:
+          error?.response?.data?.error ||
+          error?.response?.data?.message ||
+          error?.message ||
+          t('orders.updatePaymentStatusError'),
+      })
+    }
+  }
+
   return (
     <div className="space-y-6">
+      <OrderPaymentDialog
+        isOpen={Boolean(paymentOrder)}
+        onClose={closePaymentModal}
+        onConfirm={handleConfirmAdditionalPayment}
+        mode="additional"
+        orderNo={paymentOrder?.orderNo || (paymentOrder?.id ? `#${paymentOrder.id}` : null)}
+        totalAmount={Number(paymentOrder?.totalAmount || 0)}
+        alreadyPaidAmount={Number(paymentOrder?.paidAmount || 0)}
+        existingPaymentMethod={paymentOrder?.paymentMethod || null}
+        allowUnpaid={false}
+        isSubmitting={addOrderPaymentMutation.isPending}
+      />
+
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
+        icon={ShoppingBag}
         title={editingOrder ? `#${editingOrder.orderNo}` : t('order.editOrderTitle')}
       >
         <OrderUpdateForm
@@ -122,6 +193,7 @@ export default function AdminOrders() {
           <OrderList
             orders={paginatedOrders}
             onEdit={openEditModal}
+            onRecordPayment={openPaymentModal}
             onDelete={handleDeleteOrder}
             isDeleting={isDeleting}
           />
@@ -141,6 +213,7 @@ export default function AdminOrders() {
                 key={order.id}
                 order={order}
                 onEdit={() => openEditModal(order)}
+                onRecordPayment={() => openPaymentModal(order)}
                 onDelete={handleDeleteOrder}
                 isDeleting={isDeleting}
               />

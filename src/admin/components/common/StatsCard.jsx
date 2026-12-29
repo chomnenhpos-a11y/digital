@@ -58,6 +58,7 @@ function getTrendMagnitude(trend, t) {
 export default function StatsCard({
   title,
   value,
+  secondaryValue,
   icon: Icon,
   trend,
   invertTrendColor = false,
@@ -118,7 +119,12 @@ export default function StatsCard({
         )}
       </div>
 
-      <h3 className="text-2xl font-bold text-slate-800 mb-1">{value}</h3>
+      <h3 className="text-2xl font-bold text-slate-800 mb-0.5 leading-tight">{value}</h3>
+      {secondaryValue && (
+        <p className="text-xs sm:text-sm font-semibold text-slate-400 mb-1.5 leading-tight">
+          {secondaryValue}
+        </p>
+      )}
 
       {hasTrend ? (
         <p

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Plus, Edit, SlidersHorizontal, Trash } from 'lucide-react'
+import { Plus, Edit, SlidersHorizontal, Trash, User, UserPlus } from 'lucide-react'
 import { useUsers } from '../hooks/useUsers'
 import UserForm from '../components/UserForm'
 import DataTable from '../../../components/common/DataTable'
@@ -7,19 +7,49 @@ import DataTableSkeleton from '../../../components/common/DataTableSkeleton'
 import SearchBar from '../../../components/common/SearchBar'
 import Button from '../../../components/common/Button'
 import Modal from '../../../components/common/Modal'
+import StatusBadge from '../../../components/common/StatusBadge'
 import PageHeader from '../../../components/common/PageHeader'
 import FilterBar from '../../../components/common/FilterBar'
 import Pagination from '../../../components/common/Pagination'
 import { useTranslation } from 'react-i18next'
 
 const ROLE_COLORS = {
-  Admin: 'bg-purple-100 text-purple-700',
-  User: 'bg-[#870d4c]/10 text-[#9d1159]',
+  Admin: 'text-purple-700',
+  User: ' text-[#9d1159]',
 }
 
 const STATUS_COLORS = {
   '0': 'bg-green-100 text-green-600',
   '1': 'bg-red-100 text-red-500',
+}
+
+const getProfileImageUrl = (profile) => {
+  if (!profile || typeof profile !== 'string') return ''
+  if (profile.startsWith('http://') || profile.startsWith('https://')) return profile
+  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || ''
+  return `${baseUrl}${profile.startsWith('/') ? '' : '/'}${profile}`
+}
+
+function UserAvatar({ name, profile }) {
+  const [imgError, setImgError] = useState(false)
+  const imageUrl = getProfileImageUrl(profile)
+
+  if (imageUrl && !imgError) {
+    return (
+      <img
+        src={imageUrl}
+        alt={name || 'User avatar'}
+        onError={() => setImgError(true)}
+        className="h-10 w-10 min-w-[2.5rem] rounded object-cover border border-slate-200 bg-slate-50"
+      />
+    )
+  }
+
+  return (
+    <div className="h-10 w-10 min-w-[2.5rem] bg-[#870d4c]/10 border border-[#870d4c]/20 rounded flex items-center justify-center text-[#870d4c] text-sm font-bold">
+      {name?.charAt(0)?.toUpperCase() || '?'}
+    </div>
+  )
 }
 
 export default function AdminUsers() {
@@ -93,11 +123,7 @@ export default function AdminUsers() {
     {
       header: t('users.avatar'),
       accessor: 'avatar',
-      render: (row) => (
-        <div className=" h-10 w-10 min-w-[2.5rem] bg-[#870d4c]/10 border border-[#870d4c]/20 rounded flex items-center justify-center text-[#870d4c] text-sm font-bold">
-          {row.name?.charAt(0)?.toUpperCase()}
-        </div>
-      ),
+      render: (row) => <UserAvatar name={row.name} profile={row.profile} />,
     },
     {
       header: t('users.name'),
@@ -129,19 +155,16 @@ export default function AdminUsers() {
       accessor: 'status',
       render: (row) => {
         const status = String(row.status ?? '');
-        const statusKhmer = status === '0'
-          ? t('users.statusActive')
-          : status === '1'
-            ? t('users.statusInactive')
-            : row.status ?? '—';
+        if (status !== '0' && status !== '1') {
+          return <StatusBadge variant="neutral" label={row.status ?? '—'} />;
+        }
         return (
-        <span
-          className={`inline-flex items-center whitespace-nowrap px-2 py-1 rounded text-xs font-medium ${STATUS_COLORS[status] || 'bg-gray-100 text-gray-600'
-            }`}
-        >
-          {statusKhmer}
-        </span>
-        )
+          <StatusBadge
+            active={status === '0'}
+            activeLabel={t('users.statusActive')}
+            inactiveLabel={t('users.statusInactive')}
+          />
+        );
       },
     },
     {
@@ -193,6 +216,7 @@ export default function AdminUsers() {
       <Modal
         isOpen={isModalOpen}
         onClose={isSubmitting ? () => {} : closeModal}
+        icon={editingUser ? User : UserPlus}
         title={editingUser ? t('users.editUser') : t('users.addUserTitle')}
       >
         <UserForm

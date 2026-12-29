@@ -5,9 +5,7 @@ on:
   push:
     branches:
       - main
-      - develop
-      - BusinessApp
-      - SuperAdminApp
+      - Update_V2
 
   pull_request:
     branches:

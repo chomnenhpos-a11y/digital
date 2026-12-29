@@ -1,30 +1,23 @@
 import React from "react";
-import { Phone, MapPin, Receipt, Printer, Clock, AlertCircle, Package } from "lucide-react";
+import { Phone, MapPin, Printer, AlertCircle, Package, Wallet, ReceiptText, SquarePen, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  useUpdateOrderStatusMutation,
-  useUpdateOrderPaymentStatusMutation,
-} from "../../../../queries/orders/useOrderQueries";
+import { useUpdateOrderStatusMutation } from "../../../../queries/orders/useOrderQueries";
 import DataTable from "../../../components/common/DataTable";
-import { ReceiptText, SquarePen, Trash2 } from "lucide-react";
 import { canDeleteOrder } from "../../../../utils/orderRules.js";
 import { useAuth } from "../../../../hooks/useAuth";
 import { normalizeRole } from "../../../../routes/adminRouteAccess.js";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
-export default function OrderList({ orders, onEdit, onDelete, isDeleting = false }) {
+export default function OrderList({ orders, onEdit, onRecordPayment, onDelete, isDeleting = false }) {
   const { t } = useTranslation();
+  const { formatDual } = useShopCurrency();
   const { user } = useAuth();
-  const showDeleteButton = ["admin", "superadmin"].includes(normalizeRole(user?.role));
+  const showDeleteButton = ["System", "Admin"].includes(normalizeRole(user?.role));
   const updateOrderStatusMutation = useUpdateOrderStatusMutation();
-  const updatePaymentStatusMutation = useUpdateOrderPaymentStatusMutation();
 
   const updateOrderStatus = (orderId, newStatus) => {
     updateOrderStatusMutation.mutate({ orderId, newStatus });
-  };
-
-  const updatePaymentStatus = (orderId, newPaymentStatus) => {
-    updatePaymentStatusMutation.mutate({ orderId, newPaymentStatus });
   };
 
   const statusConfig = {
@@ -83,11 +76,17 @@ export default function OrderList({ orders, onEdit, onDelete, isDeleting = false
       accessor: "totalAmount",
       render: (order) => {
         const total = Number(order.totalAmount || order.total || 0);
+        const fmt = formatDual(total);
         return (
-          <div>
-            <div className="font-bold text-emerald-600 px-2.5 py-1 rounded bg-green-100">
-              ${total.toFixed(2)}
+          <div className="leading-tight">
+            <div className="font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+              {fmt.primary}
             </div>
+            {fmt.secondary && (
+              <div className="text-[11px] font-medium text-emerald-600/80 dark:text-emerald-400/80 whitespace-nowrap mt-0.5">
+                {fmt.secondary}
+              </div>
+            )}
           </div>
         );
       },
@@ -99,9 +98,15 @@ export default function OrderList({ orders, onEdit, onDelete, isDeleting = false
         const total = Number(order.totalAmount || 0);
         const delivery = Number(order.deliveryFee || 0);
         const subtotal = total - delivery;
+        const fmt = formatDual(subtotal);
         return (
-          <div>
-            <div className="font-bold text-red-500">${subtotal.toFixed(2)}</div>
+          <div className="leading-tight">
+            <div className="font-bold text-red-500 whitespace-nowrap">{fmt.primary}</div>
+            {fmt.secondary && (
+              <div className="text-[11px] font-medium text-red-400/90 whitespace-nowrap mt-0.5">
+                {fmt.secondary}
+              </div>
+            )}
           </div>
         );
       },
@@ -109,16 +114,20 @@ export default function OrderList({ orders, onEdit, onDelete, isDeleting = false
     {
       header: t('order.deliveryFee'),
       accessor: "deliveryFee",
-      render: (order) => (
-        <div>
-          <span className="font-bold text-slate-400 mr-1">
-            {order.deliveryProvider?.name || "Cash"}
-          </span>
-          <span className="text-xs text-slate-500">
-            (${order.deliveryFee || 0})
-          </span>
-        </div>
-      ),
+      render: (order) => {
+        const feeFmt = formatDual(Number(order.deliveryFee || 0));
+        return (
+          <div className="leading-tight">
+            <div className="font-bold text-slate-400">
+              {order.deliveryProvider?.name || "Cash"}
+            </div>
+            <div className="text-xs text-slate-500 mt-0.5 whitespace-nowrap">
+              {feeFmt.primary} 
+              ({feeFmt.secondary ? `${feeFmt.secondary}` : ""})
+            </div>
+          </div>
+        );
+      },
     },
     {
       header: t('order.deliveryStatus'),
@@ -148,18 +157,42 @@ export default function OrderList({ orders, onEdit, onDelete, isDeleting = false
     {
       header: t('common.paymentStatus'),
       accessor: "paymentStatus",
-      render: (order) => (
-        <select
-          className={`text-xs px-2 py-1 rounded font-bold outline-none cursor-pointer
-          ${order.paymentStatus === "Paid" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}
-          value={order.paymentStatus}
-          disabled={isDeleting}
-          onChange={(e) => updatePaymentStatus(order.id, e.target.value)}
-        >
-          <option value="Unpaid">{t('order.unpaid')}</option>
-          <option value="Paid">{t('common.paid')}</option>
-        </select>
-      ),
+      render: (order) => {
+        const status = order.paymentStatus || "Unpaid";
+        const canAddPayment =
+          Boolean(onRecordPayment) &&
+          order.status !== "Cancelled" &&
+          status !== "Paid";
+        const badgeStyle =
+          status === "Paid"
+            ? "bg-green-100 text-green-700"
+            : status === "Partial"
+            ? "bg-amber-100 text-amber-800"
+            : "bg-red-100 text-red-700";
+
+        return (
+          <div className="flex items-start gap-1">
+            <span className={`text-xs px-2 py-2 rounded font-bold ${badgeStyle}`}>
+              {status === "Paid"
+                ? t('common.paid')
+                : status === "Partial"
+                ? t('payment.partial', 'Partial')
+                : t('order.unpaid')}
+            </span>
+            {canAddPayment && (
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => onRecordPayment(order)}
+                className="inline-flex items-center gap-1 text-[11px] py-1 rounded  font-semibold text-[#9d1159] hover:underline cursor-pointer disabled:opacity-40"
+              >
+                <Wallet size={15} />
+                <span>{t('payment.payBtn', 'Pay')}</span>
+              </button>
+            )}
+          </div>
+        );
+      },
     },
     {
       header: t('order.seller'),
@@ -222,7 +255,7 @@ export default function OrderList({ orders, onEdit, onDelete, isDeleting = false
             <button
               type="button"
               onClick={() => onDelete(order.id)}
-              disabled={!onDelete || !canDeleteOrder(order) || isDeleting || updateOrderStatusMutation.isPending || updatePaymentStatusMutation.isPending}
+              disabled={!onDelete || !canDeleteOrder(order) || isDeleting || updateOrderStatusMutation.isPending}
               className="rounded p-1.5 text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
               aria-label={t('common.delete')}
               title={canDeleteOrder(order) ? t('common.delete') : t('order.deleteNotAllowed')}

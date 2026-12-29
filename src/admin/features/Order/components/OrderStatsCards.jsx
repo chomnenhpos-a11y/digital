@@ -11,6 +11,7 @@ import {
 import StatsCard from "../../../components/common/StatsCard";
 import StatsCardSkeletonGrid from "../../../components/common/StatsCardSkeleton";
 import { computeOrderStats } from "../utils/orderStatsSummary";
+import { useShopCurrency } from "../../../../hooks/useShopCurrency";
 
 export default function OrderStatsCards({
   orders = [],
@@ -21,6 +22,7 @@ export default function OrderStatsCards({
   toDate = "",
 }) {
   const { t } = useTranslation();
+  const { formatDualText } = useShopCurrency();
 
   const dateFilteredOrders = useMemo(() => {
     const start = fromDate ? new Date(`${fromDate}T00:00:00`) : null;
@@ -97,7 +99,7 @@ export default function OrderStatsCards({
       value: stats.completedCount.toString(),
       icon: CheckCircle2,
       color: "emerald",
-      note: `$${stats.totalRevenue.toFixed(2)} ${t("dashboard.totalRevenue") || "revenue"}`,
+      note: `${formatDualText(stats.totalRevenue)} ${t("dashboard.totalRevenue") || "revenue"}`,
       statusKey: "Completed",
     },
     {
