@@ -489,18 +489,18 @@ html.dark .price-range-slider::-moz-range-thumb {
     background-color: rgba(80, 146, 213, 0.24) !important;
   }
 
-  /* Accent text & hover text (Admin magenta + Client red brand -> #6fb0f0 sky blue) */
+  /* Accent text & hover text (Admin magenta + Client red brand -> #6fb0f0 sky blue; skip solid red/rose badges & buttons which use white text) */
   html.dark .text-\[\#870d4c\]:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white),
   html.dark .text-\[\#9d1159\]:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white),
   html.dark .text-\[\#5d0a35\]:not(#print-page-root *):not(#barcode-print-page-root *),
   html.dark .text-\[\#c92a7e\]:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .text-red-900:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.dark\:\!text-\[\#0C1D31\]):not(.dark\:\!text-\[\#d30023\]),
-  html.dark .text-red-800:not(#print-page-root *):not(#barcode-print-page-root *),
-  html.dark .text-red-700:not(#print-page-root *):not(#barcode-print-page-root *),
+  html.dark .text-red-900:not(#print-page-root *):not(#barcode-print-page-root *):not(.dark\:\!text-white):not(.dark\:\!text-\[\#0C1D31\]):not(.dark\:\!text-\[\#d30023\]):not(.bg-red-50):not(.bg-red-100):not(.bg-rose-50):not(.bg-rose-100):not(.bg-red-50 *):not(.bg-red-100 *):not(.bg-rose-50 *):not(.bg-rose-100 *),
+  html.dark .text-red-800:not(#print-page-root *):not(#barcode-print-page-root *):not(.bg-red-50):not(.bg-red-100):not(.bg-rose-50):not(.bg-rose-100):not(.bg-red-50 *):not(.bg-red-100 *):not(.bg-rose-50 *):not(.bg-rose-100 *),
+  html.dark .text-red-700:not(#print-page-root *):not(#barcode-print-page-root *):not(.bg-red-50):not(.bg-red-100):not(.bg-rose-50):not(.bg-rose-100):not(.bg-red-50 *):not(.bg-red-100 *):not(.bg-rose-50 *):not(.bg-rose-100 *),
   html.dark .hover\:text-\[\#9d1159\]:hover:not(#print-page-root *),
   html.dark .hover\:text-\[\#870d4c\]:hover:not(#print-page-root *),
-  html.dark .hover\:text-red-700:hover:not(#print-page-root *),
-  html.dark .hover\:text-red-800:hover:not(#print-page-root *) {
+  html.dark .hover\:text-red-700:hover:not(#print-page-root *):not(.bg-red-50):not(.bg-red-100):not(.bg-rose-50):not(.bg-rose-100),
+  html.dark .hover\:text-red-800:hover:not(#print-page-root *):not(.bg-red-50):not(.bg-red-100):not(.bg-rose-50):not(.bg-rose-100) {
     color: #6fb0f0 !important;
   }
 

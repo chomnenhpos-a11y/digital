@@ -78,12 +78,12 @@ export default function OrderList({ orders, onEdit, onRecordPayment, onDelete, i
         const total = Number(order.totalAmount || order.total || 0);
         const fmt = formatDual(total);
         return (
-          <div className="leading-tight">
-            <div className="font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+          <div className="leading-tight text-center">
+            <div className="tabular-nums font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
               {fmt.primary}
             </div>
             {fmt.secondary && (
-              <div className="text-[11px] font-medium text-emerald-600/80 dark:text-emerald-400/80 whitespace-nowrap mt-0.5">
+              <div className="text-[11px] tabular-nums font-semibold text-emerald-600/80 dark:text-emerald-400/80 whitespace-nowrap mt-0.5">
                 {fmt.secondary}
               </div>
             )}
@@ -100,10 +100,10 @@ export default function OrderList({ orders, onEdit, onRecordPayment, onDelete, i
         const subtotal = total - delivery;
         const fmt = formatDual(subtotal);
         return (
-          <div className="leading-tight">
-            <div className="font-bold text-red-500 whitespace-nowrap">{fmt.primary}</div>
+          <div className="leading-tight text-center">
+            <div className="tabular-nums font-semibold text-red-500 whitespace-nowrap">{fmt.primary}</div>
             {fmt.secondary && (
-              <div className="text-[11px] font-medium text-red-400/90 whitespace-nowrap mt-0.5">
+              <div className="text-[11px] tabular-nums font-semibold text-red-400/90 whitespace-nowrap mt-0.5">
                 {fmt.secondary}
               </div>
             )}
@@ -114,16 +114,17 @@ export default function OrderList({ orders, onEdit, onRecordPayment, onDelete, i
     {
       header: t('order.deliveryFee'),
       accessor: "deliveryFee",
+      align: "center",
       render: (order) => {
         const feeFmt = formatDual(Number(order.deliveryFee || 0));
         return (
-          <div className="leading-tight">
-            <div className="font-bold text-slate-400">
+          <div className="leading-tight text-center">
+            <div className="font-bold text-center text-slate-400">
               {order.deliveryProvider?.name || "Cash"}
             </div>
-            <div className="text-xs text-slate-500 mt-0.5 whitespace-nowrap">
+            <div className="text-xs tabular-nums font-semibold text-center text-slate-500 mt-0.5 whitespace-nowrap">
               {feeFmt.primary} 
-              ({feeFmt.secondary ? `${feeFmt.secondary}` : ""})
+              {feeFmt.secondary ? `${feeFmt.secondary}` : ""}
             </div>
           </div>
         );
@@ -172,7 +173,7 @@ export default function OrderList({ orders, onEdit, onRecordPayment, onDelete, i
 
         return (
           <div className="flex items-start gap-1">
-            <span className={`text-xs px-2 py-2 rounded font-bold ${badgeStyle}`}>
+            <span className={`text-xs px-2 py-1.5 rounded font-bold ${badgeStyle}`}>
               {status === "Paid"
                 ? t('common.paid')
                 : status === "Partial"

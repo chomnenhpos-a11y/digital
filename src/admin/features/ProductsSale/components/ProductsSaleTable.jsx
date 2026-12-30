@@ -48,7 +48,7 @@ export default function ProductsSaleTable({
       accessor: "quantity",
       align: "center",
       render: (row) => (
-        <span className="inline-flex items-center justify-center min-w-8 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-xs">
+        <span className="inline-flex items-center justify-center min-w-8 px-2 py-0.5 rounded text-slate-700 bg-slate-100 tabular-nums font-semibold ">
           {row.quantity}
         </span>
       ),
@@ -60,7 +60,7 @@ export default function ProductsSaleTable({
       render: (row) => {
         const fmt = formatDual(row.price);
         return (
-          <div className="leading-tight">
+          <div className="leading-tight tabular-nums font-semibold ">
             <div>{fmt.primary}</div>
             {fmt.secondary && (
               <div className="text-[11px] text-slate-400 mt-0.5">{fmt.secondary}</div>
@@ -76,7 +76,7 @@ export default function ProductsSaleTable({
       render: (row) => {
         const fmt = formatDual(row.total_price);
         return (
-          <div className="leading-tight">
+          <div className="leading-tight tabular-nums font-semibold">
             <div className="font-semibold text-[#0d874c] dark:text-[#4ade80]">
               {fmt.primary}
             </div>

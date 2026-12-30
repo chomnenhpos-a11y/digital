@@ -98,7 +98,7 @@ export default function AdminCategories() {
     {
       header: 'Slug',
       render: (row) => (
-        <span className="font-mono text-xs text-slate-500 bg-[#fcfafb] px-2 py-1 rounded">
+        <span className="font-san text-xs text-slate-600 bg-[#fcfafb] px-2 py-1 rounded">
           {row.slug}
         </span>
       ),
@@ -110,7 +110,7 @@ export default function AdminCategories() {
           (product) => String(product.categoryId) === String(row.id)
         ).length;
         return (
-          <span className="font-medium text-[#870d4c] bg-[#870d4c]/5 px-2 py-1 rounded">
+          <span className="tabular-nums font-semibold text-[#870d4c] rounded">
             {count}
           </span>
         );

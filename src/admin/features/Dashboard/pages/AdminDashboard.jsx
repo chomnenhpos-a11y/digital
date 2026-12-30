@@ -45,7 +45,7 @@ export default function AdminDashboard() {
       render: (row) => {
         const fmt = formatDual(Number(row.totalAmount || 0));
         return (
-          <div className="leading-tight">
+          <div className="leading-tight tabular-nums font-semibold">
             <div className="font-semibold text-slate-800">{fmt.primary}</div>
             {fmt.secondary && (
               <div className="text-[11px] text-slate-400 mt-0.5">{fmt.secondary}</div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThermalLogo } from "../../../../hooks/useThermalLogo";
 import {
@@ -20,10 +20,16 @@ export default function ReceiptCard({
 }) {
   const { t } = useTranslation();
   const [imgError, setImgError] = useState(false);
+  const [useCors, setUseCors] = useState(true);
 
   // Only hide logo while sources are still loading
   const logoLoading = settingsLoading;
-  const shopName = settings?.shop_name || settings?.shopName || "Store Name";
+  const shopName =
+    settings?.shop_name ||
+    settings?.shopName ||
+    order?.shop?.name ||
+    order?.shop?.shop_name ||
+    "Store Name";
   const rawLogo = settings?.logo;
   const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
   const logoUrl = rawLogo
@@ -32,6 +38,11 @@ export default function ReceiptCard({
       : `${baseUrl}${rawLogo.startsWith("/") ? "" : "/"}${rawLogo}`
     : "";
   const thermalLogoUrl = useThermalLogo(logoUrl, { threshold: logoThreshold });
+
+  useEffect(() => {
+    setImgError(false);
+    setUseCors(true);
+  }, [logoUrl]);
 
   const delivery = Number(order?.deliveryFee) || 0;
   const total = Number(order?.totalAmount) || 0;
@@ -83,14 +94,20 @@ export default function ReceiptCard({
             <img
               src={logoUrl}
               alt={shopName}
-              crossOrigin="anonymous"
+              crossOrigin={useCors ? "anonymous" : undefined}
               className="thermal-screen-logo max-h-14 max-w-[140px] w-auto h-auto mx-auto mb-2 object-contain rounded"
-              onError={() => setImgError(true)}
+              onError={() => {
+                if (useCors) {
+                  setUseCors(false);
+                } else {
+                  setImgError(true);
+                }
+              }}
             />
             <img
               src={thermalLogoUrl || logoUrl}
               alt={shopName}
-              crossOrigin="anonymous"
+              crossOrigin={thermalLogoUrl ? undefined : useCors ? "anonymous" : undefined}
               className={`hidden ${
                 thermalLogoUrl
                   ? "thermal-print-logo"

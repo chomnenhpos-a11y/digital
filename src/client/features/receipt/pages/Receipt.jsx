@@ -8,7 +8,6 @@ import {
   Share2,
   ArrowLeft,
   Loader2,
-  Package,
   LogIn,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -22,6 +21,8 @@ import { getThermalReceiptPrintStyles } from "../../../../utils/thermalPrint";
 import { buildCustomerAuthPath } from "../../customer/utils/customerNavigation";
 
 import ReceiptCard from "../components/ReceiptCard";
+
+const RECEIPT_NOT_FOUND_SVG_SRC = "/OrderEmthy.svg";
 
 export default function Receipt() {
   const { t } = useTranslation();
@@ -50,6 +51,7 @@ export default function Receipt() {
   const isLoading = isAuthLoading || (isAuthenticated && orderLoading);
 
   const orderShopCode =
+    order?.shop?.code ||
     order?.shop?.shop_code ||
     order?.shop?.shopCode ||
     order?.shop_code ||
@@ -207,19 +209,21 @@ export default function Receipt() {
 
   if (!order) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-14 h-14 bg-slate-100 rounded flex items-center justify-center mx-auto mb-3 text-slate-400">
-          <Package size={28} />
+      <div className="min-h-screen bg-slate-50 dark:bg-[#071526] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-64 h-64 sm:w-96 sm:h-96 mx-auto mb-2 flex items-center justify-center">
+          <img
+            src={RECEIPT_NOT_FOUND_SVG_SRC}
+            alt={t("order.receiptNotFound") || "Receipt not found"}
+            className="w-full h-full object-contain"
+          />
         </div>
-        <p className="text-base font-semibold text-slate-700 mb-1">
+        <p className="text-lg font-bold text-slate-800 dark:text-white mb-1">
           {t("order.receiptNotFound") || "Receipt not found"}
         </p>
-        <p className="text-xs text-slate-400 mb-4">
-          {t("order.receiptId") || "Receipt ID"} #{rawOrderId}
-        </p>
         <button
+          type="button"
           onClick={() => window.history.back()}
-          className="flex items-center gap-2 text-slate-700 hover:text-slate-900 bg-white px-3 py-1 rounded shadow-xs border border-slate-200 text-sm font-medium transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-6 py-1 mt-2 rounded text-sm font-semibold bg-[#870d4c] hover:bg-[#9d1159] dark:bg-[#5092D5] dark:hover:bg-[#3f7ec0] text-white shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer"
         >
           <ArrowLeft size={16} />
           <span>{t("order.goBack") || "Go Back"}</span>

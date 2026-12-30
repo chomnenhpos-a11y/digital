@@ -276,7 +276,27 @@
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "logoSelected": "Logo selected"
+    "logoSelected": "Logo selected",
+    "otp": {
+      "title": "Verify Your Email",
+      "registerSubtitle": "Enter the 6-digit verification code sent to activate your shop account.",
+      "loginSubtitle": "New device detected. Enter the 6-digit verification code sent to your email.",
+      "sentTo": "Code sent to",
+      "enterCode": "6-Digit Verification Code",
+      "verifyButton": "Verify & Continue",
+      "verifying": "Verifying...",
+      "resendCode": "Resend Code",
+      "resendIn": "Resend code in {{seconds}}s",
+      "resending": "Sending...",
+      "resendSuccess": "A new verification code has been sent to your email.",
+      "verifySuccess": "Email verified successfully",
+      "invalidLength": "Please enter the complete 6-digit verification code.",
+      "verifyFailed": "Verification failed. Please check your code and try again.",
+      "resendFailed": "Unable to resend verification code. Please try again.",
+      "trustedDeviceNote": "This device will be remembered for 30 days after verification.",
+      "backToLogin": "Back to Login",
+      "backToRegister": "Back to Registration"
+    }
   },
   "overview": {
     "step1Num": "01",
@@ -1312,19 +1332,25 @@
     "description": "View immutable stock history and record manual Stock In / Stock Out adjustments.",
     "manualStockIn": "Manual Stock In",
     "manualStockOut": "Manual Stock Out",
+    "manualReturn": "Manual Return",
+    "manualWaste": "Manual Waste",
     "detailTitle": "Stock Transaction Detail",
     "addItem": "Add Product",
     "viewDetail": "Detail",
     "currentStock": "Stock",
     "confirmStockIn": "Confirm Stock In",
     "confirmStockOut": "Confirm Stock Out",
+    "confirmReturn": "Confirm Return",
+    "confirmWaste": "Confirm Waste",
     "totalRecords": "{{count}} transactions",
     "empty": "No stock transactions found.",
     "immutableNotice": "Stock transactions are immutable audit records and cannot be edited or deleted once saved.",
     "managedByStockTx": "Stock quantity is read-only here. Use Stock Transactions to adjust stock.",
     "types": {
       "STOCK_IN": "Stock In",
-      "STOCK_OUT": "Stock Out"
+      "STOCK_OUT": "Stock Out",
+      "RETURN": "Return",
+      "WASTE": "Waste"
     },
     "fields": {
       "transactionNo": "Transaction No",
@@ -1348,7 +1374,9 @@
       "search": "Search by transaction no or note...",
       "selectProduct": "Select a product...",
       "noteIn": "e.g., Restock from supplier #12",
-      "noteOut": "e.g., Damaged items / expired stock"
+      "noteOut": "e.g., Internal use / stock transfer",
+      "noteReturn": "e.g., Customer returned unopened item",
+      "noteWaste": "e.g., Damaged or expired stock"
     },
     "validation": {
       "productRequired": "Please select a product.",

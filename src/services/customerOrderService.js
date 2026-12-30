@@ -86,4 +86,12 @@ export const customerOrderService = {
     );
     return response.data?.data ?? response.data;
   },
+
+  getOrderByOrderNo: async (orderNo, config = {}) => {
+    const response = await customerAxiosClient.get(
+      API_ENDPOINTS.CUSTOMER.ORDER_DETAIL_BY_NO(orderNo),
+      config
+    );
+    return response.data?.data ?? response.data;
+  },
 };

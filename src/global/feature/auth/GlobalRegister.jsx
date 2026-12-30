@@ -14,6 +14,8 @@ import { AccountSetupStep } from "./components/AccountSetupStep";
 
 import { ShopIdentityStep } from "./components/ShopIdentityStep";
 
+import { OtpVerificationStep } from "./components/OtpVerificationStep";
+
 import { useTranslation } from "react-i18next";
 
 import LanguageToggle from "@/components/LanguageToggle";
@@ -28,6 +30,9 @@ const GlobalRegister = () => {
     nextStep,
     prevStep,
     onSubmit,
+    otpChallenge,
+    clearOtpChallenge,
+    handleOtpVerified,
     isLoading,
   } = useShopRegisterForm(t);
 
@@ -75,12 +80,15 @@ const GlobalRegister = () => {
               CHOMNENH <span className="text-[#eab308]">DIGITAL</span>
             </h2>
 
-            <p className="text-gray-500 text-xs font-medium">
-              {t("auth.createNewShop")}
-            </p>
+            {!otpChallenge && (
+              <p className="text-gray-500 text-xs font-medium">
+                {t("auth.createNewShop")}
+              </p>
+            )}
           </div>
 
           {/* Progress Bar */}
+          {!otpChallenge && (
           <div className="bg-gray-50 px-6 py-2 border-b border-gray-100">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-pink-900">
@@ -99,9 +107,20 @@ const GlobalRegister = () => {
               />
             </div>
           </div>
+          )}
 
           {/* Form */}
-          <div className="p-4">
+          <div className={otpChallenge ? "px-5 pb-4 pt-1" : "p-4"}>
+            {otpChallenge ? (
+              <OtpVerificationStep
+                email={otpChallenge.email}
+                otpType={otpChallenge.otpType}
+                initialResendSeconds={otpChallenge.resendSeconds}
+                backLabel={t("auth.otp.backToRegister")}
+                onBack={clearOtpChallenge}
+                onVerified={handleOtpVerified}
+              />
+            ) : (
             <form
               onSubmit={handleSubmit(onSubmit)}
               className="space-y-6"
@@ -172,6 +191,7 @@ const GlobalRegister = () => {
                 </button>
               </div>
             </form>
+            )}
 
             {/* Link to login */}
             <div className="text-center m-1">

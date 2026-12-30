@@ -63,7 +63,7 @@ export const appRoutes = (
     <Route path="/customer/register" element={<CustomerRegisterPage />} />
     <Route path="/customer/profile" element={<CustomerProfilePage />} />
     <Route path="/customer/orders" element={<CustomerOrdersPage />} />
-    <Route path="/customer/orders/:orderId" element={<CustomerOrderDetailPage />} />
+    <Route path="/customer/orders/:orderNo" element={<CustomerOrderDetailPage />} />
     <Route path="/customer/change-password" element={<CustomerChangePasswordPage />} />
 
     {/* Existing Digital E-Commerce (Moved to /:shop_code with shop validation) */}

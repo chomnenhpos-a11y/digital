@@ -142,7 +142,7 @@ export default function AdminUsers() {
         const roleKhmer = row.role === 'Admin' ? t('users.admin') : row.role === 'User' ? t('users.user') : row.role;
         return (
         <span
-          className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${ROLE_COLORS[row.role] || 'bg-[#fcfafb] text-gray-600'
+          className={`inline-flex items-center text-center px-2 py-1 rounded text-xs font-medium ${ROLE_COLORS[row.role] || 'bg-[#fcfafb] text-gray-600'
             }`}
         >
           {roleKhmer}

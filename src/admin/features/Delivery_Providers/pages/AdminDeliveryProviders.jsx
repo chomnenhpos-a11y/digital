@@ -5,7 +5,6 @@ import DeliveryProviderForm from '../components/DeliveryProviderForm'
 import DataTable from '../../../components/common/DataTable'
 import DataTableSkeleton from '../../../components/common/DataTableSkeleton'
 import SearchBar from '../../../components/common/SearchBar'
-import Button from '../../../components/common/Button'
 import Modal from '../../../components/common/Modal'
 import StatusBadge from '../../../components/common/StatusBadge'
 import PageHeader from '../../../components/common/PageHeader'
@@ -17,7 +16,6 @@ import { useShopCurrency } from '../../../../hooks/useShopCurrency'
 export default function AdminDeliveryProviders() {
   const { t } = useTranslation()
   const { formatDualText } = useShopCurrency()
-  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
 
   const {
@@ -101,7 +99,7 @@ export default function AdminDeliveryProviders() {
     {
       header: t('delivery.shippingFee'),
       render: (row) => (
-        <span className="font-semibold text-[#870d4c] bg-[#870d4c]/5 px-2 py-1 rounded">
+        <span className="tabular-nums font-semibold text-[#870d4c] px-2 py-1 rounded">
           {formatDualText(parseFloat(row.shipping_fee || 0))}
         </span>
       ),

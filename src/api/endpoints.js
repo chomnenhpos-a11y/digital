@@ -1,4 +1,9 @@
 export const API_ENDPOINTS = {
+    AUTH: {
+        LOGIN: 'api/auth/login',
+        VERIFY_OTP: 'api/auth/verify-otp',
+        RESEND_OTP: 'api/auth/resend-otp',
+    },
     USERS: {
         LOGIN: 'api/auth/login',
         REGISTER: 'api/users',
@@ -51,6 +56,7 @@ export const API_ENDPOINTS = {
         PROFILE: 'api/customer/profile',
         ORDERS: 'api/customer/orders',
         ORDER_DETAIL: (id) => `api/customer/orders?id=${id}`,
+        ORDER_DETAIL_BY_NO: (orderNo) => `api/customer/orders?orderNo=${encodeURIComponent(orderNo)}`,
     },
     SLIDES: {
         GET_ALL: 'api/promotions',

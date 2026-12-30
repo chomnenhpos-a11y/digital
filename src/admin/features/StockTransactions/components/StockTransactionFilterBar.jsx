@@ -89,6 +89,12 @@ export default function StockTransactionFilterBar({
                   <option value="STOCK_OUT" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
                     {t("stockTransactions.types.STOCK_OUT")}
                   </option>
+                  <option value="RETURN" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t("stockTransactions.types.RETURN")}
+                  </option>
+                  <option value="WASTE" className="bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100">
+                    {t("stockTransactions.types.WASTE")}
+                  </option>
                 </select>
                 <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
                   <ChevronDown className="h-4 w-4 text-slate-400 dark:text-slate-300" />

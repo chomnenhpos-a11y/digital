@@ -10,6 +10,7 @@ import Swal from "../../../../lib/alert";
 import { useNavigate } from "react-router-dom";
 import { shopRegisterSchema } from "../../../../validations/shopRegister.schema";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../../../../hooks/useAuth";
 
 export const useShopRegisterForm = (t) => {
   const { i18n } = useTranslation();
@@ -19,7 +20,9 @@ export const useShopRegisterForm = (t) => {
   ];
 
   const [currentStep, setCurrentStep] = useState(1);
+  const [otpChallenge, setOtpChallenge] = useState(null);
   const navigate = useNavigate();
+  const { login } = useAuth();
   const createSettingMutation = useCreateSettingMutation();
   const form = useForm({
     resolver: zodResolver(shopRegisterSchema(t)),
@@ -89,7 +92,17 @@ export const useShopRegisterForm = (t) => {
     }
 
     try {
-      await createSettingMutation.mutateAsync(formData);
+      const response = await createSettingMutation.mutateAsync(formData);
+
+      if (response?.requiresOtp) {
+        setOtpChallenge({
+          email: response.data?.user?.email || data.email,
+          otpType: response.data?.otpType || "REGISTER",
+          resendSeconds: response.data?.resendAvailableInSeconds || 60,
+        });
+        return;
+      }
+
       Swal.fire({
         toast: true,
         position: "top-end",
@@ -134,6 +147,30 @@ export const useShopRegisterForm = (t) => {
     }
   };
 
+  const handleOtpVerified = (verifyResponse) => {
+    const issuedToken = verifyResponse?.token || verifyResponse?.access_token;
+    if (issuedToken) {
+      login(
+        issuedToken,
+        verifyResponse?.data || {
+          email: otpChallenge?.email,
+        }
+      );
+    }
+
+    Swal.fire({
+      toast: true,
+      position: "top-end",
+      icon: "success",
+      text: t("auth.otp.verifySuccess"),
+      showConfirmButton: false,
+      timer: 1500,
+      timerProgressBar: true,
+    }).then(() => {
+      navigate(issuedToken ? "/admin" : "/login");
+    });
+  };
+
   return {
     form,
     currentStep,
@@ -141,6 +178,9 @@ export const useShopRegisterForm = (t) => {
     nextStep,
     prevStep,
     onSubmit,
+    otpChallenge,
+    clearOtpChallenge: () => setOtpChallenge(null),
+    handleOtpVerified,
     isLoading: createSettingMutation.isPending,
   };
 };

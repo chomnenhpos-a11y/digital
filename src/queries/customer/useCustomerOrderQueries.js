@@ -50,6 +50,24 @@ export function useCustomerOrderDetailQuery(orderId) {
   });
 }
 
+export function useCustomerOrderByNoQuery(orderNo) {
+  const { customer, isAuthenticated } = useCustomerAuth();
+  const customerId = customer?.id ?? null;
+
+  return useQuery({
+    queryKey: customerKeys.orderDetail(customerId, orderNo),
+    queryFn: ({ signal }) => customerOrderService.getOrderByOrderNo(orderNo, { signal }),
+    enabled: Boolean(isAuthenticated && customerId && orderNo),
+    staleTime: 30_000,
+    gcTime: 5 * 60 * 1000,
+    retry: (failureCount, error) => {
+      const status = error?.response?.status;
+      if (status === 401 || status === 403 || status === 404 || status === 429) return false;
+      return failureCount < 1;
+    },
+  });
+}
+
 export function useCreateCustomerOrderMutation() {
   const queryClient = useQueryClient();
   const { customer } = useCustomerAuth();

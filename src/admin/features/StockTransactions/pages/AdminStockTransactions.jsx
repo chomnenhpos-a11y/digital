@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import PageHeader from "../../../components/common/PageHeader";
 import DataTable from "../../../components/common/DataTable";
@@ -12,6 +12,11 @@ import { useStockTransactionsQuery } from "../../../../queries/stockTransactions
 import { useProductsQuery } from "../../../../queries/products/useProductQueries";
 import StockTransactionFilterBar from "../components/StockTransactionFilterBar";
 import StockTransactionForm from "../components/StockTransactionForm";
+import {
+  STOCK_TRANSACTION_TYPE_LIST,
+  STOCK_TRANSACTION_TYPE_META,
+  getStockTransactionTypeMeta,
+} from "../utils/stockTransactionTypes";
 
 const ITEMS_PER_PAGE = 15;
 
@@ -104,16 +109,13 @@ export default function AdminStockTransactions() {
       {
         header: t("stockTransactions.fields.type"),
         render: (row) => {
-          const isStockIn = row.transaction_type === "STOCK_IN";
+          const meta = getStockTransactionTypeMeta(row.transaction_type);
+          const TypeIcon = meta.Icon;
           return (
             <span
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold ${
-                isStockIn
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-rose-100 text-rose-800"
-              }`}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold ${meta.badgeClass}`}
             >
-              {isStockIn ? <ArrowDownLeft size={13} /> : <ArrowUpRight size={13} />}
+              <TypeIcon size={13} />
               {t(`stockTransactions.types.${row.transaction_type}`, {
                 defaultValue: row.transaction_type,
               })}
@@ -132,14 +134,10 @@ export default function AdminStockTransactions() {
         header: t("stockTransactions.fields.totalQuantity"),
         align: "right",
         render: (row) => {
-          const isStockIn = row.transaction_type === "STOCK_IN";
+          const meta = getStockTransactionTypeMeta(row.transaction_type);
           return (
-            <span
-              className={`tabular-nums font-semibold ${
-                isStockIn ? "text-emerald-700" : "text-rose-700"
-              }`}
-            >
-              {isStockIn ? "+" : "-"}
+            <span className={`tabular-nums font-semibold ${meta.qtyClass}`}>
+              {meta.isIncrease ? "+" : "-"}
               {row.total_quantity}
             </span>
           );
@@ -182,18 +180,16 @@ export default function AdminStockTransactions() {
     [t, navigate]
   );
 
+  const activeFormMeta = getStockTransactionTypeMeta(formType);
+
   return (
     <div className="space-y-6">
-      {/* Reusable Modal for Manual Stock In / Stock Out */}
+      {/* Reusable Modal for Manual Stock Transactions */}
       <Modal
         isOpen={isFormModalOpen}
         onClose={() => setIsFormModalOpen(false)}
-        icon={formType === "STOCK_IN" ? ArrowDownLeft : ArrowUpRight}
-        title={
-          formType === "STOCK_IN"
-            ? t("stockTransactions.manualStockIn")
-            : t("stockTransactions.manualStockOut")
-        }
+        icon={activeFormMeta.Icon}
+        title={t(activeFormMeta.modalTitleKey)}
         size="lg"
       >
         <StockTransactionForm
@@ -213,22 +209,21 @@ export default function AdminStockTransactions() {
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => openCreateModal("STOCK_IN")}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded shadow-sm transition-colors cursor-pointer"
-          >
-            <ArrowDownLeft size={16} />
-            {t("stockTransactions.types.STOCK_IN")}
-          </button>
-          <button
-            type="button"
-            onClick={() => openCreateModal("STOCK_OUT")}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded shadow-sm transition-colors cursor-pointer"
-          >
-            <ArrowUpRight size={16} />
-            {t("stockTransactions.types.STOCK_OUT")}
-          </button>
+          {STOCK_TRANSACTION_TYPE_LIST.map((typeKey) => {
+            const meta = STOCK_TRANSACTION_TYPE_META[typeKey];
+            const TypeIcon = meta.Icon;
+            return (
+              <button
+                key={typeKey}
+                type="button"
+                onClick={() => openCreateModal(typeKey)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold text-white rounded shadow-sm transition-colors cursor-pointer ${meta.actionButtonClass}`}
+              >
+                <TypeIcon size={16} />
+                {t(`stockTransactions.types.${typeKey}`)}
+              </button>
+            );
+          })}
         </div>
       </div>
 

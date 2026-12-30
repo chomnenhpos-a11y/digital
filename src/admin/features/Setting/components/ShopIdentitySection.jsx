@@ -7,7 +7,8 @@ import {
   MapPin,
   Upload,
   Trash2,
-  Eye,
+  Pencil,
+  Check,
   Image as ImageIcon,
   Clock,
   Coins,
@@ -37,6 +38,17 @@ const inputClass =
 
 const textareaClass =
   "w-full min-h-[96px] rounded border border-slate-300 hover:border-slate-400 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none resize-none transition-colors focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20";
+
+const formatTime12Hour = (timeStr) => {
+  if (!timeStr || typeof timeStr !== "string") return "--:--";
+  const parts = timeStr.trim().split(":");
+  const hour = Number(parts[0]);
+  const minute = Number(parts[1]);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return timeStr;
+  const period = hour >= 12 ? "PM" : "AM";
+  const hour12 = hour % 12 || 12;
+  return `${String(hour12).padStart(2, "0")}:${String(minute).padStart(2, "0")} ${period}`;
+};
 
 const PreviewBannerArtwork = () => (
   <svg
@@ -115,6 +127,7 @@ const ShopIdentitySection = ({
   const secondaryCurrency = (watch("secondary_currency") || "").toUpperCase();
   const exchangeRate = watch("exchange_rate");
 
+  const [isEditingShop, setIsEditingShop] = useState(false);
   const [logoImgError, setLogoImgError] = useState(false);
   const [coverImgError, setCoverImgError] = useState(false);
 
@@ -125,6 +138,13 @@ const ShopIdentitySection = ({
   useEffect(() => {
     setCoverImgError(false);
   }, [coverPreview]);
+
+  // Automatically switch to edit mode if any shop identity field has a validation error
+  useEffect(() => {
+    if (errors.shop_name || errors.phone || errors.bio_shop || errors.address) {
+      setIsEditingShop(true);
+    }
+  }, [errors.shop_name, errors.phone, errors.bio_shop, errors.address]);
 
   const is24Hours = !openTime && !closeTime;
 
@@ -193,13 +213,12 @@ const ShopIdentitySection = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      {/* ── Left Column: Logo, Cover & Form Fields ── */}
-      <div className="lg:col-span-7 space-y-5">
-        <div className="bg-white dark:bg-[#0C1D31] border border-slate-200 dark:border-[#23456b] rounded-lg p-5 sm:p-6 shadow-xs space-y-5">
-          {/* Unified Cover Banner + Overlapping Centered Logo */}
-          <div className="pb-5 border-b border-slate-100 dark:border-[#23456b]">
+      {/* ── Left Column: Clean Shop Card (View Mode) / Update Info Form (Edit Mode) ── */}
+      <div className="lg:col-span-6">
+        {!isEditingShop ? (
+          <div className="bg-white dark:bg-[#0C1D31] border border-slate-200 dark:border-[#23456b] rounded-lg shadow-xs overflow-hidden">
             {/* Cover Banner */}
-            <div className="relative h-36 sm:h-44 w-full rounded-lg overflow-hidden border border-slate-200 dark:border-[#23456b] bg-slate-100 dark:bg-[#091728]">
+            <div className="relative h-36 sm:h-44 w-full bg-slate-100 dark:bg-[#091728] overflow-hidden">
               {coverPreview && !coverImgError ? (
                 <img
                   src={coverPreview}
@@ -208,186 +227,328 @@ const ShopIdentitySection = ({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full relative">
-                  <PreviewBannerArtwork />
-                  <div className="absolute inset-0 bg-slate-900/20 flex items-center justify-center pb-6">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 text-white/90 text-xs font-medium backdrop-blur-xs">
-                      <ImageIcon size={14} aria-hidden="true" />
-                      {t("settings.shopCover", "Shop Cover Banner")}
-                    </span>
-                  </div>
+                <PreviewBannerArtwork />
+              )}
+
+              {/* Open / Closed Status Badge */}
+              {settingData?.is_open !== undefined && (
+                <div className="absolute top-3 left-3">
+                  <StatusBadge
+                    active={!!settingData.is_open}
+                    activeLabel={t("settings.shopOpen", "Open Now")}
+                    inactiveLabel={t("settings.shopClosed", "Closed")}
+                  />
                 </div>
               )}
 
-              {/* Cover Upload / Remove Controls */}
-              <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-                <label
-                  htmlFor="cover-upload"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white/90 dark:bg-[#0C1D31]/90 hover:bg-white dark:hover:bg-[#193554] text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-[#3A6899] shadow-sm text-xs font-semibold cursor-pointer transition-colors backdrop-blur-xs"
-                >
-                  <Upload size={13} aria-hidden="true" />
-                  <span>
-                    {coverPreview
-                      ? t("common.changeImage", "Change Cover")
-                      : t("settings.uploadCover", "Upload Cover")}
-                  </span>
-                </label>
-
-                {coverPreview && handleClearCover && (
-                  <button
-                    type="button"
-                    onClick={handleClearCover}
-                    title={t("common.delete", "Remove")}
-                    aria-label={t("common.delete", "Remove")}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white/90 dark:bg-[#0C1D31]/90 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-slate-200/80 dark:border-[#3A6899] shadow-sm transition-colors cursor-pointer backdrop-blur-xs"
-                  >
-                    <Trash2 size={14} aria-hidden="true" />
-                  </button>
-                )}
-
-                <input
-                  id="cover-upload"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/gif"
-                  className="hidden"
-                  onChange={handleCoverChange}
-                />
-              </div>
+              {/* Edit Shop Info Button */}
+              <button
+                type="button"
+                onClick={() => setIsEditingShop(true)}
+                className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/95 dark:bg-[#0C1D31]/90 hover:bg-white dark:hover:bg-[#193554] text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-[#3A6899] shadow-sm text-xs font-semibold cursor-pointer transition-colors backdrop-blur-xs"
+              >
+                <Pencil size={13} aria-hidden="true" />
+                <span>{t("common.edit", "Edit")}</span>
+              </button>
             </div>
 
             {/* Overlapping Centered Logo */}
-            <div className="relative -mt-12 flex flex-col items-center">
-              <div className="relative">
-                <div className="w-24 h-24 rounded-full border-4 border-white dark:border-[#0C1D31] bg-slate-100 dark:bg-[#122842] overflow-hidden flex items-center justify-center shadow-md ring-1 ring-slate-200 dark:ring-[#23456b]">
-                  {logoPreview && !logoImgError ? (
-                    <img
-                      src={logoPreview}
-                      alt={shopName || "Shop logo"}
-                      onError={() => setLogoImgError(true)}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <Store size={32} className="text-slate-400" aria-hidden="true" />
-                  )}
-                </div>
-
-                <label
-                  htmlFor="logo-upload"
-                  title={
-                    logoPreview
-                      ? t("common.changeImage", "Change Image")
-                      : t("settings.uploadLogo", "Upload Logo")
-                  }
-                  className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#870d4c] dark:bg-[#5092D5] hover:bg-[#9d1159] dark:hover:bg-[#3f7ec0] text-white border-2 border-white dark:border-[#0C1D31] shadow-sm flex items-center justify-center cursor-pointer transition-colors"
-                >
-                  <Camera size={14} aria-hidden="true" />
-                </label>
-
-                {logoPreview && handleClearLogo && (
-                  <button
-                    type="button"
-                    onClick={handleClearLogo}
-                    title={t("common.delete", "Remove")}
-                    aria-label={t("common.delete", "Remove")}
-                    className="absolute top-0 right-0 w-6 h-6 rounded-full bg-white dark:bg-[#0C1D31] hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-[#3A6899] shadow-xs flex items-center justify-center cursor-pointer transition-colors"
-                  >
-                    <Trash2 size={11} aria-hidden="true" />
-                  </button>
+            <div className="-mt-12 relative z-10 flex justify-center">
+              <div className="w-24 h-24 rounded-full border-4 border-white dark:border-[#0C1D31] bg-slate-100 dark:bg-[#122842] overflow-hidden flex items-center justify-center shadow-md ring-1 ring-slate-200 dark:ring-[#23456b]">
+                {logoPreview && !logoImgError ? (
+                  <img
+                    src={logoPreview}
+                    alt={shopName || "Shop logo"}
+                    onError={() => setLogoImgError(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <Store size={32} className="text-slate-400" aria-hidden="true" />
                 )}
-
-                <input
-                  id="logo-upload"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  className="hidden"
-                  onChange={handleLogoChange}
-                />
               </div>
+            </div>
 
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-2">
-                {t("settings.shopLogo", "Shop Logo")}
-              </p>
-              <p className="text-[11px] text-slate-400 mt-0.5 text-center">
-                {t("settings.logoUploadHint", "PNG, JPG, WEBP · Max 1MB")} ·{" "}
-                {t("settings.coverUploadHint", "Cover Max 5MB")}
+            {/* Shop Name & Bio */}
+            <div className="px-6 pt-3 pb-5 text-center">
+              <h4 className="text-base font-bold text-slate-900 break-words">
+                {shopName?.trim() ||
+                  t("settings.shopNamePlaceholder", "Enter shop name")}
+              </h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed break-words">
+                {bioShop?.trim() ||
+                  t(
+                    "settings.bioShopPlaceholder",
+                    "Write a short description about your shop"
+                  )}
               </p>
             </div>
+
+            {/* Contact, Hours & Currency Summary */}
+            <div className="border-t border-slate-100 dark:border-[#23456b] px-6 py-4 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded bg-[#870d4c]/10 text-[#870d4c] flex items-center justify-center shrink-0">
+                  <Phone size={15} aria-hidden="true" />
+                </div>
+                <span className="text-sm text-slate-700 font-medium break-all">
+                  {phone?.trim() || "—"}
+                </span>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded bg-[#870d4c]/10 text-[#870d4c] flex items-center justify-center shrink-0">
+                  <MapPin size={15} aria-hidden="true" />
+                </div>
+                <span className="text-sm text-slate-700 leading-relaxed break-words pt-1">
+                  {address?.trim() || "—"}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded bg-[#870d4c]/10 text-[#870d4c] flex items-center justify-center shrink-0">
+                  <Clock size={15} aria-hidden="true" />
+                </div>
+                <span className="text-sm text-slate-700">
+                  {is24Hours
+                    ? t("settings.open24Hours", "Open 24 Hours")
+                    : `${formatTime12Hour(openTime)} – ${formatTime12Hour(closeTime)}`}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded bg-[#870d4c]/10 text-[#870d4c] flex items-center justify-center shrink-0">
+                  <Coins size={15} aria-hidden="true" />
+                </div>
+                <span className="text-sm text-slate-700">
+                  {isSingleCurrency
+                    ? primaryCurrency
+                    : `${primaryCurrency}${secondaryCurrency ? ` / ${secondaryCurrency}` : ""}${
+                        Number(exchangeRate) > 0 && secondaryCurrency
+                          ? ` (1 ${primaryCurrency} = ${Number(exchangeRate).toLocaleString()} ${secondaryCurrency})`
+                          : ""
+                      }`}
+                </span>
+              </div>
+            </div>
           </div>
+        ) : (
+          <div className="bg-white dark:bg-[#0C1D31] border border-slate-200 dark:border-[#23456b] rounded-lg p-5 sm:p-6 shadow-xs space-y-5">
+            {/* Header with Done button */}
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-[#23456b]">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded bg-[#870d4c]/10 text-[#870d4c] flex items-center justify-center shrink-0">
+                  <Store size={16} aria-hidden="true" />
+                </div>
+                <h3 className="text-sm font-bold text-slate-900">
+                  {t("settings.tabShopIdentity", "Shop Identity")}
+                </h3>
+              </div>
 
-          {/* Basic Form Fields */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField
-              label={t("settings.shopName", "Shop Name")}
-              required
-              error={errors.shop_name}
-            >
-              <input
-                id="field-shop_name"
-                type="text"
-                placeholder={t("settings.shopNamePlaceholder", "Enter shop name")}
-                aria-invalid={!!errors.shop_name}
-                aria-describedby={errors.shop_name ? "error-shop_name" : undefined}
-                className={inputClass}
-                {...register("shop_name")}
-              />
-            </FormField>
+              <button
+                type="button"
+                onClick={() => setIsEditingShop(false)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-200 dark:border-[#3A6899] bg-slate-50 dark:bg-[#193554] hover:bg-slate-100 text-xs font-semibold text-slate-700 dark:text-slate-100 cursor-pointer transition-colors"
+              >
+                <Check size={13} aria-hidden="true" />
+                <span>{t("common.done", "Done")}</span>
+              </button>
+            </div>
 
-            <FormField
-              label={t("settings.supportPhone", "Support Phone")}
-              required
-              error={errors.phone}
-            >
-              <input
-                id="field-phone"
-                type="text"
-                placeholder={t("settings.phonePlaceholder", "+855 12 345 678")}
-                aria-invalid={!!errors.phone}
-                className={inputClass}
-                {...register("phone")}
-              />
-            </FormField>
-
-            <FormField
-              label={t("settings.bioShop", "Shop Bio")}
-              error={errors.bio_shop}
-              className="sm:col-span-2"
-            >
-              <textarea
-                id="field-bio_shop"
-                rows={3}
-                placeholder={t(
-                  "settings.bioShopPlaceholder",
-                  "Write a short description about your shop"
+            {/* Unified Cover Banner + Overlapping Centered Logo */}
+            <div className="pb-5 border-b border-slate-100 dark:border-[#23456b]">
+              {/* Cover Banner */}
+              <div className="relative h-36 sm:h-44 w-full rounded-lg overflow-hidden border border-slate-200 dark:border-[#23456b] bg-slate-100 dark:bg-[#091728]">
+                {coverPreview && !coverImgError ? (
+                  <img
+                    src={coverPreview}
+                    alt={shopName ? `${shopName} cover` : "Shop cover"}
+                    onError={() => setCoverImgError(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full relative">
+                    <PreviewBannerArtwork />
+                    <div className="absolute inset-0 bg-slate-900/20 flex items-center justify-center pb-6">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 text-white/90 text-xs font-medium backdrop-blur-xs">
+                        <ImageIcon size={14} aria-hidden="true" />
+                        {t("settings.shopCover", "Shop Cover Banner")}
+                      </span>
+                    </div>
+                  </div>
                 )}
-                aria-invalid={!!errors.bio_shop}
-                className={textareaClass}
-                {...register("bio_shop")}
-              />
-            </FormField>
 
-            <FormField
-              label={t("settings.address", "Address")}
-              required
-              error={errors.address}
-              className="sm:col-span-2"
-            >
-              <textarea
-                id="field-address"
-                rows={2}
-                placeholder={t(
-                  "settings.addressDetailedPlaceholder",
-                  "Enter your shop address"
-                )}
-                aria-invalid={!!errors.address}
-                className="w-full min-h-[72px] rounded border border-slate-300 hover:border-slate-400 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none resize-none transition-colors focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20"
-                {...register("address")}
-              />
-            </FormField>
+                {/* Cover Upload / Remove Controls */}
+                <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                  <label
+                    htmlFor="cover-upload"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white/90 dark:bg-[#0C1D31]/90 hover:bg-white dark:hover:bg-[#193554] text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-[#3A6899] shadow-sm text-xs font-semibold cursor-pointer transition-colors backdrop-blur-xs"
+                  >
+                    <Upload size={13} aria-hidden="true" />
+                    <span>
+                      {coverPreview
+                        ? t("common.changeImage", "Change Cover")
+                        : t("settings.uploadCover", "Upload Cover")}
+                    </span>
+                  </label>
+
+                  {coverPreview && handleClearCover && (
+                    <button
+                      type="button"
+                      onClick={handleClearCover}
+                      title={t("common.delete", "Remove")}
+                      aria-label={t("common.delete", "Remove")}
+                      className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white/90 dark:bg-[#0C1D31]/90 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-slate-200/80 dark:border-[#3A6899] shadow-sm transition-colors cursor-pointer backdrop-blur-xs"
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                    </button>
+                  )}
+
+                  <input
+                    id="cover-upload"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    onChange={handleCoverChange}
+                  />
+                </div>
+              </div>
+
+              {/* Overlapping Centered Logo */}
+              <div className="relative -mt-12 flex flex-col items-center">
+                <div className="relative">
+                  <div className="w-24 h-24 rounded-full border-4 border-white dark:border-[#0C1D31] bg-slate-100 dark:bg-[#122842] overflow-hidden flex items-center justify-center shadow-md ring-1 ring-slate-200 dark:ring-[#23456b]">
+                    {logoPreview && !logoImgError ? (
+                      <img
+                        src={logoPreview}
+                        alt={shopName || "Shop logo"}
+                        onError={() => setLogoImgError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Store size={32} className="text-slate-400" aria-hidden="true" />
+                    )}
+                  </div>
+
+                  <label
+                    htmlFor="logo-upload"
+                    title={
+                      logoPreview
+                        ? t("common.changeImage", "Change Image")
+                        : t("settings.uploadLogo", "Upload Logo")
+                    }
+                    className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#870d4c] dark:bg-[#5092D5] hover:bg-[#9d1159] dark:hover:bg-[#3f7ec0] text-white border-2 border-white dark:border-[#0C1D31] shadow-sm flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <Camera size={14} aria-hidden="true" />
+                  </label>
+
+                  {logoPreview && handleClearLogo && (
+                    <button
+                      type="button"
+                      onClick={handleClearLogo}
+                      title={t("common.delete", "Remove")}
+                      aria-label={t("common.delete", "Remove")}
+                      className="absolute top-0 right-0 w-6 h-6 rounded-full bg-white dark:bg-[#0C1D31] hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-[#3A6899] shadow-xs flex items-center justify-center cursor-pointer transition-colors"
+                    >
+                      <Trash2 size={11} aria-hidden="true" />
+                    </button>
+                  )}
+
+                  <input
+                    id="logo-upload"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={handleLogoChange}
+                  />
+                </div>
+
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-2">
+                  {t("settings.shopLogo", "Shop Logo")}
+                </p>
+                <p className="text-[11px] text-slate-400 mt-0.5 text-center">
+                  {t("settings.logoUploadHint", "PNG, JPG, WEBP · Max 1MB")} ·{" "}
+                  {t("settings.coverUploadHint", "Cover Max 5MB")}
+                </p>
+              </div>
+            </div>
+
+            {/* Basic Form Fields */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField
+                label={t("settings.shopName", "Shop Name")}
+                required
+                error={errors.shop_name}
+              >
+                <input
+                  id="field-shop_name"
+                  type="text"
+                  placeholder={t("settings.shopNamePlaceholder", "Enter shop name")}
+                  aria-invalid={!!errors.shop_name}
+                  aria-describedby={errors.shop_name ? "error-shop_name" : undefined}
+                  className={inputClass}
+                  {...register("shop_name")}
+                />
+              </FormField>
+
+              <FormField
+                label={t("settings.supportPhone", "Support Phone")}
+                required
+                error={errors.phone}
+              >
+                <input
+                  id="field-phone"
+                  type="text"
+                  placeholder={t("settings.phonePlaceholder", "+855 12 345 678")}
+                  aria-invalid={!!errors.phone}
+                  className={inputClass}
+                  {...register("phone")}
+                />
+              </FormField>
+
+              <FormField
+                label={t("settings.bioShop", "Shop Bio")}
+                error={errors.bio_shop}
+                className="sm:col-span-2"
+              >
+                <textarea
+                  id="field-bio_shop"
+                  rows={3}
+                  placeholder={t(
+                    "settings.bioShopPlaceholder",
+                    "Write a short description about your shop"
+                  )}
+                  aria-invalid={!!errors.bio_shop}
+                  className={textareaClass}
+                  {...register("bio_shop")}
+                />
+              </FormField>
+
+              <FormField
+                label={t("settings.address", "Address")}
+                required
+                error={errors.address}
+                className="sm:col-span-2"
+              >
+                <textarea
+                  id="field-address"
+                  rows={2}
+                  placeholder={t(
+                    "settings.addressDetailedPlaceholder",
+                    "Enter your shop address"
+                  )}
+                  aria-invalid={!!errors.address}
+                  className="w-full min-h-[72px] rounded border border-slate-300 hover:border-slate-400 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none resize-none transition-colors focus:border-[#870d4c] focus:ring-2 focus:ring-[#870d4c]/20"
+                  {...register("address")}
+                />
+              </FormField>
+            </div>
           </div>
-        </div>
+        )}
+      </div>
 
+      {/* ── Right Column: Opening Hours & Currency Settings ── */}
+      <div className="lg:col-span-6 space-y-5">
         {/* ── Opening Hours Section ── */}
-        <div className="bg-white border border-slate-200 rounded p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-white border border-slate-200 rounded-lg p-5 sm:p-6 shadow-xs space-y-4">
           <SectionHeader
             icon={Clock}
             title={t("settings.openingHours", "Opening Hours")}
@@ -440,7 +601,7 @@ const ShopIdentitySection = ({
               </FormField>
             </div>
           ) : (
-            <div className="rounded bg-emerald-50  border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-700 font-medium">
+            <div className="rounded bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-700 font-medium">
               {t(
                 "settings.open24HoursNotice",
                 "Your shop is configured for 24-hour operation."
@@ -450,7 +611,7 @@ const ShopIdentitySection = ({
         </div>
 
         {/* ── Currency & Exchange Rate Section ── */}
-        <div className="bg-white border border-slate-200 rounded p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-white border border-slate-200 rounded-lg p-5 sm:p-6 shadow-xs space-y-4">
           <SectionHeader
             icon={Coins}
             title={t("settings.currencySettings", "Currency & Exchange Rate")}
@@ -582,117 +743,6 @@ const ShopIdentitySection = ({
               </div>
             )
           )}
-        </div>
-      </div>
-
-      {/* ── Right Column: Live Preview Card ── */}
-      <div className="lg:col-span-5 bg-white border border-slate-200 rounded p-5 shadow-xs space-y-4 lg:sticky lg:top-6">
-        <div className="flex items-center justify-between gap-2 text-slate-800">
-          <div className="flex items-center gap-2">
-            <Eye size={18} className="text-[#870d4c] shrink-0" aria-hidden="true" />
-            <h3 className="text-sm font-bold">
-              {t("settings.preview", "Preview")}
-            </h3>
-          </div>
-          {settingData?.is_open !== undefined && (
-            <StatusBadge
-              active={!!settingData.is_open}
-              activeLabel={t("settings.shopOpen", "Open Now")}
-              inactiveLabel={t("settings.shopClosed", "Closed")}
-            />
-          )}
-        </div>
-
-        <div className="rounded border border-slate-200 bg-white overflow-hidden">
-          {/* Banner (Cover Image or Default Artwork) */}
-          <div className="h-28 w-full relative overflow-hidden bg-slate-100">
-            {coverPreview ? (
-              <img
-                src={coverPreview}
-                alt={shopName ? `${shopName} cover preview` : "Shop cover preview"}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <PreviewBannerArtwork />
-            )}
-          </div>
-
-          {/* Overlapping Logo */}
-          <div className="-mt-10 relative z-10 flex justify-center">
-            <div className="w-20 h-20 rounded border-4 border-white shadow-md bg-white overflow-hidden flex items-center justify-center">
-              {logoPreview ? (
-                <img
-                  src={logoPreview}
-                  alt={shopName || "Shop logo preview"}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <Store size={28} className="text-slate-300" aria-hidden="true" />
-              )}
-            </div>
-          </div>
-
-          {/* Shop Name & Bio */}
-          <div className="px-5 pt-3 pb-4 text-center">
-            <h4 className="text-base font-bold text-slate-900 break-words">
-              {shopName?.trim() ||
-                t("settings.shopNamePlaceholder", "Enter shop name")}
-            </h4>
-            <p className="text-xs text-slate-500 mt-1 leading-relaxed break-words">
-              {bioShop?.trim() ||
-                t(
-                  "settings.bioShopPlaceholder",
-                  "Write a short description about your shop"
-                )}
-            </p>
-          </div>
-
-          {/* Contact, Hours & Currency Details */}
-          <div className="border-t border-slate-100 px-5 py-4 space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded bg-[#870d4c]/10 text-[#870d4c] flex items-center justify-center shrink-0">
-                <Phone size={15} aria-hidden="true" />
-              </div>
-              <span className="text-sm text-slate-700 font-medium break-all">
-                {phone?.trim() || "—"}
-              </span>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded bg-[#870d4c]/10 text-[#870d4c] flex items-center justify-center shrink-0">
-                <MapPin size={15} aria-hidden="true" />
-              </div>
-              <span className="text-sm text-slate-700 leading-relaxed break-words pt-1">
-                {address?.trim() || "—"}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded bg-[#870d4c]/10 text-[#870d4c] flex items-center justify-center shrink-0">
-                <Clock size={15} aria-hidden="true" />
-              </div>
-              <span className="text-sm text-slate-700">
-                {is24Hours
-                  ? t("settings.open24Hours", "Open 24 Hours")
-                  : `${openTime || "--:--"} – ${closeTime || "--:--"}`}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded bg-[#870d4c]/10 text-[#870d4c] flex items-center justify-center shrink-0">
-                <Coins size={15} aria-hidden="true" />
-              </div>
-              <span className="text-sm text-slate-700">
-                {isSingleCurrency
-                  ? primaryCurrency
-                  : `${primaryCurrency}${secondaryCurrency ? ` / ${secondaryCurrency}` : ""}${
-                      Number(exchangeRate) > 0 && secondaryCurrency
-                        ? ` (1 ${primaryCurrency} = ${Number(exchangeRate).toLocaleString()} ${secondaryCurrency})`
-                        : ""
-                    }`}
-              </span>
-            </div>
-          </div>
         </div>
       </div>
     </div>

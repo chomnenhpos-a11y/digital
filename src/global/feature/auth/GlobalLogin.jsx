@@ -10,14 +10,14 @@ import {
   Lock,
   Home,
 } from "lucide-react";
-import axiosClient from "@/api/axiosClient";
-import { API_ENDPOINTS } from "@/api/endpoints";
+import { authService } from "@/services/authService";
 import { useAuth } from "@/hooks/useAuth";
 import Swal from "../../../lib/alert";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "@/validations/auth.schema";
 import { ParticleBackground } from "./components/ParticleBackground";
+import { OtpVerificationStep } from "./components/OtpVerificationStep";
 import { Swirling } from "@/components/swirling";
 import { useTranslation } from "react-i18next";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -26,6 +26,7 @@ const GlobalLogin = () => {
   const { t, i18n } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [otpChallenge, setOtpChallenge] = useState(null);
 
   const navigate = useNavigate();
   const { login, token, isInitializing } = useAuth();
@@ -55,38 +56,50 @@ const GlobalLogin = () => {
     }
   }, [i18n.language]);
 
+  const completeLogin = (authResponse, fallbackEmail) => {
+    const issuedToken = authResponse?.token || authResponse?.access_token;
+    if (!issuedToken) return;
+
+    login(
+      issuedToken,
+      authResponse?.data ||
+        authResponse?.user || {
+          email: fallbackEmail,
+        },
+    );
+
+    Swal.fire({
+      toast: true,
+      position: "top-end",
+      icon: "success",
+      text: t("auth.loginSuccess"),
+      showConfirmButton: false,
+      timer: 1500,
+      timerProgressBar: true,
+    }).then(() => {
+      navigate("/admin");
+    });
+  };
+
   const onSubmit = async (data) => {
     setLoading(true);
 
     try {
-      const response = await axiosClient.post(API_ENDPOINTS.USERS.LOGIN, {
+      const responseData = await authService.login({
         email: data.email,
         password: data.password,
       });
 
-      const token = response.data?.token || response.data?.access_token;
-
-      if (token) {
-        login(
-          token,
-          response.data?.data ||
-          response.data?.user || {
-            email: data.email,
-          },
-        );
-
-        Swal.fire({
-          toast: true,
-          position: "top-end",
-          icon: "success",
-          text: t("auth.loginSuccess"),
-          showConfirmButton: false,
-          timer: 1500,
-          timerProgressBar: true,
-        }).then(() => {
-          navigate("/admin");
+      if (responseData?.requiresOtp) {
+        setOtpChallenge({
+          email: responseData.data?.email || data.email,
+          otpType: responseData.data?.otpType || "LOGIN",
+          resendSeconds: responseData.data?.resendAvailableInSeconds || 60,
         });
+        return;
       }
+
+      completeLogin(responseData, data.email);
     } catch (error) {
       console.error("Login API Error:", error);
 
@@ -145,13 +158,25 @@ const GlobalLogin = () => {
               CHOMNENH <span className="text-[#eab308]">DIGITAL</span>
             </h2>
 
-            <p className="text-gray-500 text-xs font-medium tracking-wide">
-              {t("auth.loginDashboard")}
-            </p>
+            {!otpChallenge && (
+              <p className="text-gray-500 text-xs font-medium tracking-wide">
+                {t("auth.loginDashboard")}
+              </p>
+            )}
           </div>
 
           {/* Form Section */}
-          <div className="p-7">
+          <div className={otpChallenge ? "px-7 pb-6 pt-2" : "p-7"}>
+            {otpChallenge ? (
+              <OtpVerificationStep
+                email={otpChallenge.email}
+                otpType={otpChallenge.otpType}
+                initialResendSeconds={otpChallenge.resendSeconds}
+                backLabel={t("auth.otp.backToLogin")}
+                onBack={() => setOtpChallenge(null)}
+                onVerified={(verifyRes) => completeLogin(verifyRes, otpChallenge.email)}
+              />
+            ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               {/* Email Field */}
               <div>
@@ -247,9 +272,10 @@ const GlobalLogin = () => {
                 )}
               </button>
             </form>
+            )}
 
             {/* Sign Up Alternative */}
-            <div className="mt-5 text-center text-xs text-gray-500">
+            <div className={`${otpChallenge ? "mt-2.5" : "mt-5"} text-center text-xs text-gray-500`}>
               {t("auth.noAccount")}{" "}
               <Link
                 to="/register"

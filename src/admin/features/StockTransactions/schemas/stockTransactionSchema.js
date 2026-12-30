@@ -13,7 +13,7 @@ export const stockTransactionItemSchema = z.object({
 
 export const stockTransactionSchema = z
   .object({
-    transaction_type: z.enum(["STOCK_IN", "STOCK_OUT"]),
+    transaction_type: z.enum(["STOCK_IN", "STOCK_OUT", "RETURN", "WASTE"]),
     note: z
       .string()
       .max(500, { message: "stockTransactions.validation.noteMax" })

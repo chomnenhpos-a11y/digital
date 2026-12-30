@@ -99,7 +99,7 @@ export default function AdminProducts() {
     {
       header: t('products.originalPrice'),
       render: (row) => (
-        <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium">
+        <span className="inline-flex items-center px-2 py-1 rounded tabular-nums font-semibold">
           {formatDualText(Number(row.price || 0))}
         </span>
       ),
@@ -108,7 +108,7 @@ export default function AdminProducts() {
       header: t('products.discount'),
       render: (row) =>
         Number(row.discountPrice) > 0 ? (
-          <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium text-red-600">
+          <span className="inline-flex items-center px-2 py-1 rounded tabular-nums font-semibold text-red-600">
             {formatDualText(Number(row.discountPrice))}
           </span>
         ) : (
@@ -119,7 +119,7 @@ export default function AdminProducts() {
     {
       header: t('products.salePrice'),
       render: (row) => (
-        <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium text-green-600">
+        <span className="inline-flex items-center px-2 py-1 rounded tabular-nums font-semibold text-green-600">
           {formatDualText(Number(row.salePrice || 0))}
         </span>
       ),
@@ -152,7 +152,7 @@ export default function AdminProducts() {
 
         return (
           <span
-            className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${styles[status]}`}
+            className={`inline-flex items-center px-2 rounded font-normal ${styles[status]}`}
           >
             {statusKhmer}
           </span>

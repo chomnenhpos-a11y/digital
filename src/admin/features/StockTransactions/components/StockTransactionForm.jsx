@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from "react";
-import { ArrowDownLeft, ArrowUpRight, Plus, Trash2, AlertTriangle } from "lucide-react";
+import { Plus, Trash2, AlertTriangle } from "lucide-react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
@@ -9,6 +9,11 @@ import Swal from "../../../../lib/alert";
 import { useProductsQuery } from "../../../../queries/products/useProductQueries";
 import { useCreateStockTransactionMutation } from "../../../../queries/stockTransactions/useStockTransactionQueries";
 import { stockTransactionSchema } from "../schemas/stockTransactionSchema";
+import {
+  STOCK_TRANSACTION_TYPE_LIST,
+  STOCK_TRANSACTION_TYPE_META,
+  getStockTransactionTypeMeta,
+} from "../utils/stockTransactionTypes";
 
 export default function StockTransactionForm({
   transactionType = "STOCK_IN",
@@ -63,7 +68,8 @@ export default function StockTransactionForm({
     (watchedItems || []).map((r) => String(r?.product_id || "")).filter(Boolean)
   );
 
-  const isStockIn = activeType === "STOCK_IN";
+  const activeTypeMeta = getStockTransactionTypeMeta(activeType);
+  const isIncrease = activeTypeMeta.isIncrease;
   const isSubmitting = formIsSubmitting || createMutation.isPending;
 
   const handleTypeSelect = (nextType) => {
@@ -75,8 +81,8 @@ export default function StockTransactionForm({
   const onFormSubmit = async (formValues) => {
     clearErrors("root");
 
-    // Check available stock before calling API for STOCK_OUT
-    if (formValues.transaction_type === "STOCK_OUT") {
+    // Check available stock before calling API for stock-decreasing types (STOCK_OUT, WASTE)
+    if (!getStockTransactionTypeMeta(formValues.transaction_type).isIncrease) {
       for (let i = 0; i < formValues.items.length; i += 1) {
         const item = formValues.items[i];
         const prod = productById.get(String(item.product_id));
@@ -137,31 +143,27 @@ export default function StockTransactionForm({
         <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-0.5">
           {t("stockTransactions.fields.type")}
         </label>
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => handleTypeSelect("STOCK_IN")}
-            className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded border text-sm font-semibold transition-all cursor-pointer ${
-              isStockIn
-                ? "border-emerald-600 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600 dark:border-emerald-400 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-400/50"
-                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#2B4C73] dark:bg-[#132943] dark:text-slate-300 dark:hover:bg-[#193554]"
-            }`}
-          >
-            <ArrowDownLeft size={16} />
-            {t("stockTransactions.types.STOCK_IN")}
-          </button>
-          <button
-            type="button"
-            onClick={() => handleTypeSelect("STOCK_OUT")}
-            className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded border text-sm font-semibold transition-all cursor-pointer ${
-              !isStockIn
-                ? "border-rose-600 bg-rose-50 text-rose-700 ring-1 ring-rose-600 dark:border-rose-400 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-400/50"
-                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#2B4C73] dark:bg-[#132943] dark:text-slate-300 dark:hover:bg-[#193554]"
-            }`}
-          >
-            <ArrowUpRight size={16} />
-            {t("stockTransactions.types.STOCK_OUT")}
-          </button>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {STOCK_TRANSACTION_TYPE_LIST.map((typeKey) => {
+            const meta = STOCK_TRANSACTION_TYPE_META[typeKey];
+            const TypeIcon = meta.Icon;
+            const isSelected = activeType === typeKey;
+            return (
+              <button
+                key={typeKey}
+                type="button"
+                onClick={() => handleTypeSelect(typeKey)}
+                className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded border text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  isSelected
+                    ? meta.selectorActiveClass
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#2B4C73] dark:bg-[#132943] dark:text-slate-300 dark:hover:bg-[#193554]"
+                }`}
+              >
+                <TypeIcon size={15} />
+                {t(`stockTransactions.types.${typeKey}`)}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -190,8 +192,8 @@ export default function StockTransactionForm({
               selectedProduct?.stockQuantity ?? selectedProduct?.stock_quantity ?? 0
             );
             const qtyNum = Number(currentRow.quantity) || 0;
-            const afterStock = isStockIn ? currentStock + qtyNum : currentStock - qtyNum;
-            const isInsufficient = !isStockIn && selectedProduct && qtyNum > currentStock;
+            const afterStock = isIncrease ? currentStock + qtyNum : currentStock - qtyNum;
+            const isInsufficient = !isIncrease && selectedProduct && qtyNum > currentStock;
             const rowErrors = errors.items?.[index];
 
             return (
@@ -330,11 +332,7 @@ export default function StockTransactionForm({
           rows={3}
           maxLength={500}
           {...register("note")}
-          placeholder={
-            isStockIn
-              ? t("stockTransactions.placeholders.noteIn")
-              : t("stockTransactions.placeholders.noteOut")
-          }
+          placeholder={t(activeTypeMeta.notePlaceholderKey)}
           className="w-full px-3 py-2 text-sm bg-white dark:bg-[#0C1D31] text-slate-800 dark:text-slate-100 placeholder-slate-400 border border-slate-300 dark:border-[#3A6899] rounded focus:outline-none focus:ring-2 focus:ring-[#9d1159]/30 dark:focus:ring-[#5092D5]/40 focus:border-[#9d1159] dark:focus:border-[#5092D5]"
         />
         <div className="flex items-center justify-between mt-1">
@@ -364,11 +362,7 @@ export default function StockTransactionForm({
           {t("common.cancel")}
         </Button>
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting
-            ? t("common.saving")
-            : isStockIn
-              ? t("stockTransactions.confirmStockIn")
-              : t("stockTransactions.confirmStockOut")}
+          {isSubmitting ? t("common.saving") : t(activeTypeMeta.confirmKey)}
         </Button>
       </div>
     </form>

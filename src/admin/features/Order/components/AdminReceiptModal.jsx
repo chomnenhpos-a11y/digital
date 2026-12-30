@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { X, Printer, Package } from "lucide-react";
 import { useReactToPrint } from "react-to-print";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,8 @@ export default function AdminReceiptModal({ isOpen, onClose, order }) {
   const settings = settingsResponse?.data ?? settingsResponse;
 
   const printRef = useRef(null);
+  const [imgError, setImgError] = useState(false);
+  const [useCors, setUseCors] = useState(true);
 
   const rawLogo = settings?.logo;
   const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
@@ -30,6 +32,11 @@ export default function AdminReceiptModal({ isOpen, onClose, order }) {
       : `${baseUrl}${rawLogo.startsWith("/") ? "" : "/"}${rawLogo}`
     : "";
   const thermalLogoUrl = useThermalLogo(logoUrl);
+
+  useEffect(() => {
+    setImgError(false);
+    setUseCors(true);
+  }, [logoUrl]);
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
@@ -87,18 +94,25 @@ export default function AdminReceiptModal({ isOpen, onClose, order }) {
               className="w-[340px] max-w-full bg-white text-slate-900 mx-auto text-xs px-5 py-6 shadow-sm overflow-hidden flex flex-col"
             >
               <div className="text-center border-b border-dashed border-slate-800 pb-3 mb-3 w-full">
-                {logoUrl && !settingsLoading ? (
+                {logoUrl && !imgError && !settingsLoading ? (
                   <>
                     <img
                       src={logoUrl}
                       alt={shopName}
-                      crossOrigin="anonymous"
+                      crossOrigin={useCors ? "anonymous" : undefined}
                       className="thermal-screen-logo max-h-12 max-w-[140px] w-auto h-auto mx-auto mb-2 object-contain rounded"
+                      onError={() => {
+                        if (useCors) {
+                          setUseCors(false);
+                        } else {
+                          setImgError(true);
+                        }
+                      }}
                     />
                     <img
                       src={thermalLogoUrl || logoUrl}
                       alt={shopName}
-                      crossOrigin="anonymous"
+                      crossOrigin={thermalLogoUrl ? undefined : useCors ? "anonymous" : undefined}
                       className={`hidden ${
                         thermalLogoUrl
                           ? "thermal-print-logo"

@@ -7,7 +7,6 @@ import {
   Share2,
   ArrowLeft,
   Loader2,
-  Package,
   AlertTriangle,
   RotateCw,
   SlidersHorizontal,
@@ -23,6 +22,8 @@ import { useDynamicShopBranding } from "../../../../hooks/useDynamicShopBranding
 import { getThermalReceiptPrintStyles } from "../../../../utils/thermalPrint";
 import { getPaperDimensions, getPrinterSettings } from "../../../../utils/printerSettings";
 import PrinterSetupModal from "../../../components/common/PrinterSetupModal";
+
+const ORDER_EMPTY_SVG_SRC = "/OrderEmthy.svg";
 
 export default function AdminReceiptPage() {
   const { t } = useTranslation();
@@ -317,19 +318,23 @@ export default function AdminReceiptPage() {
   // Missing-data / Not Found state
   if (!order) {
     return (
-      <div className="min-h-screen bg-[#fcfafb] flex flex-col items-center justify-center p-6 text-center font-sans">
-        <div className="w-14 h-14 bg-[#fcfafb] rounded flex items-center justify-center mx-auto mb-3 text-slate-400 border border-slate-200">
-          <Package size={28} />
+      <div className="min-h-screen bg-slate-50 dark:bg-[#071526] flex flex-col items-center justify-center p-6 text-center font-sans">
+        <div className="w-64 h-64 sm:w-96 sm:h-96 mx-auto mb-2 flex items-center justify-center">
+          <img
+            src={ORDER_EMPTY_SVG_SRC}
+            alt={t("order.receiptNotFound") || "Receipt not found"}
+            className="w-full h-full object-contain"
+          />
         </div>
-        <p className="text-base font-semibold text-slate-700 mb-1">
+        <p className="text-lg font-bold text-slate-800 dark:text-white mb-1">
           {t("order.receiptNotFound") || "Receipt not found"}
         </p>
-        <p className="text-xs text-slate-400 mb-4">
+        <p className="text-xs text-slate-400 mb-3">
           {t("order.receiptId") || "Receipt ID"} #{paramId}
         </p>
         <Link
           to="/admin/orders"
-          className="flex items-center gap-2 text-slate-700 hover:text-slate-900 bg-white px-3 py-1.5 rounded shadow-xs border border-slate-200 text-sm font-medium transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-1 mt-1 rounded text-sm font-semibold bg-[#870d4c] hover:bg-[#9d1159] dark:bg-[#5092D5] dark:hover:bg-[#3f7ec0] text-white shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer"
         >
           <ArrowLeft size={16} />
           <span>{t("order.goBack") || "Go Back"}</span>

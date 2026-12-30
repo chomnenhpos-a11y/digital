@@ -2,8 +2,6 @@ import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  ArrowDownLeft,
-  ArrowUpRight,
   Calendar,
   User,
   FileText,
@@ -15,6 +13,7 @@ import DataTable from "../../../components/common/DataTable";
 import DataTableSkeleton from "../../../components/common/DataTableSkeleton";
 import Button from "../../../components/common/Button";
 import { useStockTransactionDetailQuery } from "../../../../queries/stockTransactions/useStockTransactionQueries";
+import { getStockTransactionTypeMeta } from "../utils/stockTransactionTypes";
 
 function formatDateTime(value) {
   if (!value) return "-";
@@ -42,7 +41,9 @@ export default function AdminStockTransactionDetail() {
     []
   );
 
-  const isStockIn = transaction?.transaction_type === "STOCK_IN";
+  const typeMeta = getStockTransactionTypeMeta(transaction?.transaction_type);
+  const TypeIcon = typeMeta.Icon;
+  const isIncrease = typeMeta.isIncrease;
 
   const itemColumns = useMemo(
     () => [
@@ -98,14 +99,8 @@ export default function AdminStockTransactionDetail() {
         header: t("stockTransactions.fields.quantity"),
         align: "right",
         render: (item) => (
-          <span
-            className={`font-semibold tabular-nums ${
-              isStockIn
-                ? "text-emerald-700 dark:text-emerald-400"
-                : "text-rose-700 dark:text-rose-400"
-            }`}
-          >
-            {isStockIn ? "+" : "-"}
+          <span className={`font-semibold tabular-nums ${typeMeta.qtyClass}`}>
+            {isIncrease ? "+" : "-"}
             {item.quantity}
           </span>
         ),
@@ -120,7 +115,7 @@ export default function AdminStockTransactionDetail() {
         ),
       },
     ],
-    [t, isStockIn, baseUrl, brokenImages],
+    [t, isIncrease, typeMeta.qtyClass, baseUrl, brokenImages],
   );
 
   return (
@@ -141,17 +136,9 @@ export default function AdminStockTransactionDetail() {
         <div className="flex gap-3">
           {transaction && (
             <span
-              className={`self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-2 rounded text-xs font-semibold ${
-                isStockIn
-                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                  : "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
-              }`}
+              className={`self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-2 rounded text-xs font-semibold ${typeMeta.badgeClass}`}
             >
-              {isStockIn ? (
-                <ArrowDownLeft size={14} />
-              ) : (
-                <ArrowUpRight size={14} />
-              )}
+              <TypeIcon size={14} />
               {t(`stockTransactions.types.${transaction.transaction_type}`, {
                 defaultValue: transaction.transaction_type,
               })}
@@ -245,14 +232,8 @@ export default function AdminStockTransactionDetail() {
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                 {t("stockTransactions.fields.totalQuantity")}
               </p>
-              <p
-                className={`text-base font-bold tabular-nums mt-0.5 ${
-                  isStockIn
-                    ? "text-emerald-700 dark:text-emerald-400"
-                    : "text-rose-700 dark:text-rose-400"
-                }`}
-              >
-                {isStockIn ? "+" : "-"}
+              <p className={`text-base font-bold tabular-nums mt-0.5 ${typeMeta.qtyClass}`}>
+                {isIncrease ? "+" : "-"}
                 {transaction.total_quantity}{" "}
                 <span className="text-xs font-normal text-slate-500">
                   ({transaction.total_items}{" "}

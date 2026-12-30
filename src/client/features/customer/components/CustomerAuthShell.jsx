@@ -197,7 +197,7 @@ export default function CustomerAuthShell({
               setIsMobileSidebarOpen(false);
               handleBackToShop();
             }}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#193554] transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-white bg-red-500/50 dark:text-slate-300 hover:bg-red-800 dark:bg-[#193454e6] dark:hover:bg-[#193554] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" />
             <span>{t('customerAuth.backToShop', 'Back to Shop')}</span>

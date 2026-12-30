@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import {
   Loader2,
   AlertCircle,
-  Store,
   Phone,
   MapPin,
   Printer,
@@ -16,7 +15,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import CustomerAuthShell from '../components/CustomerAuthShell';
 import { useCustomerAuth } from '../../../../context/CustomerAuthContext';
-import { useCustomerOrderDetailQuery } from '../../../../queries/customer/useCustomerOrderQueries';
+import { useCustomerOrderByNoQuery } from '../../../../queries/customer/useCustomerOrderQueries';
 import { usePublicSettingsQuery } from '../../../../queries/settings/useSettingQueries';
 import { buildCustomerAuthPath } from '../utils/customerNavigation';
 import { extractCurrencyConfig, formatDualPrice, formatDualText } from '../../../../utils/currency';
@@ -71,11 +70,15 @@ function resolveItemImageUrl(item, apiBaseUrl) {
 export default function CustomerOrderDetailPage() {
   const { t } = useTranslation();
   const location = useLocation();
-  const { orderId } = useParams();
+  const { orderNo } = useParams();
   const { isLoading: authLoading, isAuthenticated } = useCustomerAuth();
-  const { data: order, isLoading, isError } = useCustomerOrderDetailQuery(orderId);
+  const { data: order, isLoading, isError } = useCustomerOrderByNoQuery(orderNo);
   const resolvedShopCode =
-    order?.shop?.shop_code || order?.shop?.shopCode || order?.shopCode || '';
+    order?.shop?.code ||
+    order?.shop?.shop_code ||
+    order?.shop?.shopCode ||
+    order?.shopCode ||
+    '';
   const { data: shopSettings } = usePublicSettingsQuery(resolvedShopCode || undefined);
   const currencyConfig = extractCurrencyConfig(
     order?.shop?.primary_currency || order?.shop?.primaryCurrency
@@ -113,7 +116,12 @@ export default function CustomerOrderDetailPage() {
     order?.shop?.shop_code ||
     order?.shopCode ||
     '—';
-  const shopCode = order?.shop?.shop_code || order?.shop?.shopCode || order?.shopCode || '';
+  const shopCode =
+    order?.shop?.code ||
+    order?.shop?.shop_code ||
+    order?.shop?.shopCode ||
+    order?.shopCode ||
+    '';
   const items = Array.isArray(order?.orderDetails)
     ? order.orderDetails
     : Array.isArray(order?.items)
@@ -150,31 +158,42 @@ export default function CustomerOrderDetailPage() {
       ) : (
         <div className="space-y-4">
           {/* Header & Info Card */}
-          <div className="bg-white dark:bg-[#0C1D31] border border-slate-200/90 dark:border-[#23456b] rounded-xl p-5 shadow-xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-[#23456b] pb-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-lg bg-red-50 dark:bg-[#193554] text-red-800 dark:text-[#7db9f5] flex items-center justify-center shrink-0">
-                  <Store className="w-5 h-5" />
+          <div className="bg-white dark:bg-[#0C1D31] border border-slate-200/90 dark:border-[#23456b] rounded-xl shadow-xs overflow-hidden">
+            <div className="bg-gradient-to-r from-rose-50/80 via-white to-amber-50/50 dark:from-[#122944] dark:via-[#0C1D31] dark:to-[#10253d] px-5 py-4 border-b border-slate-100 dark:border-[#23456b] flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-14 h-14 rounded-xl bg-white dark:bg-[#193554] border border-rose-100 dark:border-[#2d5480] p-2 shadow-xs flex items-center justify-center shrink-0">
+                  <img
+                    src="/images/OrderDetail.png"
+                    alt={t('customerAuth.orderDetail', 'Order Details')}
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white truncate">
                     {shopName}
                   </h2>
-                  <p className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span>{order.createdAt ? new Date(order.createdAt).toLocaleString() : '—'}</span>
-                  </p>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-0.5">
+                    {order.orderNo && (
+                      <span className="font-mono text-[11px] font-semibold text-white bg-red-800 dark:bg-[#5092D5] px-2 py-0.5 rounded">
+                        {order.orderNo}
+                      </span>
+                    )}
+                    <p className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                      <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>{order.createdAt ? new Date(order.createdAt).toLocaleString() : '—'}</span>
+                    </p>
+                  </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-semibold ${getStatusBadgeClass(order.status)}`}
+                  className={`inline-flex items-center px-2.5 py-1 rounded-md border text-[11px] font-semibold ${getStatusBadgeClass(order.status)}`}
                 >
                   {order.status || '—'}
                 </span>
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-semibold ${getPaymentBadgeClass(order.paymentStatus)}`}
+                  className={`inline-flex items-center px-2.5 py-1 rounded-md border text-[11px] font-semibold ${getPaymentBadgeClass(order.paymentStatus)}`}
                 >
                   {order.paymentStatus || '—'}
                 </span>
@@ -190,7 +209,7 @@ export default function CustomerOrderDetailPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+            <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
               {/* Delivery Details */}
               <div className="rounded-lg bg-slate-50/70 dark:bg-[#091728] border border-slate-100 dark:border-[#23456b] p-3.5 space-y-2">
                 <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -305,6 +324,7 @@ export default function CustomerOrderDetailPage() {
                           <img
                             src={itemImgUrl}
                             alt={itemName}
+                            loading="lazy"
                             onError={(e) => {
                               e.currentTarget.style.display = 'none';
                             }}

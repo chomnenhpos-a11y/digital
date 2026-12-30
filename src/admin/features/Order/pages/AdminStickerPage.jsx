@@ -13,7 +13,6 @@ import {
   Receipt,
   ArrowLeft,
   Loader2,
-  FileWarning,
   AlertTriangle,
   RotateCw,
   Globe,
@@ -38,6 +37,8 @@ import { useOrderQuery, useOrdersQuery } from "../../../../queries/orders/useOrd
 import { useProductsQuery } from "../../../../queries/products/useProductQueries";
 import { useDeliveryProvidersQuery } from "../../../../queries/deliveryProviders/useDeliveryProviderQueries";
 import { useSettingsQuery } from "../../../../queries/settings/useSettingQueries";
+
+const ORDER_EMPTY_SVG_SRC = "/OrderEmthy.svg";
 import { extractCurrencyConfig, formatDualText } from "../../../../utils/currency";
 import { useAuth } from "@/hooks/useAuth";
 import { usePrintReadyAssets } from "../../../../hooks/usePrintReadyAssets";
@@ -94,6 +95,8 @@ function AdminStickerCard({ order, courier, design }) {
     order?.shop?.code;
   const { data: settingData } = useSettingsQuery(shopCode);
   const [imgError, setImgError] = useState(false);
+  const [useLogoCors, setUseLogoCors] = useState(true);
+  const [useQrCors, setUseQrCors] = useState(true);
   const shopName = settingData?.shop_name || "Store";
   const socialMedia = Array.isArray(settingData?.social_media)
     ? settingData.social_media.slice(0, 2)
@@ -115,6 +118,16 @@ function AdminStickerCard({ order, courier, design }) {
       : `${baseUrl}${qrCode.startsWith("/") ? "" : "/"}${qrCode}`
     : "";
 
+  useEffect(() => {
+    setImgError(false);
+    setUseLogoCors(true);
+  }, [logoUrl]);
+
+  useEffect(() => {
+    setUseQrCors(true);
+  }, [qrCodeUrl]);
+
+  const currencyConfig = extractCurrencyConfig(settingData);
   const delivery = Number(order?.deliveryFee) || 0;
   const total = Number(order?.totalAmount) || 0;
   const subtotal = total - delivery;
@@ -175,8 +188,14 @@ function AdminStickerCard({ order, courier, design }) {
                   src={logoUrl}
                   alt={shopName}
                   className="w-10 h-10 object-cover"
-                  onError={() => setImgError(true)}
-                  crossOrigin="anonymous"
+                  onError={() => {
+                    if (useLogoCors) {
+                      setUseLogoCors(false);
+                    } else {
+                      setImgError(true);
+                    }
+                  }}
+                  crossOrigin={useLogoCors ? "anonymous" : undefined}
                 />
               ) : (
                 <ShoppingBag size={20} strokeWidth={2.5} />
@@ -302,7 +321,10 @@ function AdminStickerCard({ order, courier, design }) {
                     src={qrCodeUrl}
                     alt="KHQR QR Code"
                     className="w-16 h-16 object-contain"
-                    crossOrigin="anonymous"
+                    onError={() => {
+                      if (useQrCors) setUseQrCors(false);
+                    }}
+                    crossOrigin={useQrCors ? "anonymous" : undefined}
                   />
                 ) : (
                   <span className="w-16 h-16 flex items-center justify-center text-[10px] text-slate-500 text-center">
@@ -321,7 +343,7 @@ function AdminStickerCard({ order, courier, design }) {
                 <span className="whitespace-nowrap">{t("order.items") || "ទំនិញ:"}</span>
               </span>
               <span className="font-bold text-slate-800 shrink-0 whitespace-nowrap tabular-nums">
-                {formatDualText(subtotal, extractCurrencyConfig(settings))}
+                {formatDualText(subtotal, currencyConfig)}
               </span>
             </div>
 
@@ -331,7 +353,7 @@ function AdminStickerCard({ order, courier, design }) {
                 <span className="whitespace-nowrap">{t("order.shipping") || "ដឹកជញ្ជូន:"}</span>
               </span>
               <span className="font-bold text-slate-800 shrink-0 whitespace-nowrap tabular-nums">
-                {formatDualText(delivery, extractCurrencyConfig(settings))}
+                {formatDualText(delivery, currencyConfig)}
               </span>
             </div>
 
@@ -347,7 +369,7 @@ function AdminStickerCard({ order, courier, design }) {
                 <span className="whitespace-nowrap">{t("order.total") || "សរុប:"}</span>
               </span>
               <span className="text-sm font-black text-slate-950 shrink-0 whitespace-nowrap tabular-nums">
-                {formatDualText(total, extractCurrencyConfig(settings))}
+                {formatDualText(total, currencyConfig)}
               </span>
             </div>
           </div>
@@ -799,14 +821,21 @@ export default function AdminStickerPage() {
   // Missing-data / Not Found state
   if (!currentItem) {
     return (
-      <div className="min-h-screen bg-[#fcfafb] flex flex-col items-center justify-center py-20 font-sans">
-        <FileWarning size={48} className="text-slate-300 mb-4" />
-        <p className="text-base font-semibold text-slate-600 mb-4">
+      <div className="min-h-screen bg-slate-50 dark:bg-[#071526] flex flex-col items-center justify-center p-6 text-center font-sans">
+        <div className="w-64 h-64 sm:w-96 sm:h-96 mx-auto mb-2 flex items-center justify-center">
+          <img
+            src={ORDER_EMPTY_SVG_SRC}
+            alt={t("order.stickerNotFound") || "Sticker Not Found"}
+            className="w-full h-full object-contain"
+          />
+        </div>
+        <p className="text-lg font-bold text-slate-800 dark:text-white mb-1">
           {t("order.stickerNotFound") || "Sticker Not Found"}
         </p>
         <button
+          type="button"
           onClick={() => navigate("/admin/orders")}
-          className="flex items-center gap-2 px-4 py-2 bg-white text-slate-700 hover:bg-slate-50 rounded transition-colors font-medium text-sm shadow-sm border border-slate-200 cursor-pointer"
+          className="inline-flex items-center gap-2 px-6 py-1 mt-2 rounded text-sm font-semibold bg-[#870d4c] hover:bg-[#9d1159] dark:bg-[#5092D5] dark:hover:bg-[#3f7ec0] text-white shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer"
         >
           <ArrowLeft size={16} />
           <span>{t("order.goBack") || "Go Back"}</span>

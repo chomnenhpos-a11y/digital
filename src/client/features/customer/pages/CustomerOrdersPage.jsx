@@ -128,7 +128,12 @@ export default function CustomerOrdersPage() {
                 order.shop?.shop_code ||
                 order.shopCode ||
                 '—';
-              const shopCode = order.shop?.shop_code || order.shop?.shopCode || order.shopCode || '';
+              const shopCode =
+                order.shop?.code ||
+                order.shop?.shop_code ||
+                order.shop?.shopCode ||
+                order.shopCode ||
+                '';
               const itemsCount = Array.isArray(order.orderDetails)
                 ? order.orderDetails.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
                 : 0;
@@ -143,86 +148,99 @@ export default function CustomerOrdersPage() {
               return (
                 <div
                   key={order.id}
-                  className="bg-white dark:bg-[#0C1D31] border border-slate-200/90 dark:border-[#23456b] rounded-md p-4 shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-[#5092D5] transition-all duration-200 flex flex-col"
+                  className="bg-white dark:bg-[#0C1D31] border border-slate-200/90 dark:border-[#23456b] rounded-xl overflow-hidden shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-[#5092D5] transition-all duration-200 flex flex-col"
                 >
-                  <div className="flex flex-wrap md:flex-col items-start justify-between gap-3 md:gap-2.5 flex-1">
-                    <div className="space-y-1.5 md:space-y-2.5 min-w-0 md:w-full">
-                      <div className="flex flex-wrap md:flex-col items-center md:items-start gap-2 md:gap-1.5">
+                  {/* Card Top Header with OrderDetail.png */}
+                  <div className="bg-gradient-to-r from-rose-50/80 via-white to-amber-50/50 dark:from-[#122944] dark:via-[#0C1D31] dark:to-[#10253d] px-4 py-3 border-b border-slate-100 dark:border-[#23456b] flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-white dark:bg-[#193554] border border-rose-100 dark:border-[#2d5480] p-1.5 shadow-xs flex items-center justify-center shrink-0">
+                      <img
+                        src="/images/OrderDetail.png"
+                        alt={t('customerAuth.orderDetail', 'Order Details')}
+                        loading="lazy"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <span
+                        title={order.orderNo || `#${order.id}`}
+                        className="block font-mono text-xs sm:text-[13px] font-bold tracking-tight text-slate-900 dark:text-white truncate"
+                      >
+                        {order.orderNo || `#${order.id}`}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1">
                         <span
-                          title={order.orderNo || `#${order.id}`}
-                          className="font-mono text-xs sm:text-[13px] font-bold tracking-tight text-slate-900 dark:text-white md:w-full md:truncate"
+                          className={`inline-flex items-center px-2 py-0.5 rounded border text-[10px] leading-tight font-semibold tracking-wide ${getStatusBadgeClass(order.status)}`}
                         >
-                          {order.orderNo || `#${order.id}`}
+                          {order.status || '—'}
                         </span>
-                        <div className="flex flex-wrap items-center gap-1">
-                          <span
-                            className={`inline-flex items-center px-2 py-1 rounded border text-[10px] leading-none font-semibold tracking-wide ${getStatusBadgeClass(order.status)}`}
-                          >
-                            {order.status || '—'}
-                          </span>
-                          <span
-                            className={`inline-flex items-center px-2 py-1 rounded border text-[10px] leading-none font-semibold tracking-wide ${getPaymentBadgeClass(order.paymentStatus)}`}
-                          >
-                            {order.paymentStatus || '—'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap md:flex-col items-center md:items-start gap-3 md:gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200 min-w-0 max-w-full">
-                          <Store className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span className="truncate">{shopName}</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-[11px]">
-                          <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span>{order.createdAt ? new Date(order.createdAt).toLocaleString() : '—'}</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-[11px]">
-                          <Package className="w-3.5 h-3.5 text-slate-400 shrink-0 hidden md:inline" />
-                          <span>
-                            {itemsCount} {t('sales.items', 'items')}
-                          </span>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded border text-[10px] leading-tight font-semibold tracking-wide ${getPaymentBadgeClass(order.paymentStatus)}`}
+                        >
+                          {order.paymentStatus || '—'}
                         </span>
                       </div>
                     </div>
+                  </div>
 
-                    <div className="text-right md:text-left shrink-0 md:w-full md:mt-auto md:pt-2.5 md:border-t md:border-slate-100 md:dark:border-[#23456b] md:flex md:items-baseline md:justify-between md:gap-2">
+                  {/* Card Body */}
+                  <div className="p-4 flex flex-col flex-1">
+                    <div className="flex flex-wrap md:flex-col items-center md:items-start gap-3 md:gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-3">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200 min-w-0 max-w-full">
+                        <Store className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate">{shopName}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[11px]">
+                        <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{order.createdAt ? new Date(order.createdAt).toLocaleString() : '—'}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[11px]">
+                        <Package className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>
+                          {itemsCount} {t('sales.items', 'items')}
+                        </span>
+                      </span>
+                    </div>
+
+                    <div className="mt-auto pt-3 border-t border-slate-100 dark:border-[#23456b] flex items-baseline justify-between gap-2">
                       <div>
-                        <div className="text-base font-extrabold text-red-800 dark:text-[#7db9f5]">
+                        <div className="text-base font-extrabold text-red-800 dark:text-[#7db9f5] tabular-nums">
                           {totalFmt.primary}
                         </div>
                         {totalFmt.secondary && (
-                          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                             {totalFmt.secondary}
                           </div>
                         )}
                       </div>
                       {order.paidAmount !== null && order.paidAmount !== undefined && (
-                        <div className="text-[11px] text-slate-400 dark:text-slate-400">
-                          {t('common.paid', 'Paid')}: <span className="font-medium text-slate-600 dark:text-slate-300">{paidText}</span>
+                        <div className="text-[11px] text-slate-400 dark:text-slate-400 shrink-0">
+                          {t('common.paid', 'Paid')}:{' '}
+                          <span className="font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+                            {paidText}
+                          </span>
                         </div>
                       )}
                     </div>
-                  </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[#23456b] flex flex-wrap items-center justify-between gap-2">
-                    <Link
-                      to={`/print-receipt/${order.id}${shopCode ? `?shop_code=${encodeURIComponent(shopCode)}` : ''}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-2 py-1 -ml-2 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#193554] hover:text-red-800 dark:hover:text-[#7db9f5] transition-colors"
-                    >
-                      <Printer className="w-3.5 h-3.5" />
-                      <span>{t('order.receipt', 'Receipt')}</span>
-                    </Link>
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[#23456b] flex flex-wrap items-center justify-between gap-2">
+                      <Link
+                        to={`/print-receipt/${order.id}${shopCode ? `?shop_code=${encodeURIComponent(shopCode)}` : ''}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2 py-1 -ml-2 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#193554] hover:text-red-800 dark:hover:text-[#7db9f5] transition-colors"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>{t('order.receipt', 'Receipt')}</span>
+                      </Link>
 
-                    <Link
-                      to={`/customer/orders/${order.id}`}
-                      className="inline-flex items-center gap-0.5 px-2 py-1 -mr-2 rounded-md text-xs font-semibold text-red-800 dark:text-[#7db9f5] hover:bg-red-50 dark:hover:bg-[#193554] transition-colors"
-                    >
-                      <span>{t('customerAuth.viewDetails', 'View Details')}</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Link>
+                      <Link
+                        to={`/customer/orders/${encodeURIComponent(order.orderNo || order.id)}`}
+                        className="inline-flex items-center gap-0.5 px-2 py-1 -mr-2 rounded-md text-xs font-semibold text-red-800 dark:text-[#7db9f5] hover:bg-red-50 dark:hover:bg-[#193554] transition-colors"
+                      >
+                        <span>{t('customerAuth.viewDetails', 'View Details')}</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );
